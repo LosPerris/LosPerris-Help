@@ -262,6 +262,57 @@ class DatabaseManager {
         if (error) console.error('Error deleting giveaway by ID:', error);
         return !error;
     }
+
+    // Poll methods (Async)
+    async createPoll(data) {
+        const { error } = await this.supabase.from('polls').insert(data);
+        if (error) console.error('Error creating poll:', error);
+        return !error;
+    }
+
+    async getPoll(messageId) {
+        const { data, error } = await this.supabase
+            .from('polls')
+            .select('*')
+            .eq('message_id', messageId)
+            .single();
+        if (error) return null;
+        return data;
+    }
+
+    async votePoll(messageId, userId, optionIndex) {
+        // Fetch current state
+        const poll = await this.getPoll(messageId);
+        if (!poll) return { success: false, message: 'Encuesta no encontrada' };
+
+        // Check if user already voted
+        let voters = poll.voters || [];
+        if (voters.includes(userId)) {
+            return { success: false, message: 'Ya has votado en esta encuesta.' };
+        }
+
+        // Update counts
+        let options = poll.options;
+        if (options[optionIndex]) {
+            options[optionIndex].votes += 1;
+        } else {
+            return { success: false, message: 'Opción inválida' };
+        }
+
+        voters.push(userId);
+
+        const { error } = await this.supabase
+            .from('polls')
+            .update({ options: options, voters: voters })
+            .eq('message_id', messageId);
+
+        if (error) {
+            console.error('Error voting:', error);
+            return { success: false, message: 'Error de base de datos' };
+        }
+
+        return { success: true, options: options }; // Return new options to update UI
+    }
 }
 
 // Export singleton instance

@@ -1,6 +1,7 @@
 const { Events, MessageFlags } = require('discord.js');
 const ticketSystem = require('../utils/tickets/ticketSystem');
 const giveawaySystem = require('../utils/giveaways/giveawaySystem');
+const pollSystem = require('../utils/pollSystem');
 const db = require('../config/database');
 
 // Helper to load config from Supabase
@@ -61,6 +62,11 @@ module.exports = {
                 if (customId.startsWith('ticket_')) {
                     await ticketSystem.handleInteraction(interaction);
                 }
+            }
+
+            // Route to Poll System
+            else if (customId.startsWith('poll_vote_')) {
+                await pollSystem.handleInteraction(client, interaction);
             }
         }
 
