@@ -1,0 +1,83 @@
+const { Events, MessageFlags } = require('discord.js');
+const ticketSystem = require('../utils/tickets/ticketSystem');
+const giveawaySystem = require('../utils/giveaways/giveawaySystem');
+const db = require('../config/database');
+
+// Helper to load config from Supabase
+async function getTicketConfig(guildId, id) {
+    const configStr = await db.getGuildConfig(guildId, `ticket_config_${id}`);
+    if (!configStr) return null;
+    try {
+        return JSON.parse(configStr);
+    } catch (e) {
+        console.error('Error parsing ticket config:', e);
+        return null;
+    }
+}
+
+module.exports = {
+    name: 'interactionCreate',
+    async execute(interaction, client) {
+        // Handle slash commands
+        if (interaction.isChatInputCommand()) {
+            const command = client.slashCommands.get(interaction.commandName);
+
+            if (!command) {
+                return interaction.reply({
+                    content: '❌ Este comando no existe.',
+                    flags: MessageFlags.Ephemeral
+                });
+            }
+
+            try {
+                await command.execute(interaction, client);
+            } catch (error) {
+                console.error(`Error executing slash command ${interaction.commandName}:`, error);
+
+                const errorMessage = {
+                    content: '❌ Hubo un error al ejecutar este comando.',
+                    flags: MessageFlags.Ephemeral
+                };
+
+                if (interaction.replied || interaction.deferred) {
+                    await interaction.followUp(errorMessage);
+                } else {
+                    await interaction.reply(errorMessage);
+                }
+            }
+        }
+
+        // Handle button interactions
+        else if (interaction.isButton()) {
+            const { customId } = interaction;
+
+            // Route to Giveaway System
+            if (customId.startsWith('giveaway_')) {
+                await giveawaySystem.handleInteraction(client, interaction);
+            }
+
+            // Route to Ticket System
+            else if (customId.startsWith('ticket_') || customId.startsWith('close_reason_') || customId.startsWith('confirm_')) {
+                if (customId.startsWith('ticket_')) {
+                    await ticketSystem.handleInteraction(interaction);
+                }
+            }
+        }
+
+        // Handle autocomplete interactions
+        else if (interaction.isAutocomplete()) {
+            const command = client.slashCommands.get(interaction.commandName);
+
+            if (!command) {
+                console.error(`No command matching ${interaction.commandName} found.`);
+                return;
+            }
+
+            try {
+                await command.autocomplete(interaction);
+            } catch (error) {
+                console.error(error);
+            }
+        }
+    }
+};

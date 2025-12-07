@@ -1,0 +1,28 @@
+{
+    "name": "discord-bot-help2",
+    "version": "1.0.0",
+    "description": "Discord bot migrado de Python a JavaScript",
+    "main": "index.js",
+    "scripts": {
+        "start": "node index.js",
+        "dev": "node index.js"
+    },
+    "keywords": [
+        "discord",
+        "bot",
+        "discord.js"
+    ],
+    "author": "",
+    "license": "ISC",
+    "dependencies": {
+        "@napi-rs/canvas": "^0.1.84",
+        "@supabase/supabase-js": "^2.86.2",
+        "axios": "^1.6.2",
+        "discord-html-transcripts": "^3.2.0",
+        "discord.js": "^14.14.1",
+        "dotenv": "^16.3.1"
+    },
+    "engines": {
+        "node": ">=16.9.0"
+    }
+}
