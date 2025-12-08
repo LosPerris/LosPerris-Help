@@ -24,12 +24,12 @@ module.exports = {
             if (channel && channel.members.size === 0) {
                 // Check if it's a temp channel we track
                 if (tempChannels.has(channel.id)) {
-                    await channel.delete().catch(console.error);
+                    await channel.delete().catch(() => null);
                     tempChannels.delete(channel.id);
                 }
                 // Fallback: Check naming convention if bot restarted and lost Set cache
                 else if (channel.name.startsWith('🔊 Sala de')) {
-                    await channel.delete().catch(console.error);
+                    await channel.delete().catch(() => null);
                 }
             }
         }

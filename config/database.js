@@ -315,12 +315,17 @@ class DatabaseManager {
     }
 
     async deleteOldPolls(cutoffTimestamp) {
-        const { error } = await this.supabase
+        const { data, error } = await this.supabase
             .from('polls')
             .delete()
-            .lt('created_at', cutoffTimestamp);
+            .lt('created_at', cutoffTimestamp)
+            .select(); // Select to get returned rows
 
-        if (error) console.error('Error deleting old polls:', error);
+        if (error) {
+            console.error('Error deleting old polls:', error);
+            return 0;
+        }
+        return data ? data.length : 0;
     }
 
     async getExpiredActivePolls() {

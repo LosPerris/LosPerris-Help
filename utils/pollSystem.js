@@ -125,16 +125,21 @@ module.exports = {
     initPollSystem: (client) => {
         console.log('📊 Sistema de Encuestas Inicializado');
 
-        // Cleanup Old Polls (Every 1 Hour)
+        // Cleanup Old Polls (Every 5 Minutes)
         setInterval(async () => {
-            console.log('🧹 Ejecutando limpieza de encuestas...');
             // Delete polls older than 48 hours (2 days)
             const twoDaysAgo = Date.now() - (48 * 60 * 60 * 1000);
-            await db.deleteOldPolls(twoDaysAgo);
+            const deletedCount = await db.deleteOldPolls(twoDaysAgo);
+
+            if (deletedCount > 0) {
+                console.log(`🧹 ${deletedCount} encuestas antiguas eliminadas.`);
+            } else {
+                // console.log('✅ No hay encuestas antiguas para eliminar.');
+            }
 
             // Check for Expired Polls
             await module.exports.checkExpiredPolls(client);
-        }, 60 * 1000); // Check every minute
+        }, 5 * 60 * 1000); // Check every 5 minutes
     },
 
     // 4. Check Expired Polls
