@@ -4,7 +4,7 @@ const db = require('../../config/database');
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('setup_tempvoice')
-        .setDescription('⚙️ Configura el canal "Join to Create" para salas temporales.')
+        .setDescription('🔊 Configura el canal "Join to Create" para salas temporales.')
         .addChannelOption(option =>
             option.setName('canal')
                 .setDescription('El canal de voz principal')
