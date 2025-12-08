@@ -60,7 +60,8 @@ module.exports = {
             );
         });
 
-        const message = await interaction.reply({ embeds: [embed], components: [row], fetchReply: true });
+        await interaction.reply({ embeds: [embed], components: [row] });
+        const message = await interaction.fetchReply();
 
         // Save to DB
         await db.createPoll({
