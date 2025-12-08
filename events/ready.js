@@ -2,6 +2,7 @@ const { REST, Routes, ActivityType, Events } = require('discord.js');
 const config = require('../config/config');
 const db = require('../config/database');
 const { initGiveawaySystem } = require('../utils/giveaways/giveawaySystem');
+const { initPollSystem } = require('../utils/pollSystem');
 
 module.exports = {
     name: Events.ClientReady,
@@ -48,5 +49,8 @@ module.exports = {
 
         // Start Giveaway System Loop
         initGiveawaySystem(client);
+
+        // Start Poll System Loop
+        initPollSystem(client);
     }
 };

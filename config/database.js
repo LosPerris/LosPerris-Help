@@ -313,6 +313,15 @@ class DatabaseManager {
 
         return { success: true, options: options }; // Return new options to update UI
     }
+
+    async deleteOldPolls(cutoffTimestamp) {
+        const { error } = await this.supabase
+            .from('polls')
+            .delete()
+            .lt('created_at', cutoffTimestamp);
+
+        if (error) console.error('Error deleting old polls:', error);
+    }
 }
 
 // Export singleton instance

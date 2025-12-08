@@ -40,9 +40,9 @@ module.exports = {
             .setTitle('📊 Encuesta Pública')
             .setDescription(`### ${question}\n\n*Selecciona una opción abajo para votar.*`)
             .setColor('#0099ff') // Vibrant Blue
-            .setThumbnail('https://cdn-icons-png.flaticon.com/512/2620/2620556.png') // Chart Icon
             .setTimestamp()
-            .setFooter({ text: `LosPerris - Votos Totales: 0 • Autor: ${interaction.user.username}`, iconURL: interaction.guild.iconURL() });
+            // Client avatar for footer
+            .setFooter({ text: `LosPerris - Votos Totales: 0 • Autor: ${interaction.user.username}`, iconURL: interaction.client.user.displayAvatarURL() });
 
         // Add Fields for Options
         pollOptions.forEach((opt, idx) => {
@@ -95,10 +95,16 @@ module.exports = {
 
         // Reconstruct Embed
         const oldEmbed = message.embeds[0];
-        const newEmbed = new EmbedBuilder(oldEmbed.json); // Clone properties
+        // Use EmbedBuilder.from to preserve data, but force Color and Fields
+        const newEmbed = EmbedBuilder.from(oldEmbed);
+
+        // Fix: Explicitly re-set color to ensure it doesn't get lost
+        newEmbed.setColor('#0099ff');
+
         newEmbed.setFields([]); // Clear old fields
 
-        newEmbed.setFooter({ text: `LosPerris - Votos Totales: ${totalVotes} • Autor: ${oldEmbed.footer.text.split('• Autor: ')[1] || 'Unknown'}`, iconURL: interaction.guild.iconURL() });
+        // Fix: Use Client user for footer icon
+        newEmbed.setFooter({ text: `LosPerris - Votos Totales: ${totalVotes} • Autor: ${oldEmbed.footer.text.split('• Autor: ')[1] || 'Unknown'}`, iconURL: client.user.displayAvatarURL() });
 
         newOptions.forEach((opt, idx) => {
             newEmbed.addFields({
@@ -109,5 +115,18 @@ module.exports = {
         });
 
         await interaction.update({ embeds: [newEmbed] });
+    },
+
+    // 3. System Loop (Cleanup)
+    initPollSystem: (client) => {
+        console.log('📊 Poll System Initialized');
+
+        // Cleanup Old Polls (Every 1 Hour)
+        setInterval(async () => {
+            console.log('🧹 Running Poll Cleanup...');
+            // Delete polls older than 48 hours (2 days)
+            const twoDaysAgo = Date.now() - (48 * 60 * 60 * 1000);
+            await db.deleteOldPolls(twoDaysAgo);
+        }, 60 * 60 * 1000);
     }
 };
