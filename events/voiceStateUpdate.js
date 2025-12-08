@@ -1,11 +1,6 @@
 const { ChannelType, PermissionFlagsBits } = require('discord.js');
 const db = require('../config/database');
-
-// Cache to avoid constant DB calls (optional, but good practice). 
-// For now, we will query DB for simplicity and statelessness across restarts.
-// But we need to track WHICH channels are temporary to delete them. 
-// We can check if name starts with "🔊 Sala de" or use a DB table.
-// Simple approach: Check if channel name matches format OR store temp channels in memory set.
+const tempVoiceUI = require('../utils/tempVoiceUI');
 const tempChannels = new Set();
 
 module.exports = {
@@ -67,6 +62,9 @@ async function createTempChannel(voiceState, client) {
 
         // Add to tracking set
         tempChannels.add(newChannel.id);
+
+        // Send Control Panel
+        await tempVoiceUI.sendPanel(newChannel, member);
 
         // Move member
         await member.voice.setChannel(newChannel);

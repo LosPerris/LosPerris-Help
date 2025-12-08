@@ -1,4 +1,4 @@
-const { SlashCommandBuilder, ChannelType, PermissionFlagsBits } = require('discord.js');
+const { SlashCommandBuilder, ChannelType, PermissionFlagsBits, MessageFlags } = require('discord.js');
 const db = require('../../config/database');
 
 module.exports = {
@@ -26,7 +26,7 @@ module.exports = {
 
         await interaction.reply({
             content: `✅ **Configurado:** Cuando alguien entre a ${channel}, se creará un canal temporal automáticamente.`,
-            ephemeral: true
+            flags: MessageFlags.Ephemeral
         });
     }
 };
