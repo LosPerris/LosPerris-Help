@@ -34,7 +34,12 @@ module.exports = {
                 .setCustomId('tempvoice_rename')
                 .setLabel('Nombre')
                 .setEmoji('✏️')
-                .setStyle(ButtonStyle.Secondary)
+                .setStyle(ButtonStyle.Secondary),
+            new ButtonBuilder()
+                .setCustomId('tempvoice_close')
+                .setLabel('Cerrar')
+                .setEmoji('❌')
+                .setStyle(ButtonStyle.Danger)
         );
 
         await channel.send({ content: `${member}`, embeds: [embed], components: [row] });
@@ -100,6 +105,11 @@ module.exports = {
 
             modal.addComponents(new ActionRowBuilder().addComponents(input));
             return interaction.showModal(modal);
+        }
+
+        if (customId === 'tempvoice_close') {
+            await interaction.reply({ content: '🗑️ Eliminando canal...', flags: MessageFlags.Ephemeral });
+            return channel.delete();
         }
     },
 

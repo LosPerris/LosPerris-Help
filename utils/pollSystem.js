@@ -123,11 +123,11 @@ module.exports = {
 
     // 3. System Loop (Cleanup)
     initPollSystem: (client) => {
-        console.log('📊 Poll System Initialized');
+        console.log('📊 Sistema de Encuestas Inicializado');
 
         // Cleanup Old Polls (Every 1 Hour)
         setInterval(async () => {
-            console.log('🧹 Running Poll Cleanup...');
+            console.log('🧹 Ejecutando limpieza de encuestas...');
             // Delete polls older than 48 hours (2 days)
             const twoDaysAgo = Date.now() - (48 * 60 * 60 * 1000);
             await db.deleteOldPolls(twoDaysAgo);

@@ -40,17 +40,17 @@ module.exports = {
             }
         }
 
+        // Start Giveaway System Loop
+        initGiveawaySystem(client);
+
+        // Start Poll System Loop
+        initPollSystem(client);
+
         console.log(`\n📊 Estadísticas:`);
         console.log(`   Servidores: ${client.guilds.cache.size}`);
         console.log(`   Usuarios: ${client.users.cache.size}`);
         console.log(`   Comandos prefix: ${client.commands.size}`);
         console.log(`   Comandos slash: ${client.slashCommands.size}`);
         console.log(`\n🤖 Bot listo para usar!\n`);
-
-        // Start Giveaway System Loop
-        initGiveawaySystem(client);
-
-        // Start Poll System Loop
-        initPollSystem(client);
     }
 };

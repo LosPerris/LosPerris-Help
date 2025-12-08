@@ -151,7 +151,7 @@ async function endGiveaway(client, messageId, reroll = false) {
 
 // System Loop (Call this in ready.js)
 function initGiveawaySystem(client) {
-    console.log('🎰 Giveaway System Initialized');
+    console.log('🎰 Sistema de Sorteos Inicializado');
 
     // Check Active Giveaways (Fast Loop)
     setInterval(async () => {
@@ -168,7 +168,7 @@ function initGiveawaySystem(client) {
 
     // Cleanup Old Giveaways (Slow Loop - Every 1 Hour)
     setInterval(async () => {
-        console.log('🧹 Running Giveaway Cleanup...');
+        console.log('🧹 Ejecutando limpieza de sorteos...');
         // Delete giveaways ended more than 48 hours ago
         const twoDaysAgo = Date.now() - (48 * 60 * 60 * 1000);
         await db.deleteOldGiveaways(twoDaysAgo);
