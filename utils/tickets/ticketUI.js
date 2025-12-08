@@ -6,7 +6,7 @@ const config = require('../../config/config');
  */
 const createErrorEmbed = (msg) => new EmbedBuilder().setColor('Red').setDescription(`❌ **Error:** ${msg}`);
 const createSuccessEmbed = (msg) => new EmbedBuilder().setColor('Green').setDescription(`✅ ${msg}`);
-const createInfoEmbed = (msg, color = config.COLOR_GENERAL) => new EmbedBuilder().setColor(color).setDescription(msg);
+const createInfoEmbed = (msg, color = config.COLOR_THEME) => new EmbedBuilder().setColor(color).setDescription(msg);
 
 /**
  * COMPONENT FACTORIES
@@ -22,7 +22,7 @@ module.exports = {
         const embed = new EmbedBuilder()
             .setTitle(`🎫 ${guild.name} Soporte`)
             .setDescription(`¡Hola ${user}! 👋\n\nGracias por contactar con nuestro equipo. Un miembro del **Staff** te atenderá en breve.\n\n📝 **Por favor, describe tu problema detalladamente.**`)
-            .setColor(ticketConfig.color_embed)
+            .setColor(ticketConfig.color_embed || config.COLOR_THEME)
             .setThumbnail(guild.iconURL({ dynamic: true }))
             .setTimestamp()
             .setFooter({ text: `LosPerris - Ticket de ${user.username}`, iconURL: user.displayAvatarURL() });
@@ -42,7 +42,7 @@ module.exports = {
                 new EmbedBuilder()
                     .setTitle('🎫 Ticket Abierto')
                     .setDescription(`Puedes ir a tu ticket aquí: ${channel}`)
-                    .setColor(ticketConfig.color_embed)
+                    .setColor(ticketConfig.color_embed || config.COLOR_THEME)
             ],
             flags: 64 // MessageFlags.Ephemeral
         };
@@ -93,7 +93,7 @@ module.exports = {
         const embed = new EmbedBuilder()
             .setTitle('📢 Soporte por Voz')
             .setDescription('**Normas de convivencia:**\n1️⃣ Respeta a los miembros del Staff.\n2️⃣ Mantén la calma y sé paciente.\n3️⃣ No grites ni satures el micrófono.\n\n*El canal se borrará al cerrar el ticket.*')
-            .setColor(ticketConfig.color_embed)
+            .setColor(ticketConfig.color_embed || config.COLOR_THEME)
             .setThumbnail(guild.iconURL({ dynamic: true }))
             .setFooter({ text: 'LosPerris - Sistema de Voz', iconURL: guild.iconURL() });
 
@@ -114,7 +114,7 @@ module.exports = {
         const embed = new EmbedBuilder()
             .setTitle('❓ Motivo de Cierre')
             .setDescription('Selecciona la razón para cerrar este ticket.')
-            .setColor(ticketConfig.color_embed);
+            .setColor(ticketConfig.color_embed || config.COLOR_THEME);
 
         return { embeds: [embed], components: [row] };
     },
@@ -159,7 +159,7 @@ module.exports = {
     getTranscriptComponents: (url) => {
         const row = new ActionRowBuilder().addComponents(
             new ButtonBuilder().setLabel('Ver Transcripción').setEmoji('📄').setStyle(ButtonStyle.Link).setURL(url),
-            new ButtonBuilder().setLabel('Descargar').setEmoji('⬇️').setStyle(ButtonStyle.Link).setURL(url)
+            new ButtonBuilder().setLabel('Descargar').setEmoji('⬇️').setStyle(ButtonStyle.Link).setURL(`${url}/download`)
         );
         return [row];
     }

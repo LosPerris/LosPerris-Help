@@ -39,7 +39,7 @@ module.exports = {
         const embed = new EmbedBuilder()
             .setTitle('📊 Encuesta Pública')
             .setDescription(`### ${question}\n\n*Selecciona una opción abajo para votar.*`)
-            .setColor('#0099ff') // Vibrant Blue
+            .setColor(config.COLOR_THEME) // Vibrant Blue
             .setTimestamp()
             // Client avatar for footer
             .setFooter({ text: `LosPerris - Votos Totales: 0 • Autor: ${interaction.user.username}`, iconURL: interaction.client.user.displayAvatarURL() });
@@ -100,7 +100,7 @@ module.exports = {
         const newEmbed = EmbedBuilder.from(oldEmbed);
 
         // Fix: Explicitly re-set color to ensure it doesn't get lost
-        newEmbed.setColor('#0099ff');
+        newEmbed.setColor(config.COLOR_THEME);
 
         newEmbed.setFields([]); // Clear old fields
 

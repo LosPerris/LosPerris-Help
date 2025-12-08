@@ -12,6 +12,7 @@ module.exports = {
     OWNER_ID: process.env.OWNER_ID || '704153706500980746',
 
     // Colors (convert hex to decimal for Discord embeds)
+    COLOR_THEME: process.env.COLOR_THEME || '#0099ff',
     COLOR_GENERAL: parseInt(process.env.COLOR_GENERAL || 'b1443f', 16),
 
     // External APIs
