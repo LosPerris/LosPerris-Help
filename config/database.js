@@ -1,7 +1,7 @@
 const { createClient } = require('@supabase/supabase-js');
 const path = require('path');
 const fs = require('fs');
-const supabaseConfig = require('./configSupabase');
+const supabaseConfig = require('../supabase/configSupabase');
 
 // Ensure Env Vars
 if (!supabaseConfig.isValid()) {
@@ -321,6 +321,30 @@ class DatabaseManager {
             .lt('created_at', cutoffTimestamp);
 
         if (error) console.error('Error deleting old polls:', error);
+    }
+
+    async getExpiredActivePolls() {
+        const { data, error } = await this.supabase
+            .from('polls')
+            .select('*')
+            .eq('ended', false)
+            .not('expires_at', 'is', null) // Only checks polls with expiration
+            .lt('expires_at', Date.now());
+
+        if (error) {
+            console.error('Error getting expired polls:', error);
+            return [];
+        }
+        return data;
+    }
+
+    async endPoll(messageId) {
+        const { error } = await this.supabase
+            .from('polls')
+            .update({ ended: true })
+            .eq('message_id', messageId);
+
+        if (error) console.error('Error ending poll:', error);
     }
 }
 

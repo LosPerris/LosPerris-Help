@@ -1,6 +1,5 @@
--- CONFIGURACIÓN COMPLETA DE SUPABASE (Tablas + Seguridad)
--- Copia y pega todo el contenido de este archivo en el "SQL Editor" de Supabase
--- Esto creará todas las tablas necesarias y activará la seguridad.
+-- CONFIGURACIÓN COMPLETA DE SUPABASE (ACTUALIZADO)
+-- Crea todas las tablas necesarias y activa la seguridad (RLS).
 
 -- ==========================================
 -- 1. CREACIÓN DE TABLAS
@@ -54,16 +53,43 @@ create table if not exists public.mod_actions (
   timestamp bigint not null
 );
 
+-- Tabla de Sorteos (Giveaways) - Inferida del uso actual
+create table if not exists public.giveaways (
+  message_id text not null primary key,
+  channel_id text not null,
+  guild_id text not null,
+  prize text not null,
+  end_time bigint not null,
+  winners_count int default 1,
+  participants jsonb default '[]'::jsonb,
+  ended boolean default false,
+  hosted_by text
+);
+
+-- Tabla de Encuestas (Polls)
+create table if not exists public.polls (
+  message_id text not null primary key,
+  channel_id text not null,
+  guild_id text not null,
+  question text not null,
+  options jsonb not null,
+  voters jsonb default '[]'::jsonb,
+  created_at bigint not null,
+  expires_at bigint,
+  ended boolean default false
+);
+
 -- ==========================================
 -- 2. SEGURIDAD (Row Level Security)
 -- ==========================================
 -- Esto protege las tablas para que solo el bot (usando la service_role key) pueda acceder.
--- Si intentas leerlas desde una web pública sin login, fallará (lo cual es bueno).
 
 alter table public.warnings enable row level security;
 alter table public.user_data enable row level security;
 alter table public.tickets enable row level security;
 alter table public.guild_config enable row level security;
 alter table public.mod_actions enable row level security;
+alter table public.giveaways enable row level security;
+alter table public.polls enable row level security;
 
 -- ¡LISTO! Ejecuta esto y tu base de datos estará configurada.

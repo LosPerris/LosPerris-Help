@@ -22,6 +22,7 @@ module.exports = {
     createPollCommand: async (interaction) => {
         const question = interaction.options.getString('pregunta');
         const optionsInput = interaction.options.getString('opciones');
+        const duration = interaction.options.getInteger('duracion');
         const rawOptions = optionsInput.split(',').map(s => s.trim()).filter(s => s.length > 0);
 
         if (rawOptions.length < 2 || rawOptions.length > 5) {
@@ -42,7 +43,7 @@ module.exports = {
             .setColor(config.COLOR_THEME) // Vibrant Blue
             .setTimestamp()
             // Client avatar for footer
-            .setFooter({ text: `LosPerris - Votos Totales: 0 • Autor: ${interaction.user.username}`, iconURL: interaction.client.user.displayAvatarURL() });
+            .setFooter({ text: `LosPerris - Votos Totales: 0${duration ? ` • Termina en ${duration} min` : ''} • Autor: ${interaction.user.username}`, iconURL: interaction.client.user.displayAvatarURL() });
 
         // Add Fields for Options
         pollOptions.forEach((opt, idx) => {
@@ -71,7 +72,9 @@ module.exports = {
             question: question,
             options: pollOptions,
             voters: [],
-            created_at: Date.now()
+            created_at: Date.now(),
+            expires_at: duration ? Date.now() + (duration * 60 * 1000) : null,
+            ended: false
         });
     },
 
@@ -128,6 +131,65 @@ module.exports = {
             // Delete polls older than 48 hours (2 days)
             const twoDaysAgo = Date.now() - (48 * 60 * 60 * 1000);
             await db.deleteOldPolls(twoDaysAgo);
-        }, 60 * 60 * 1000);
+
+            // Check for Expired Polls
+            await module.exports.checkExpiredPolls(client);
+        }, 60 * 1000); // Check every minute
+    },
+
+    // 4. Check Expired Polls
+    checkExpiredPolls: async (client) => {
+        const expiredPolls = await db.getExpiredActivePolls();
+
+        for (const poll of expiredPolls) {
+            try {
+                // Fetch Channel and Message
+                const channel = await client.channels.fetch(poll.channel_id).catch(() => null);
+                if (!channel) continue;
+
+                const message = await channel.messages.fetch(poll.message_id).catch(() => null);
+                if (!message) continue;
+
+                // Determine Winner
+                const options = poll.options;
+                const totalVotes = options.reduce((acc, curr) => acc + curr.votes, 0);
+
+                // Sort by votes
+                const sortedOptions = [...options].sort((a, b) => b.votes - a.votes);
+                const winner = sortedOptions[0];
+                const tie = sortedOptions.length > 1 && sortedOptions[0].votes === sortedOptions[1].votes;
+
+                // Reconstruct Embed
+                const oldEmbed = message.embeds[0];
+                const newEmbed = EmbedBuilder.from(oldEmbed);
+                newEmbed.setColor('Gold'); // Winner Color
+
+                if (totalVotes === 0) {
+                    newEmbed.setDescription(`### 📊 Encuesta Finalizada\n\n❌ **Nadie votó en esta encuesta.**`);
+                } else if (tie) {
+                    newEmbed.setDescription(`### 📊 Encuesta Finalizada\n\n🤝 **¡Es un Empate!**`);
+                } else {
+                    newEmbed.setDescription(`### 📊 Encuesta Finalizada\n\n🏆 **Ganador:** ${winner.label} (${winner.votes} votos)`);
+                }
+
+                newEmbed.setFooter({ text: `LosPerris - Encuesta Finalizada • Total: ${totalVotes}`, iconURL: client.user.displayAvatarURL() });
+
+                // Disable Buttons
+                const rows = message.components;
+                const disabledRows = rows.map(row => {
+                    const newRow = ActionRowBuilder.from(row);
+                    newRow.components.forEach(btn => btn.setDisabled(true));
+                    return newRow;
+                });
+
+                await message.edit({ embeds: [newEmbed], components: disabledRows });
+
+                // Mark as ended in DB
+                await db.endPoll(poll.message_id);
+
+            } catch (error) {
+                console.error(`Error processing expired poll ${poll.message_id}:`, error);
+            }
+        }
     }
 };
