@@ -3,7 +3,7 @@ const { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags } =
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('banlist')
-        .setDescription('Muestra la lista de usuarios baneados')
+        .setDescription('📋 Muestra la lista de usuarios baneados')
         .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
 
     async execute(interaction) {

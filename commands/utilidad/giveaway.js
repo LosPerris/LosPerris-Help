@@ -24,19 +24,19 @@ module.exports = {
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
         .addSubcommand(sub =>
             sub.setName('start')
-                .setDescription('Iniciar un nuevo sorteo')
+                .setDescription('🎉 Iniciar un nuevo sorteo')
                 .addStringOption(opt => opt.setName('tiempo').setDescription('Duración (ej: 10m, 1h, 2d)').setRequired(true))
                 .addIntegerOption(opt => opt.setName('ganadores').setDescription('Cantidad de ganadores').setRequired(true))
                 .addStringOption(opt => opt.setName('premio').setDescription('Premio a sortear').setRequired(true))
         )
         .addSubcommand(sub =>
             sub.setName('end')
-                .setDescription('Forzar el fin de un sorteo')
+                .setDescription('🎉 Forzar el fin de un sorteo')
                 .addStringOption(opt => opt.setName('id').setDescription('ID del mensaje del sorteo').setRequired(true))
         )
         .addSubcommand(sub =>
             sub.setName('reroll')
-                .setDescription('Volver a elegir ganador')
+                .setDescription('🎉 Volver a elegir ganador')
                 .addStringOption(opt => opt.setName('id').setDescription('ID del mensaje del sorteo').setRequired(true))
         ),
 

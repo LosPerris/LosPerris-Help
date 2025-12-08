@@ -5,7 +5,7 @@ module.exports = {
     // Slash command data
     data: new SlashCommandBuilder()
         .setName('help')
-        .setDescription('⁉️ Muestra los comandos disponibles por categoría'),
+        .setDescription('📋 Muestra los comandos disponibles por categoría'),
 
     // Unified execution
     async execute(interactionOrMessage, ...args) {

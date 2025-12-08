@@ -1,18 +1,20 @@
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags } = require('discord.js');
-const db = require('../../config/database');
-const config = require('../../config/config');
+const db = require('../config/database');
+const config = require('../config/config');
 
 // Helper: Text Progress Bar
+// Helper: Premium Text Progress Bar
 function generateProgressBar(votes, totalVotes) {
-    const totalBars = 10;
+    const totalBars = 12; // Slightly wider
     const percentage = totalVotes === 0 ? 0 : Math.round((votes / totalVotes) * 100);
     const filledBars = Math.round((percentage / 100) * totalBars);
     const emptyBars = totalBars - filledBars;
 
-    const filledChar = '🟦';
-    const emptyChar = '⬛';
+    // Premium Blocks
+    const filledChar = '█';
+    const emptyChar = '░';
 
-    return `${filledChar.repeat(filledBars)}${emptyChar.repeat(emptyBars)} **${percentage}%**`;
+    return `\`${filledChar.repeat(filledBars)}${emptyChar.repeat(emptyBars)}\` **${percentage}%**`;
 }
 
 module.exports = {
@@ -35,11 +37,12 @@ module.exports = {
 
         // Create UI
         const embed = new EmbedBuilder()
-            .setTitle('📊 Encuesta: ' + question)
-            .setDescription('¡Tu opinión cuenta! Vota abajo.')
-            .setColor(config.COLOR_GENERAL || 'Blue')
+            .setTitle('📊 Encuesta Pública')
+            .setDescription(`### ${question}\n\n*Selecciona una opción abajo para votar.*`)
+            .setColor('#0099ff') // Vibrant Blue
+            .setThumbnail('https://cdn-icons-png.flaticon.com/512/2620/2620556.png') // Chart Icon
             .setTimestamp()
-            .setFooter({ text: `LosPerris - Encuesta de ${interaction.user.username}`, iconURL: interaction.user.displayAvatarURL() });
+            .setFooter({ text: `LosPerris - Votos Totales: 0 • Autor: ${interaction.user.username}`, iconURL: interaction.guild.iconURL() });
 
         // Add Fields for Options
         pollOptions.forEach((opt, idx) => {
@@ -52,8 +55,8 @@ module.exports = {
             row.addComponents(
                 new ButtonBuilder()
                     .setCustomId(`poll_vote_${idx}`)
-                    .setLabel(`${idx + 1}️⃣`) // Simple Number Labels to save space
-                    .setStyle(ButtonStyle.Secondary)
+                    .setLabel(`${idx + 1}️⃣ ${opt.label.substring(0, 15)}`) // More descriptive buttons
+                    .setStyle(ButtonStyle.Primary) // Blue Buttons
             );
         });
 
@@ -94,6 +97,8 @@ module.exports = {
         const oldEmbed = message.embeds[0];
         const newEmbed = new EmbedBuilder(oldEmbed.json); // Clone properties
         newEmbed.setFields([]); // Clear old fields
+
+        newEmbed.setFooter({ text: `LosPerris - Votos Totales: ${totalVotes} • Autor: ${oldEmbed.footer.text.split('• Autor: ')[1] || 'Unknown'}`, iconURL: interaction.guild.iconURL() });
 
         newOptions.forEach((opt, idx) => {
             newEmbed.addFields({
