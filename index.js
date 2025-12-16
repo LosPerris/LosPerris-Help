@@ -27,9 +27,23 @@ client.login(config.TOKEN).catch(error => {
     process.exit(1);
 });
 
+
 // Handle process termination
 process.on('SIGINT', () => {
     console.log('\n👋 Shutting down bot...');
     client.destroy();
     process.exit(0);
 });
+
+// --- RENDER CONFIGURATION (DELETE IF NOT HOSTING ON RENDER) ---
+const http = require('http');
+const port = process.env.PORT || 3000;
+const server = http.createServer((req, res) => {
+    res.statusCode = 200;
+    res.setHeader('Content-Type', 'text/plain');
+    res.end('Bot is alive! (Render Health Check)');
+});
+server.listen(port, () => {
+    console.log(`\n🤖 Render Health Check Server running on port ${port}`);
+});
+// -------------------------------------------------------------
