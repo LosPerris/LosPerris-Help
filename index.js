@@ -35,7 +35,7 @@ process.on('SIGINT', () => {
     process.exit(0);
 });
 
-// --- RENDER CONFIGURATION (DELETE IF NOT HOSTING ON RENDER)  ---
+// --- RENDER CONFIGURATION (DELETE IF NOT HOSTING ON RENDER) ---
 const http = require('http');
 const port = process.env.PORT || 3000;
 const server = http.createServer((req, res) => {
@@ -46,4 +46,11 @@ const server = http.createServer((req, res) => {
 server.listen(port, () => {
     console.log(`\n🤖 Render Health Check Server running on port ${port}`);
 });
-// -------------------------------------------------------------
+
+// SELF-PING TO KEEP ALIVE (Optional, removes need for UptimeRobot)
+const RENDER_URL = 'https://losperris-help.onrender.com'; // 👈 REPLACE WITH YOUR RENDER URL
+setInterval(() => {
+    http.get(RENDER_URL);
+    console.log('ping to keep alive');
+}, 14 * 60 * 1000); // Ping every 14 minutes
+// ---------------------RENDER CONFIGURATION----------------------------------------
