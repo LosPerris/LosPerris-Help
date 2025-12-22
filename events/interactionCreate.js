@@ -4,6 +4,7 @@ const giveawaySystem = require('../utils/giveaways/giveawaySystem');
 const pollSystem = require('../utils/pollSystem');
 const db = require('../config/database');
 const tempVoiceUI = require('../utils/tempVoiceUI');
+const verificationSystem = require('../utils/verification/verificationSystem');
 
 // Helper to load config from Supabase
 async function getTicketConfig(guildId, id) {
@@ -74,6 +75,11 @@ module.exports = {
             else if (customId.startsWith('tempvoice_')) {
                 await tempVoiceUI.handleInteraction(interaction);
             }
+
+            // Route to Verification
+            else if (customId.startsWith('verify_')) {
+                await verificationSystem.handleInteraction(interaction);
+            }
         }
 
         // Handle autocomplete interactions
@@ -96,6 +102,9 @@ module.exports = {
         else if (interaction.isModalSubmit()) {
             if (interaction.customId.startsWith('tempvoice_modal_')) {
                 await tempVoiceUI.handleModal(interaction);
+            }
+            else if (interaction.customId.startsWith('verify_')) {
+                await verificationSystem.handleInteraction(interaction);
             }
         }
     }
