@@ -28,6 +28,11 @@ module.exports = {
         const canal_logs = interaction.options.getChannel('canal_logs');
         const color_embed = interaction.options.getString('color_embed') || '#2ecc71';
 
+        const hexRegex = /^#([0-9A-F]{3}){1,2}$/i;
+        if (!hexRegex.test(color_embed)) {
+            return interaction.editReply({ content: '❌ Color inválido. Usa formato HEX (ej: #2ecc71).' });
+        }
+
         const config = {
             rol_staff1: rol_staff1.id,
             rol_staff2: rol_staff2 ? rol_staff2.id : null,
@@ -49,11 +54,24 @@ module.exports = {
                     .setStyle(ButtonStyle.Success)
             );
 
-        const msg = await interaction.channel.send({ embeds: [embed], components: [row] });
+        // Send message first
+        let msg;
+        try {
+            msg = await interaction.channel.send({ embeds: [embed], components: [row] });
+        } catch (error) {
+            console.error(error);
+            return interaction.editReply({ content: '❌ No se pudo enviar el panel. Revisa mis permisos.' });
+        }
 
         // Save config to Supabase
-        await db.setGuildConfig(interaction.guild.id, `ticket_config_${msg.id}`, JSON.stringify(config));
-
-        await interaction.editReply({ content: '✅ Panel de tickets enviado correctamente.' });
+        try {
+            await db.setGuildConfig(interaction.guild.id, `ticket_config_${msg.id}`, JSON.stringify(config));
+            await interaction.editReply({ content: '✅ Panel de tickets enviado correctamente.' });
+        } catch (error) {
+            console.error('Database Error:', error);
+            // Rollback: delete the message if DB save fails
+            await msg.delete().catch(() => { });
+            await interaction.editReply({ content: '❌ Error de base de datos. El panel fue eliminado por seguridad.' });
+        }
     }
 };
