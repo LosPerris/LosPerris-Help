@@ -27,7 +27,4 @@ module.exports = {
     // API Keys
     CAT_API_KEY: process.env.CAT_API_KEY || '',
 
-    // Welcome Config
-    WELCOME_CHANNEL_ID: process.env.WELCOME_CHANNEL_ID || '',
-    WELCOME_BG: process.env.WELCOME_BG || 'https://images.unsplash.com/photo-1550684848-fac1c5b4e853?q=80&w=1000' // Default sleek dark background
 };

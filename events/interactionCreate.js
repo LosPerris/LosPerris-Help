@@ -103,9 +103,6 @@ module.exports = {
             if (interaction.customId.startsWith('tempvoice_modal_')) {
                 await tempVoiceUI.handleModal(interaction);
             }
-            else if (interaction.customId.startsWith('verify_')) {
-                await verificationSystem.handleInteraction(interaction);
-            }
         }
     }
 };
