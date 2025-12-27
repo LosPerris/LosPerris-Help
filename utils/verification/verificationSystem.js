@@ -55,7 +55,7 @@ async function setupVerification(interaction, channel, role, provider) {
         .setTitle('🛡️ Verificación Requerida')
         .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
         .setDescription('Para acceder al servidor completo, por favor completa la verificación de seguridad haciendo clic en el botón de abajo.')
-        .setColor('#5865F2')
+        .setColor(config.COLOR_THEME)
         .setFooter({ text: `Protección por ${provider === 'cloudflare' ? 'Cloudflare' : 'Google'}` });
 
     const row = new ActionRowBuilder()
@@ -102,7 +102,7 @@ async function handleVerifyStart(interaction) {
         .setTitle('🔗 Paso de Verificación')
         .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
         .setDescription('Haz clic en el botón "Ir a Verificación" para completar el captcha en tu navegador.\n\nUna vez completado, regresa aquí y pulsa el botón **"Ya me verifiqué"**.')
-        .setColor('#FFA500');
+        .setColor(config.COLOR_THEME);
 
     const row = new ActionRowBuilder()
         .addComponents(
@@ -125,7 +125,7 @@ async function handleVerifyCheck(interaction) {
         return interaction.reply({ content: '❌ No tienes una sesión activa. Pulsa "Verificarme" de nuevo.', flags: MessageFlags.Ephemeral });
     }
 
-    await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+    await interaction.deferUpdate();
 
     const result = await checkStatus(session.captchaId);
 
@@ -137,16 +137,22 @@ async function handleVerifyCheck(interaction) {
                 captchaSessions.delete(interaction.user.id);
                 await deleteSession(session.captchaId);
 
-                return interaction.editReply({ content: `✅ **¡Verificado correctamente!** Has recibido el rol **${role.name}**.` });
+                const successEmbed = new EmbedBuilder()
+                    .setTitle('✅ Verificación Completada')
+                    .setDescription(`¡Has sido verificado con éxito! Ya tienes el rol **${role.name}**.\nYa puedes cerrar este mensaje.`)
+                    .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
+                    .setColor('#2ecc71');
+
+                return interaction.editReply({ embeds: [successEmbed], components: [] });
             } catch (err) {
                 console.error(`❌ [Discord] Error al asignar rol "${role.name}" a ${interaction.user.tag}:`, err.message);
-                return interaction.editReply({ content: '❌ Error al asignar el rol. Revisa mis permisos (jerarquía y permisos de Admin).' });
+                return interaction.editReply({ content: '❌ Error al asignar el rol. Revisa mis permisos (jerarquía y permisos de Admin).', embeds: [], components: [] });
             }
         } else {
-            return interaction.editReply({ content: '❌ El rol configurado ya no existe.' });
+            return interaction.editReply({ content: '❌ El rol configurado ya no existe.', embeds: [], components: [] });
         }
     } else {
-        return interaction.editReply({ content: '❌ Todavía no has completado la verificación o el captcha expiró. Inténtalo de nuevo.' });
+        return interaction.followUp({ content: '❌ Todavía no has completado la verificación o el captcha expiró. Inténtalo de nuevo.', flags: MessageFlags.Ephemeral });
     }
 }
 
