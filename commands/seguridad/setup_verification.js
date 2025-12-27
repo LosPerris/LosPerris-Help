@@ -40,5 +40,6 @@ module.exports = {
             console.error(error);
             await interaction.editReply({ content: '❌ Error al enviar el panel.' });
         }
-    }
+    },
+    category: '🔐 Seguridad'
 };

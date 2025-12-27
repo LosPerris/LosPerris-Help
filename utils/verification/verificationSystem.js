@@ -141,7 +141,7 @@ async function handleVerifyCheck(interaction) {
                     .setTitle('✅ Verificación Completada')
                     .setDescription(`¡Has sido verificado con éxito! Ya tienes el rol **${role.name}**.\nYa puedes cerrar este mensaje.`)
                     .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
-                    .setColor('#2ecc71');
+                    .setColor(config.COLOR_THEME);
 
                 return interaction.editReply({ embeds: [successEmbed], components: [] });
             } catch (err) {
@@ -155,6 +155,7 @@ async function handleVerifyCheck(interaction) {
         return interaction.followUp({ content: '❌ Todavía no has completado la verificación o el captcha expiró. Inténtalo de nuevo.', flags: MessageFlags.Ephemeral });
     }
 }
+
 
 async function handleInteraction(interaction) {
     if (interaction.isButton()) {
