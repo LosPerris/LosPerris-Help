@@ -8,46 +8,52 @@ const {
 } = require('discord.js');
 const axios = require('axios');
 const config = require('../../config/config');
-
-// Cache to store userId -> captchaId mapping
 const captchaSessions = new Collection();
 
-/**
- * Creates a verification session using Cookie-API
- */
 async function createSession() {
     try {
-        const response = await axios.post('https://api.cookie-api.com/api/security/captcha/create?captcha_provider=cloudflare', {}, {
+        const color = config.COLOR_THEME.replace('#', '%23');
+        const url = `https://api.cookie-api.com/api/security/captcha/create?captcha_provider=cloudflare&font=Poppins&color=${color}`;
+
+        const response = await axios.post(url, {}, {
             headers: { 'Authorization': config.API_COOKIE }
         });
-        return response.data; // { status: true, captcha_id: "...", url: "..." }
+        return response.data;
     } catch (error) {
         console.error('Cookie-API Create Error:', error.response?.data || error.message);
         return null;
     }
 }
 
-/**
- * Checks verification status
- */
+
 async function checkStatus(captchaId) {
     try {
         const response = await axios.get(`https://api.cookie-api.com/api/security/captcha/get-captcha?captcha_id=${captchaId}`, {
             headers: { 'Authorization': config.API_COOKIE }
         });
-        return response.data; // { status: true, data: { ... verified: true/false ... } }
+        return response.data;
     } catch (error) {
         console.error('Cookie-API Status Error:', error.response?.data || error.message);
         return null;
     }
 }
 
-/**
- * Sends the setup panel
- */
+async function deleteSession(captchaId) {
+    try {
+        await axios.delete(`https://api.cookie-api.com/api/security/captcha/delete?captcha_id=${captchaId}`, {
+            headers: { 'Authorization': config.API_COOKIE }
+        });
+        return true;
+    } catch (error) {
+        console.error('Cookie-API Delete Error:', error.response?.data || error.message);
+        return false;
+    }
+}
+
 async function setupVerification(interaction, channel, role) {
     const embed = new EmbedBuilder()
         .setTitle('🛡️ Verificación Requerida')
+        .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
         .setDescription('Para acceder al servidor completo, por favor completa la verificación de seguridad haciendo clic en el botón de abajo.')
         .setColor('#5865F2')
         .setFooter({ text: 'Protección contra bots' });
@@ -65,9 +71,6 @@ async function setupVerification(interaction, channel, role) {
     return interaction.editReply({ content: `✅ Panel de verificación enviado a ${channel}.` });
 }
 
-/**
- * Handles "Verificarme" button -> Sends link
- */
 async function handleVerifyStart(interaction) {
     const roleId = interaction.customId.split('_')[2];
 
@@ -77,18 +80,25 @@ async function handleVerifyStart(interaction) {
 
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
+    const oldSession = captchaSessions.get(interaction.user.id);
+    if (oldSession) {
+        await deleteSession(oldSession.captchaId);
+    }
+
     const session = await createSession();
-    if (!session || !session.status) {
+    if (!session || !session.success) {
         return interaction.editReply({ content: '❌ Hubo un error al generar el enlace de verificación. Inténtalo más tarde.' });
     }
 
     captchaSessions.set(interaction.user.id, {
         captchaId: session.captcha_id,
-        roleId: roleId
+        roleId: roleId,
+        createdAt: Date.now()
     });
 
     const embed = new EmbedBuilder()
         .setTitle('🔗 Paso de Verificación')
+        .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
         .setDescription('Haz clic en el botón "Ir a Verificación" para completar el captcha en tu navegador.\n\nUna vez completado, regresa aquí y pulsa el botón **"Ya me verifiqué"**.')
         .setColor('#FFA500');
 
@@ -107,9 +117,6 @@ async function handleVerifyStart(interaction) {
     await interaction.editReply({ embeds: [embed], components: [row] });
 }
 
-/**
- * Handles "Ya me verifiqué" button -> Checks API
- */
 async function handleVerifyCheck(interaction) {
     const session = captchaSessions.get(interaction.user.id);
     if (!session) {
@@ -120,12 +127,14 @@ async function handleVerifyCheck(interaction) {
 
     const result = await checkStatus(session.captchaId);
 
-    if (result && result.status && result.data && result.data.verified) {
+    if (result && result.success && result.solved === 'YES') {
         const role = interaction.guild.roles.cache.get(session.roleId);
         if (role) {
             try {
                 await interaction.member.roles.add(role);
                 captchaSessions.delete(interaction.user.id);
+                await deleteSession(session.captchaId);
+
                 return interaction.editReply({ content: `✅ **¡Verificado correctamente!** Has recibido el rol **${role.name}**.` });
             } catch (err) {
                 return interaction.editReply({ content: '❌ Error al asignar el rol. Revisa mis permisos.' });
@@ -138,9 +147,6 @@ async function handleVerifyCheck(interaction) {
     }
 }
 
-/**
- * Router
- */
 async function handleInteraction(interaction) {
     if (interaction.isButton()) {
         if (interaction.customId.startsWith('verify_start_')) {
