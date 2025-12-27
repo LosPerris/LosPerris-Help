@@ -10,17 +10,17 @@ const axios = require('axios');
 const config = require('../../config/config');
 const captchaSessions = new Collection();
 
-async function createSession() {
+async function createSession(provider = 'cloudflare') {
     try {
         const color = config.COLOR_THEME.replace('#', '%23');
-        const url = `https://api.cookie-api.com/api/security/captcha/create?captcha_provider=cloudflare&font=Poppins&color=${color}`;
+        const url = `https://api.cookie-api.com/api/security/captcha/create?captcha_provider=${provider}&font=Poppins&color=${color}`;
 
         const response = await axios.post(url, {}, {
             headers: { 'Authorization': config.API_COOKIE }
         });
         return response.data;
     } catch (error) {
-        console.error('Cookie-API Create Error:', error.response?.data || error.message);
+        console.error('❌ [Cookie-API] Error al crear sesión:', error.response?.data || error.message);
         return null;
     }
 }
@@ -33,7 +33,7 @@ async function checkStatus(captchaId) {
         });
         return response.data;
     } catch (error) {
-        console.error('Cookie-API Status Error:', error.response?.data || error.message);
+        console.error('❌ [Cookie-API] Error al verificar estado:', error.response?.data || error.message);
         return null;
     }
 }
@@ -45,23 +45,23 @@ async function deleteSession(captchaId) {
         });
         return true;
     } catch (error) {
-        console.error('Cookie-API Delete Error:', error.response?.data || error.message);
+        console.error('❌ [Cookie-API] Error al borrar sesión:', error.response?.data || error.message);
         return false;
     }
 }
 
-async function setupVerification(interaction, channel, role) {
+async function setupVerification(interaction, channel, role, provider) {
     const embed = new EmbedBuilder()
         .setTitle('🛡️ Verificación Requerida')
         .setThumbnail(interaction.guild.iconURL({ dynamic: true }))
         .setDescription('Para acceder al servidor completo, por favor completa la verificación de seguridad haciendo clic en el botón de abajo.')
         .setColor('#5865F2')
-        .setFooter({ text: 'Protección contra bots' });
+        .setFooter({ text: `Protección por ${provider === 'cloudflare' ? 'Cloudflare' : 'Google'}` });
 
     const row = new ActionRowBuilder()
         .addComponents(
             new ButtonBuilder()
-                .setCustomId(`verify_start_${role.id}`)
+                .setCustomId(`verify_start_${role.id}_${provider}`)
                 .setLabel('Verificarme')
                 .setEmoji('🔐')
                 .setStyle(ButtonStyle.Primary)
@@ -72,7 +72,9 @@ async function setupVerification(interaction, channel, role) {
 }
 
 async function handleVerifyStart(interaction) {
-    const roleId = interaction.customId.split('_')[2];
+    const args = interaction.customId.split('_');
+    const roleId = args[2];
+    const provider = args[3] || 'cloudflare';
 
     if (interaction.member.roles.cache.has(roleId)) {
         return interaction.reply({ content: '✅ Ya estás verificado.', flags: MessageFlags.Ephemeral });
@@ -85,7 +87,7 @@ async function handleVerifyStart(interaction) {
         await deleteSession(oldSession.captchaId);
     }
 
-    const session = await createSession();
+    const session = await createSession(provider);
     if (!session || !session.success) {
         return interaction.editReply({ content: '❌ Hubo un error al generar el enlace de verificación. Inténtalo más tarde.' });
     }
@@ -137,7 +139,8 @@ async function handleVerifyCheck(interaction) {
 
                 return interaction.editReply({ content: `✅ **¡Verificado correctamente!** Has recibido el rol **${role.name}**.` });
             } catch (err) {
-                return interaction.editReply({ content: '❌ Error al asignar el rol. Revisa mis permisos.' });
+                console.error(`❌ [Discord] Error al asignar rol "${role.name}" a ${interaction.user.tag}:`, err.message);
+                return interaction.editReply({ content: '❌ Error al asignar el rol. Revisa mis permisos (jerarquía y permisos de Admin).' });
             }
         } else {
             return interaction.editReply({ content: '❌ El rol configurado ya no existe.' });
