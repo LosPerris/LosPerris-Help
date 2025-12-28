@@ -1,92 +1,89 @@
 const { SlashCommandBuilder, EmbedBuilder, MessageFlags } = require('discord.js');
 const config = require('../../config/config');
+const axios = require('axios');
 
 module.exports = {
-    // Slash command data
     data: new SlashCommandBuilder()
         .setName('analizar_url')
-        .setDescription('🔍 Analiza una URL para verificar su seguridad')
+        .setDescription('🔍 Analiza una URL para verificar su seguridad con VirusTotal')
         .addStringOption(option =>
             option.setName('url')
                 .setDescription('URL a analizar')
                 .setRequired(true)),
 
-    // Slash command execution
     async execute(interaction, client) {
         const url = interaction.options.getString('url');
 
         // Basic URL validation
-        let isValid = false;
         try {
             new URL(url);
-            isValid = true;
         } catch (error) {
-            isValid = false;
+            return interaction.reply({
+                content: '❌ La URL proporcionada no es válida. Asegúrate de incluir http:// o https://',
+                flags: MessageFlags.Ephemeral
+            });
         }
 
-        if (!isValid) {
+        await interaction.deferReply({ flags: MessageFlags.Ephemeral });
+
+        if (!config.VIRUSTOTAL_KEY) {
+            return interaction.editReply('❌ La API Key de VirusTotal no está configurada.');
+        }
+
+        try {
+            // VirusTotal URL ID is base64 without padding
+            const urlId = Buffer.from(url).toString('base64').replace(/=/g, '');
+
+            let vtData;
+            try {
+                const response = await axios.get(`https://www.virustotal.com/api/v3/urls/${urlId}`, {
+                    headers: { 'x-apikey': config.VIRUSTOTAL_KEY }
+                });
+                vtData = response.data.data.attributes;
+            } catch (error) {
+                if (error.response?.status === 404) {
+                    // If not found, request a scan
+                    await axios.post('https://www.virustotal.com/api/v3/urls', `url=${encodeURIComponent(url)}`, {
+                        headers: {
+                            'x-apikey': config.VIRUSTOTAL_KEY,
+                            'Content-Type': 'application/x-www-form-urlencoded'
+                        }
+                    });
+                    return interaction.editReply('⏳ Esta URL es nueva para VirusTotal y ha sido enviada a analizar. Por favor, intenta de nuevo en un minuto.');
+                }
+                throw error;
+            }
+
+            const stats = vtData.last_analysis_stats;
+            const total = stats.harmless + stats.malicious + stats.suspicious + stats.undetected + stats.timeout;
+            const maliciousCount = stats.malicious + stats.suspicious;
+
             const embed = new EmbedBuilder()
-                .setTitle('❌ URL inválida')
-                .setDescription('La URL proporcionada no es válida.')
-                .setColor(0xFF0000);
+                .setTitle('🔍 Análisis de VirusTotal')
+                .setURL(`https://www.virustotal.com/gui/url/${urlId}`)
+                .setDescription(`**URL:** ${url}`)
+                .setColor(maliciousCount > 0 ? 0xFF0000 : 0x00FF00)
+                .addFields(
+                    { name: '🚩 Detecciones', value: `**${maliciousCount}** / ${total} motores marcaron esto como peligroso`, inline: true },
+                    { name: '🛡️ Estado', value: maliciousCount > 0 ? '❌ Peligroso' : '✅ Seguro', inline: true },
+                    {
+                        name: '📊 Detalles', value: [
+                            `✅ Limpios: ${stats.harmless}`,
+                            `🚨 Maliciosos: ${stats.malicious}`,
+                            `⚠️ Sospechosos: ${stats.suspicious}`,
+                            `❓ No detectados: ${stats.undetected}`
+                        ].join('\n'), inline: false
+                    }
+                )
+                .setFooter({ text: 'Análisis proporcionado por VirusTotal' })
+                .setTimestamp();
 
-            return interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
+            return interaction.editReply({ embeds: [embed] });
+
+        } catch (error) {
+            console.error('VirusTotal URL Error:', error.response?.data || error.message);
+            return interaction.editReply('❌ Hubo un error al conectar con la API de VirusTotal.');
         }
-
-        // Basic security checks
-        const warnings = [];
-        const urlLower = url.toLowerCase();
-
-        // Check for suspicious patterns
-        if (urlLower.includes('bit.ly') || urlLower.includes('tinyurl') || urlLower.includes('t.co')) {
-            warnings.push('⚠️ URL acortada - Puede ocultar el destino real');
-        }
-
-        if (!urlLower.startsWith('https://')) {
-            warnings.push('⚠️ No usa HTTPS - La conexión no es segura');
-        }
-
-        if (urlLower.includes('@')) {
-            warnings.push('🚨 Contiene @ - Posible intento de phishing');
-        }
-
-        if (/\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}/.test(url)) {
-            warnings.push('⚠️ Usa dirección IP - Sitios legítimos suelen usar dominios');
-        }
-
-        const suspiciousKeywords = ['login', 'verify', 'account', 'secure', 'update', 'confirm', 'password'];
-        const hasSuspiciousKeywords = suspiciousKeywords.some(keyword => urlLower.includes(keyword));
-        if (hasSuspiciousKeywords) {
-            warnings.push('⚠️ Contiene palabras sospechosas - Posible phishing');
-        }
-
-        // Create embed
-        const embed = new EmbedBuilder()
-            .setTitle('🔍 Análisis de URL')
-            .setDescription(`**URL:** ${url}`)
-            .setColor(warnings.length > 0 ? 0xFFA500 : 0x00FF00)
-            .setTimestamp();
-
-        if (warnings.length > 0) {
-            embed.addFields({
-                name: '⚠️ Advertencias encontradas',
-                value: warnings.join('\n'),
-                inline: false
-            });
-            embed.addFields({
-                name: '💡 Recomendación',
-                value: 'Ten precaución al visitar esta URL. Verifica que sea legítima antes de ingresar información personal.',
-                inline: false
-            });
-        } else {
-            embed.addFields({
-                name: '✅ Análisis básico',
-                value: 'No se detectaron señales obvias de peligro, pero siempre verifica la autenticidad del sitio.',
-                inline: false
-            });
-        }
-
-        return interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
     },
 
     category: '🔐 Seguridad'

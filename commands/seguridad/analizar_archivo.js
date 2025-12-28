@@ -1,89 +1,82 @@
 const { SlashCommandBuilder, EmbedBuilder, MessageFlags } = require('discord.js');
 const config = require('../../config/config');
+const axios = require('axios');
+const crypto = require('crypto');
 
 module.exports = {
-    // Slash command data
     data: new SlashCommandBuilder()
         .setName('analizar_archivo')
-        .setDescription('🔍 Analiza un archivo adjunto para verificar su seguridad')
+        .setDescription('🔍 Analiza un archivo adjunto con VirusTotal')
         .addAttachmentOption(option =>
             option.setName('archivo')
                 .setDescription('Archivo a analizar')
                 .setRequired(true)),
 
-    // Slash command execution
     async execute(interaction, client) {
         const archivo = interaction.options.getAttachment('archivo');
 
-        // File analysis
-        const warnings = [];
-        const info = [];
+        await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-        // Check file size (warn if > 10MB)
-        const sizeMB = (archivo.size / (1024 * 1024)).toFixed(2);
-        info.push(`📦 Tamaño: ${sizeMB} MB`);
-
-        if (archivo.size > 10 * 1024 * 1024) {
-            warnings.push('⚠️ Archivo grande (>10MB) - Verifica antes de descargar');
+        if (!config.VIRUSTOTAL_KEY) {
+            return interaction.editReply('❌ La API Key de VirusTotal no está configurada.');
         }
 
-        // Check file extension
-        const extension = archivo.name.split('.').pop().toLowerCase();
-        info.push(`📄 Extensión: .${extension}`);
-
-        const dangerousExtensions = ['exe', 'bat', 'cmd', 'com', 'pif', 'scr', 'vbs', 'js', 'jar', 'msi', 'dll'];
-        const suspiciousExtensions = ['zip', 'rar', '7z', 'tar', 'gz', 'apk'];
-
-        if (dangerousExtensions.includes(extension)) {
-            warnings.push('🚨 Extensión peligrosa - Puede ejecutar código malicioso');
-        } else if (suspiciousExtensions.includes(extension)) {
-            warnings.push('⚠️ Archivo comprimido - Verifica el contenido antes de extraer');
+        // Limit size to 32MB for public API
+        if (archivo.size > 32 * 1024 * 1024) {
+            return interaction.editReply('❌ El archivo es demasiado grande (>32MB). VirusTotal solo acepta archivos más pequeños en su API pública.');
         }
 
-        // Check for double extensions
-        const nameParts = archivo.name.split('.');
-        if (nameParts.length > 2) {
-            warnings.push('⚠️ Múltiples extensiones - Posible intento de ocultar tipo real');
+        try {
+            // 1. Download file to calculate hash
+            const fileRes = await axios.get(archivo.url, { responseType: 'arraybuffer' });
+            const hash = crypto.createHash('sha256').update(Buffer.from(fileRes.data)).digest('hex');
+
+            // 2. Check VT for hash
+            let vtData;
+            try {
+                const response = await axios.get(`https://www.virustotal.com/api/v3/files/${hash}`, {
+                    headers: { 'x-apikey': config.VIRUSTOTAL_KEY }
+                });
+                vtData = response.data.data.attributes;
+            } catch (error) {
+                if (error.response?.status === 404) {
+                    // Not found, we could upload it, but for a bot it's better to just inform it's not in DB
+                    // Uploading involves another cost/logic. Let's just say it's not in DB.
+                    return interaction.editReply('🛡️ El archivo no se encuentra en la base de datos de VirusTotal. Esto suele significar que es un archivo nuevo o muy poco común. ¡Ten precaución!');
+                }
+                throw error;
+            }
+
+            const stats = vtData.last_analysis_stats;
+            const total = stats.harmless + stats.malicious + stats.suspicious + stats.undetected + stats.timeout;
+            const maliciousCount = stats.malicious + stats.suspicious;
+
+            const embed = new EmbedBuilder()
+                .setTitle('🔍 Resultados de VirusTotal')
+                .setURL(`https://www.virustotal.com/gui/file/${hash}`)
+                .setDescription(`**Archivo:** ${archivo.name}`)
+                .setColor(maliciousCount > 0 ? 0xFF0000 : 0x00FF00)
+                .addFields(
+                    { name: '🚩 Detecciones', value: `**${maliciousCount}** / ${total} motores detectaron peligro`, inline: true },
+                    { name: '🛡️ Estado', value: maliciousCount > 0 ? '❌ Peligroso' : '✅ Seguro', inline: true },
+                    {
+                        name: '📊 Detalles', value: [
+                            `✅ Limpios: ${stats.harmless}`,
+                            `🚨 Maliciosos: ${stats.malicious}`,
+                            `⚠️ Sospechosos: ${stats.suspicious}`,
+                            `📦 Tipo: ${vtData.type_description || 'Desconocido'}`
+                        ].join('\n'), inline: false
+                    }
+                )
+                .setFooter({ text: 'Hash SHA-256: ' + hash.substring(0, 16) + '...' })
+                .setTimestamp();
+
+            return interaction.editReply({ embeds: [embed] });
+
+        } catch (error) {
+            console.error('VirusTotal File Error:', error.response?.data || error.message);
+            return interaction.editReply('❌ Hubo un error al procesar el archivo o conectar con VirusTotal.');
         }
-
-        // Check content type
-        info.push(`🏷️ Tipo MIME: ${archivo.contentType || 'Desconocido'}`);
-
-        // Create embed
-        const embed = new EmbedBuilder()
-            .setTitle('🔍 Análisis de Archivo')
-            .setDescription(`**Archivo:** ${archivo.name}`)
-            .setColor(warnings.length > 0 ? 0xFFA500 : 0x00FF00)
-            .setTimestamp();
-
-        if (info.length > 0) {
-            embed.addFields({
-                name: 'ℹ️ Información',
-                value: info.join('\n'),
-                inline: false
-            });
-        }
-
-        if (warnings.length > 0) {
-            embed.addFields({
-                name: '⚠️ Advertencias',
-                value: warnings.join('\n'),
-                inline: false
-            });
-            embed.addFields({
-                name: '💡 Recomendación',
-                value: 'Ten precaución con este archivo. No lo ejecutes si no confías en la fuente.',
-                inline: false
-            });
-        } else {
-            embed.addFields({
-                name: '✅ Análisis básico',
-                value: 'No se detectaron señales obvias de peligro, pero siempre verifica archivos de fuentes desconocidas.',
-                inline: false
-            });
-        }
-
-        return interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
     },
 
     category: '🔐 Seguridad'
