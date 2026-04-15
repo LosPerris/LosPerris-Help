@@ -73,6 +73,21 @@ module.exports = {
             .setTimestamp();
     },
 
+    // --- Ticket Pause / Resume Notifications ---
+    getPauseNotification: (staffMember) => {
+        return new EmbedBuilder()
+            .setTitle('⏸️ Ticket Pausado')
+            .setDescription(`El staff ${staffMember} ha pausado temporalmente este ticket.\nEl creador del ticket no puede enviar mensajes hasta que se reanude.`)
+            .setColor('Grey');
+    },
+
+    getResumeNotification: (staffMember) => {
+        return new EmbedBuilder()
+            .setTitle('▶️ Ticket Reanudado')
+            .setDescription(`El staff ${staffMember} ha reanudado este ticket.\nYa puedes volver a escribir.`)
+            .setColor('Green');
+    },
+
     // --- Voice Channels ---
     getVoiceApprovalRequest: (member) => {
         const row = new ActionRowBuilder().addComponents(

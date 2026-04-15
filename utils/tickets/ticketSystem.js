@@ -84,9 +84,26 @@ async function claimTicket(interaction, ticketConfig) {
     try {
         const message = interaction.message;
         const row = ActionRowBuilder.from(message.components[0]);
-        row.components[0].setDisabled(true);
+        
+        // 1. Convert Claim Button into Attended
+        row.components[0]
+            .setLabel('✅ Atendido')
+            .setStyle(ButtonStyle.Secondary)
+            .setDisabled(true);
+            
+        // 2. Add Pause Button dynamically after claiming
+        row.addComponents(
+             new ButtonBuilder()
+                .setCustomId('ticket_pause')
+                .setLabel('Pausar')
+                .setEmoji('⏸️')
+                .setStyle(ButtonStyle.Secondary)
+        );
+
         await message.edit({ components: [row] });
-    } catch (e) { }
+    } catch (e) {
+        console.error("Error editing ticket components on claim:", e);
+    }
 
     await interaction.reply({
         embeds: [UI.createSuccessEmbed('Has reclamado este ticket correctamente.')],
@@ -214,6 +231,49 @@ async function closeVoiceChannel(interaction) {
     const voiceChannel = interaction.guild.channels.cache.get(voiceChannelId);
     if (!voiceChannel) return interaction.reply({ embeds: [UI.createErrorEmbed('El canal ya no existe o fue borrado.')], flags: MessageFlags.Ephemeral });
     await voiceChannel.delete().catch(() => { });
+}
+
+/**
+ * Handles toggling channel permissions to pause/unpause ticket chatting
+ */
+async function togglePauseTicket(interaction, ticketConfig) {
+    const { channel, guild, member } = interaction;
+    const staffRoles = [ticketConfig.rol_staff1, ticketConfig.rol_staff2].filter(Boolean);
+    const isStaff = member.roles.cache.hasAny(...staffRoles);
+
+    if (!isStaff) return interaction.reply({ embeds: [UI.createErrorEmbed('No tienes permiso para pausar este ticket.')], flags: MessageFlags.Ephemeral });
+
+    const ticketData = await db.getTicketByChannel(channel.id);
+    if (!ticketData) return interaction.reply({ embeds: [UI.createErrorEmbed('Error interno: Ticket no encontrado en DB.')], flags: MessageFlags.Ephemeral });
+
+    const ownerId = ticketData.user_id;
+    const currentPerms = channel.permissionsFor(ownerId);
+    let currentlyCanSend = currentPerms ? currentPerms.has(PermissionFlagsBits.SendMessages) : true;
+
+    try {
+        await channel.permissionOverwrites.edit(ownerId, { SendMessages: !currentlyCanSend });
+        
+        // Find and swap Pause/Resume button
+        const message = interaction.message;
+        const row = ActionRowBuilder.from(message.components[0]);
+        const btnIndex = row.components.findIndex(b => b.data.custom_id === 'ticket_pause' || b.data.custom_id === 'ticket_resume');
+        
+        if (btnIndex !== -1) {
+            if (currentlyCanSend) {
+                row.components[btnIndex].setCustomId('ticket_resume').setLabel('Reanudar').setEmoji('▶️').setStyle(ButtonStyle.Success);
+            } else {
+                row.components[btnIndex].setCustomId('ticket_pause').setLabel('Pausar').setEmoji('⏸️').setStyle(ButtonStyle.Secondary);
+            }
+            await message.edit({ components: [row] });
+        }
+
+        const embed = currentlyCanSend ? UI.getPauseNotification(member) : UI.getResumeNotification(member);
+        await channel.send({ embeds: [embed] });
+        await interaction.reply({ content: `✅ Ticket ${currentlyCanSend ? 'Pausado' : 'Reanudado'}.`, flags: MessageFlags.Ephemeral });
+    } catch (e) {
+        console.error("Error pausing ticket:", e);
+        return interaction.reply({ content: '❌ Error modificando permisos.', flags: MessageFlags.Ephemeral });
+    }
 }
 
 /**
@@ -383,10 +443,14 @@ async function handleInteraction(interaction) {
     else if (customId.startsWith('ticket_voice_close_')) {
         await closeVoiceChannel(interaction);
     }
+    else if (customId === 'ticket_pause' || customId === 'ticket_resume') {
+        const config = await getTicketConfig(guild.id, channel.id);
+        if (config) await togglePauseTicket(interaction, config);
+    }
     else if (customId === 'ticket_close') {
         const config = await getTicketConfig(guild.id, channel.id);
         if (config) await closeTicket(interaction, config);
     }
 }
 
-module.exports = { createTicket, claimTicket, createVoiceChannel, closeVoiceChannel, closeTicket, approveVoiceChannel, rejectVoiceChannel, handleInteraction };
+module.exports = { createTicket, claimTicket, createVoiceChannel, closeVoiceChannel, togglePauseTicket, closeTicket, approveVoiceChannel, rejectVoiceChannel, handleInteraction };
