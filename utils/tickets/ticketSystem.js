@@ -247,32 +247,46 @@ async function togglePauseTicket(interaction, ticketConfig) {
     if (!ticketData) return interaction.reply({ embeds: [UI.createErrorEmbed('Error interno: Ticket no encontrado en DB.')], flags: MessageFlags.Ephemeral });
 
     const ownerId = ticketData.user_id;
-    const currentPerms = channel.permissionsFor(ownerId);
-    let currentlyCanSend = currentPerms ? currentPerms.has(PermissionFlagsBits.SendMessages) : true;
+
+    // Obtener los permisos del canal actual para saber en qué estado estamos
+    let currentlyCanSend = true; // asume verdadero
+    const overwrites = channel.permissionOverwrites.cache.get(ownerId);
+    if (overwrites) {
+        if (overwrites.deny.has(PermissionFlagsBits.SendMessages)) currentlyCanSend = false;
+    }
 
     try {
+        // Bloquear o Desbloquear en Discord
         await channel.permissionOverwrites.edit(ownerId, { SendMessages: !currentlyCanSend });
         
-        // Find and swap Pause/Resume button
+        // Reconstruir la fila de botones de manera ultra-segura (evita errores JSON de Discord API)
         const message = interaction.message;
-        const row = ActionRowBuilder.from(message.components[0]);
-        const btnIndex = row.components.findIndex(b => b.data.custom_id === 'ticket_pause' || b.data.custom_id === 'ticket_resume');
-        
-        if (btnIndex !== -1) {
-            if (currentlyCanSend) {
-                row.components[btnIndex].setCustomId('ticket_resume').setLabel('Reanudar').setEmoji('▶️').setStyle(ButtonStyle.Success);
-            } else {
-                row.components[btnIndex].setCustomId('ticket_pause').setLabel('Pausar').setEmoji('⏸️').setStyle(ButtonStyle.Secondary);
-            }
-            await message.edit({ components: [row] });
-        }
+        const newRow = new ActionRowBuilder();
 
+        message.components[0].components.forEach(comp => {
+            const btn = ButtonBuilder.from(comp);
+            if (btn.data.custom_id === 'ticket_pause' || btn.data.custom_id === 'ticket_resume') {
+                if (currentlyCanSend) { // De Activo a Pausado
+                    btn.setCustomId('ticket_resume').setLabel('Reanudar').setEmoji('▶️').setStyle(ButtonStyle.Success);
+                } else { // De Pausado a Activo
+                    btn.setCustomId('ticket_pause').setLabel('Pausar').setEmoji('⏸️').setStyle(ButtonStyle.Secondary);
+                }
+            }
+            newRow.addComponents(btn);
+        });
+
+        // Actualizar el mensaje usando el objeto Interaction (es más estable que message.edit)
+        await interaction.update({ components: [newRow] });
+
+        // Enviar la notificación al canal
         const embed = currentlyCanSend ? UI.getPauseNotification(member) : UI.getResumeNotification(member);
         await channel.send({ embeds: [embed] });
-        await interaction.reply({ content: `✅ Ticket ${currentlyCanSend ? 'Pausado' : 'Reanudado'}.`, flags: MessageFlags.Ephemeral });
+
     } catch (e) {
         console.error("Error pausing ticket:", e);
-        return interaction.reply({ content: '❌ Error modificando permisos.', flags: MessageFlags.Ephemeral });
+        if (!interaction.replied && !interaction.deferred) {
+             return interaction.reply({ content: '❌ Error modificando permisos o botones.', flags: MessageFlags.Ephemeral });
+        }
     }
 }
 

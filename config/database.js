@@ -107,6 +107,34 @@ class DatabaseManager {
         return data ? data.config_value : null;
     }
 
+    async countGuildConfigsByPrefix(guildId, prefix) {
+        const { count, error } = await this.supabase
+            .from('guild_config')
+            .select('*', { count: 'exact', head: true })
+            .eq('guild_id', guildId)
+            .like('config_key', `${prefix}%`);
+
+        if (error) {
+            console.error('Error counting guild configs:', error);
+            return 0;
+        }
+        return count || 0;
+    }
+
+    async getGuildConfigsByPrefix(guildId, prefix) {
+        const { data, error } = await this.supabase
+            .from('guild_config')
+            .select('*')
+            .eq('guild_id', guildId)
+            .like('config_key', `${prefix}%`);
+
+        if (error) {
+            console.error('Error getting guild configs by prefix:', error);
+            return [];
+        }
+        return data || [];
+    }
+
     async deleteGuildConfig(guildId, key) {
         const { error } = await this.supabase
             .from('guild_config')

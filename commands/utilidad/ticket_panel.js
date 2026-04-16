@@ -23,6 +23,12 @@ module.exports = {
     async execute(interaction) {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
+        // Límite de paneles
+        const panelCount = await db.countGuildConfigsByPrefix(interaction.guild.id, 'ticket_config_');
+        if (panelCount >= 3) {
+            return interaction.editReply({ content: '❌ Has alcanzado el límite máximo de **3 paneles de tickets activos** en este servidor. Borra los mensajes de paneles viejos usando tu función manual para limpiar la base de datos si necesitas hacer espacio.' });
+        }
+
         const rol_staff1 = interaction.options.getRole('rol_staff1');
         const rol_staff2 = interaction.options.getRole('rol_staff2');
         const canal_logs = interaction.options.getChannel('canal_logs');
