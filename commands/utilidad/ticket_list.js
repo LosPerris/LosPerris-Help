@@ -10,74 +10,110 @@ module.exports = {
     async execute(interaction) {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-        const configs = await db.getGuildConfigsByPrefix(interaction.guild.id, 'ticket_config_');
+        let configs = [];
+        try {
+            // Buscamos tanto los nuevos con prefijo 'ticket_panel_' como los antiguos 'ticket_config_'
+            const newPanels = await db.getGuildConfigsByPrefix(interaction.guild.id, 'ticket_panel_');
+            const oldConfigs = await db.getGuildConfigsByPrefix(interaction.guild.id, 'ticket_config_');
+            
+            // Combinamos las listas
+            configs = [...newPanels, ...oldConfigs];
+        } catch (err) {
+            console.error(err);
+            return interaction.editReply({ content: '❌ Error al conectar con la base de datos.' });
+        }
 
-        if (!configs || configs.length === 0) {
+        if (configs.length === 0) {
             return interaction.editReply({ content: 'ℹ️ No hay paneles de tickets configurados en este servidor.' });
         }
 
         const embed = new EmbedBuilder()
-            .setTitle('📋 Paneles de Tickets Detectados')
-            .setDescription('A continuación se muestran las configuraciones de tickets guardadas en la base de datos. Si borraste los mensajes en Discord, puedes eliminarlos aquí para liberar espacio.')
+            .setTitle('📋 Gestión de Paneles de Tickets')
+            .setDescription('Esta es la lista de paneles activos. Si borraste el mensaje en Discord, elimínalo aquí para liberar tu cuota (Límite: 3).')
             .setColor('#3498db')
             .setTimestamp();
 
-        const row = new ActionRowBuilder();
+        const rows = [];
+        let currentRow = new ActionRowBuilder();
+        let buttonCount = 0;
 
         configs.forEach((config, index) => {
-            const data = JSON.parse(config.config_value);
-            const msgId = config.config_key.replace('ticket_config_', '');
-            
-            embed.addFields({
-                name: `Panel #${index + 1}`,
-                value: `**ID Mensaje:** \`${msgId}\`\n**Staff Principal:** <@&${data.rol_staff1}>\n**Logs:** <@#${data.canal_logs || 'No configurado'}>`,
-                inline: false
-            });
+            try {
+                const data = JSON.parse(config.config_value);
+                const isLegacy = config.config_key.startsWith('ticket_config_');
+                const msgId = config.config_key.replace('ticket_panel_', '').replace('ticket_config_', '');
+                
+                // Información detallada
+                const canalNombre = data.canal_panel_nombre ? `#${data.canal_panel_nombre}` : (isLegacy ? '⚠️ Configuración Antigua' : 'Desconocido');
+                const staffStr = `<@&${data.rol_staff1}>${data.rol_staff2 ? ` / <@&${data.rol_staff1}>` : ''}`;
 
-            row.addComponents(
-                new ButtonBuilder()
-                    .setCustomId(`delete_panel_${msgId}`)
+                embed.addFields({
+                    name: `Panel #${index + 1}${isLegacy ? ' [Legacy]' : ''}`,
+                    value: `**Ubicación:** ${canalNombre}\n**ID Mensaje:** \`${msgId}\`\n**Staff:** ${staffStr}`,
+                    inline: false
+                });
+
+                // Añadir botón (y crear nueva fila cada 5 botones)
+                const btn = new ButtonBuilder()
+                    .setCustomId(`delete_panel_${config.config_key}`) // Usamos la key completa para borrar
                     .setLabel(`Borrar #${index + 1}`)
-                    .setStyle(ButtonStyle.Danger)
-            );
+                    .setStyle(ButtonStyle.Danger);
+
+                if (buttonCount > 0 && buttonCount % 5 === 0) {
+                    rows.push(currentRow);
+                    currentRow = new ActionRowBuilder();
+                }
+                
+                currentRow.addComponents(btn);
+                buttonCount++;
+            } catch (jsonErr) {
+                console.warn(`Error procesando config ${config.config_key}:`, jsonErr.message);
+            }
         });
+
+        // Añadir la última fila si tiene botones
+        if (currentRow.components.length > 0) {
+            rows.push(currentRow);
+        }
 
         const responseVisible = await interaction.editReply({
             embeds: [embed],
-            components: [row]
+            components: rows
         });
 
         const collector = responseVisible.createMessageComponentCollector({
             componentType: ComponentType.Button,
-            time: 60000 // 1 minuto
+            time: 120000 
         });
 
         collector.on('collect', async i => {
-            const targetMsgId = i.customId.replace('delete_panel_', '');
+            const fullKey = i.customId.replace('delete_panel_', '');
             
             try {
-                await db.deleteGuildConfig(interaction.guild.id, `ticket_config_${targetMsgId}`);
+                await db.deleteGuildConfig(interaction.guild.id, fullKey);
                 
-                // Deshabilitar todos los botones tras borrar
-                const disabledRow = new ActionRowBuilder();
-                row.components.forEach(comp => {
-                    const btn = ButtonBuilder.from(comp);
-                    btn.setDisabled(true);
-                    if (comp.data.custom_id === i.customId) {
-                        btn.setLabel('Borrado').setStyle(ButtonStyle.Secondary);
-                    }
-                    disabledRow.addComponents(btn);
+                const finalRows = rows.map(row => {
+                    const newRow = new ActionRowBuilder();
+                    row.components.forEach(comp => {
+                        const btn = ButtonBuilder.from(comp);
+                        btn.setDisabled(true);
+                        if (comp.data.custom_id === i.customId) {
+                            btn.setLabel('BORRADO').setStyle(ButtonStyle.Secondary);
+                        }
+                        newRow.addComponents(btn);
+                    });
+                    return newRow;
                 });
 
                 await i.update({ 
-                    content: `✅ La configuración del panel (\`${targetMsgId}\`) ha sido eliminada. El límite de paneles se ha actualizado.`, 
-                    components: [disabledRow] 
+                    content: `✅ La configuración del panel ha sido eliminada correctamente.`, 
+                    components: finalRows 
                 });
                 
                 collector.stop();
             } catch (error) {
-                console.error(error);
-                await i.reply({ content: '❌ Hubo un error al intentar borrar la configuración.', flags: MessageFlags.Ephemeral });
+                console.error("Error al borrar panel:", error);
+                await i.reply({ content: '❌ Error al intentar borrar la configuración de la base de datos.', flags: MessageFlags.Ephemeral });
             }
         });
     }

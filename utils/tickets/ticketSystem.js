@@ -52,11 +52,11 @@ async function createTicket(interaction, ticketConfig) {
         });
     }
 
-    // Use UI Module
     const welcomeMsg = UI.getTicketWelcome(user, guild, ticketConfig);
     await channel.send({ content: `${user} || <@&${ticketConfig.rol_staff1}>`, embeds: welcomeMsg.embeds, components: welcomeMsg.components });
 
-    await db.setGuildConfig(guild.id, `ticket_config_${channel.id}`, JSON.stringify(ticketConfig));
+    // Guardamos la config con prefijo 'ticket_chan_' para canales de tickets activos
+    await db.setGuildConfig(guild.id, `ticket_chan_${channel.id}`, JSON.stringify(ticketConfig));
     await db.createTicket(user.id, guild.id, channel.id);
 
     const replyMsg = UI.getTicketCreatedReply(channel, ticketConfig, user);
@@ -345,11 +345,6 @@ async function closeTicket(interaction, ticketConfig) {
             if (btn.replied || btn.deferred) return;
             confirmCollector.stop();
 
-            if (btn.customId === 'confirm_no') {
-                await btn.update({ embeds: [UI.createSuccessEmbed('Operación cancelada. El ticket sigue abierto.')], components: [] });
-                return;
-            }
-
             // Confirmed
             await btn.update({ embeds: [UI.createSuccessEmbed('🔒 Cerrando ticket y generando transcripción...')], components: [] });
 
@@ -410,8 +405,10 @@ async function closeTicket(interaction, ticketConfig) {
 
             setTimeout(async () => {
                 await channel.delete().catch(() => { });
-                // Clean up DB config
-                await db.deleteGuildConfig(guild.id, `ticket_config_${channel.id}`);
+                
+                // Limpieza de DB (intentar con todos los prefijos posibles para seguridad)
+                await db.deleteGuildConfig(guild.id, `ticket_chan_${channel.id}`);
+                await db.deleteGuildConfig(guild.id, `ticket_config_${channel.id}`); // Legacy
 
                 if (category && category.children.cache.size === 0) await category.delete().catch(() => { });
             }, 15000);
@@ -419,9 +416,19 @@ async function closeTicket(interaction, ticketConfig) {
     });
 }
 
-// Helper Local to this module
+/**
+ * Robustly retrieves ticket configuration checking multiple possible prefixes
+ */
 async function getTicketConfig(guildId, id) {
-    const configStr = await db.getGuildConfig(guildId, `ticket_config_${id}`);
+    // 1. Try new 'ticket_chan_' (direct channel config)
+    let configStr = await db.getGuildConfig(guildId, `ticket_chan_${id}`);
+    
+    // 2. Try new 'ticket_panel_' (panel message config)
+    if (!configStr) configStr = await db.getGuildConfig(guildId, `ticket_panel_${id}`);
+    
+    // 3. Fallback to old 'ticket_config_' (heritage)
+    if (!configStr) configStr = await db.getGuildConfig(guildId, `ticket_config_${id}`);
+
     if (!configStr) return null;
     try {
         return JSON.parse(configStr);

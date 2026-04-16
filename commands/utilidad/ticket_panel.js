@@ -23,10 +23,10 @@ module.exports = {
     async execute(interaction) {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-        // Límite de paneles
-        const panelCount = await db.countGuildConfigsByPrefix(interaction.guild.id, 'ticket_config_');
+        // Límite de paneles (solo contamos los que tienen prefijo 'ticket_panel_')
+        const panelCount = await db.countGuildConfigsByPrefix(interaction.guild.id, 'ticket_panel_');
         if (panelCount >= 3) {
-            return interaction.editReply({ content: '❌ Has alcanzado el límite máximo de **3 paneles de tickets activos** en este servidor. Borra los mensajes de paneles viejos usando tu función manual para limpiar la base de datos si necesitas hacer espacio.' });
+            return interaction.editReply({ content: '❌ Has alcanzado el límite máximo de **3 paneles de tickets activos** en este servidor. Borra los mensajes de paneles viejos usando `/ticket_list` para liberar espacio.' });
         }
 
         const rol_staff1 = interaction.options.getRole('rol_staff1');
@@ -43,7 +43,9 @@ module.exports = {
             rol_staff1: rol_staff1.id,
             rol_staff2: rol_staff2 ? rol_staff2.id : null,
             canal_logs: canal_logs ? canal_logs.id : null,
-            color_embed: color_embed
+            color_embed: color_embed,
+            canal_panel_id: interaction.channel.id,
+            canal_panel_nombre: interaction.channel.name
         };
 
         const embed = new EmbedBuilder()
@@ -71,7 +73,7 @@ module.exports = {
 
         // Save config to Supabase
         try {
-            await db.setGuildConfig(interaction.guild.id, `ticket_config_${msg.id}`, JSON.stringify(config));
+            await db.setGuildConfig(interaction.guild.id, `ticket_panel_${msg.id}`, JSON.stringify(config));
             await interaction.editReply({ content: '✅ Panel de tickets enviado correctamente.' });
         } catch (error) {
             console.error('Database Error:', error);
