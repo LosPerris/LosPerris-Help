@@ -379,6 +379,21 @@ class DatabaseManager {
 
         if (error) console.error('Error ending poll:', error);
     }
+
+    // Confession methods (Async)
+    async addConfessionHistory(guildId, userId, text, isAnonymous) {
+        const { error } = await this.supabase
+            .from('confessions_history')
+            .insert({
+                guild_id: guildId,
+                user_id: userId,
+                confession_text: text,
+                is_anonymous: isAnonymous,
+                timestamp: Date.now()
+            });
+
+        if (error) console.error('Error saving confession history:', error);
+    }
 }
 
 // Export singleton instance

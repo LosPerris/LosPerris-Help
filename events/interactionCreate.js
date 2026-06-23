@@ -103,6 +103,10 @@ module.exports = {
             if (interaction.customId.startsWith('tempvoice_modal_')) {
                 await tempVoiceUI.handleModal(interaction);
             }
+            else if (interaction.customId.startsWith('confesion_modal_')) {
+                const confessionSystem = require('../utils/confessionSystem');
+                await confessionSystem.handleModal(interaction);
+            }
         }
     }
 };
