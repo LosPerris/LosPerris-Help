@@ -1,5 +1,6 @@
-const { ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder, EmbedBuilder, MessageFlags } = require('discord.js');
+const { ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder, EmbedBuilder, MessageFlags, AttachmentBuilder } = require('discord.js');
 const db = require('../config/database');
+const path = require('path');
 
 module.exports = {
     /**
@@ -59,18 +60,24 @@ module.exports = {
 
         // Build Embed
         const embed = new EmbedBuilder()
-            .setDescription(confessionText)
-            .setTimestamp();
+            .setDescription(`*«${confessionText}»*`)
+            .setTimestamp()
+            .setFooter({ 
+                text: `Confesiones de ${interaction.guild.name}`, 
+                iconURL: interaction.guild.iconURL({ dynamic: true }) 
+            });
 
         if (isAnonymous) {
-            embed.setColor('#2C2F33') // Dark mysterious color
-                 .setAuthor({ name: '🕵️ Confesión Anónima' });
+            embed.setColor('#E74C3C') // Color rojo vibrante
+                 .setAuthor({ name: '🕵️ Confesión Anónima' })
+                 .setThumbnail('https://cdn.discordapp.com/embed/avatars/0.png'); // Avatar de discord por defecto
         } else {
-            embed.setColor('#9B59B6') // Nice purple color
+            embed.setColor('#9B59B6') // Púrpura elegante
                  .setAuthor({ 
-                     name: `🗣️ ${interaction.user.displayName || interaction.user.username} confiesa:`, 
+                     name: `🗣️ Confesión de ${interaction.user.displayName || interaction.user.username}`, 
                      iconURL: interaction.user.displayAvatarURL({ dynamic: true }) 
-                 });
+                 })
+                 .setThumbnail(interaction.user.displayAvatarURL({ dynamic: true, size: 512 }));
         }
 
         try {
