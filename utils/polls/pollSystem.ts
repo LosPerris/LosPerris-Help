@@ -47,10 +47,11 @@ export const createPollCommand = async (interaction: ChatInputCommandInteraction
         embed.addFields({ name: `${idx + 1}️⃣ ${opt.label}`, value: generateProgressBar(0, 0), inline: false });
     });
 
-    // Crear botones
-    const row = new ActionRowBuilder<ButtonBuilder>();
+    const components = [];
+    const mainRow = new ActionRowBuilder<ButtonBuilder>();
+    
     pollOptions.forEach((opt, idx) => {
-        row.addComponents(
+        mainRow.addComponents(
             new ButtonBuilder()
                 .setCustomId(`poll_vote_${idx}`)
                 .setLabel(`${idx + 1}️⃣ ${opt.label.substring(0, 15)}`) // Botones más descriptivos
@@ -58,17 +59,31 @@ export const createPollCommand = async (interaction: ChatInputCommandInteraction
         );
     });
 
-    // Añadir botón de finalizar
-    const endRow = new ActionRowBuilder<ButtonBuilder>()
-        .addComponents(
+    if (pollOptions.length < 5) {
+        // Añadir botón de finalizar en la misma fila si hay espacio
+        mainRow.addComponents(
             new ButtonBuilder()
                 .setCustomId('poll_end_btn')
                 .setLabel('Finalizar 🛑')
                 .setStyle(ButtonStyle.Danger)
         );
+        components.push(mainRow);
+    } else {
+        // Si hay 5 opciones, no cabe el botón de finalizar, se añade a otra fila
+        const endRow = new ActionRowBuilder<ButtonBuilder>()
+            .addComponents(
+                new ButtonBuilder()
+                    .setCustomId('poll_end_btn')
+                    .setLabel('Finalizar 🛑')
+                    .setStyle(ButtonStyle.Danger)
+            );
+        components.push(mainRow, endRow);
+    }
 
-    await interaction.reply({ embeds: [embed], components: [row, endRow] });
-    const message = await interaction.fetchReply();
+    await interaction.reply({ content: '✅ Encuesta enviada.', ephemeral: true });
+    
+    const channel: any = interaction.channel;
+    const message = await channel.send({ embeds: [embed], components });
 
     // Guardar en Base de Datos
     await db.createPoll({
@@ -96,12 +111,14 @@ export const handleInteraction = async (client: Client, interaction: ButtonInter
         const isAuthor = authorText.includes(`Autor: ${interaction.user.username}`);
         
         if (!hasAdmin && !isAuthor) {
-            return interaction.reply({ content: '❌ Solo el creador de la encuesta o un Moderador puede finalizarla.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: '❌ Solo el creador de la encuesta o un Moderador puede finalizarla.', ephemeral: true });
         }
+
+        // Deferir interacción para evitar que Discord marque "Interacción fallida"
+        await interaction.deferUpdate();
 
         // Forzar cierre invocando checkExpiredPolls para este mensaje
         await db.endPoll(message.id);
-        await interaction.reply({ content: '✅ Encuesta finalizada manualmente.', flags: MessageFlags.Ephemeral });
         
         // Reutilizar la lógica de checkExpiredPolls creando un mock de "poll"
         const poll = await db.getPoll(message.id);
@@ -120,7 +137,7 @@ export const handleInteraction = async (client: Client, interaction: ButtonInter
     const result = await db.votePoll(messageId, interaction.user.id, optionIndex);
 
     if (!result.success) {
-        return interaction.reply({ content: `❌ ${result.message}`, flags: MessageFlags.Ephemeral });
+        return interaction.reply({ content: `❌ ${result.message}`, ephemeral: true });
     }
 
     // Actualizar interfaz
@@ -154,7 +171,7 @@ export const handleInteraction = async (client: Client, interaction: ButtonInter
     await message.edit({ embeds: [newEmbed] });
     
     // Responder a la interacción con el feedback
-    await interaction.reply({ content: feedback, flags: MessageFlags.Ephemeral });
+    await interaction.reply({ content: feedback, ephemeral: true });
 };
 
 // Helper function para cerrar encuestas
@@ -189,14 +206,7 @@ async function processPollEnd(client: Client, poll: any, fetchedMessage?: any) {
 
         newEmbed.setFooter({ text: `LosPerris - Encuesta Finalizada • Total: ${totalVotes}`, iconURL: client.user?.displayAvatarURL() });
 
-        const rows = message.components;
-        const disabledRows = rows.map((row: any) => {
-            const newRow = ActionRowBuilder.from(row) as ActionRowBuilder<MessageActionRowComponentBuilder>;
-            newRow.components.forEach((btn: any) => btn.setDisabled(true));
-            return newRow;
-        });
-
-        await message.edit({ embeds: [newEmbed], components: disabledRows });
+        await message.edit({ embeds: [newEmbed], components: [] });
         await db.endPoll(poll.message_id);
 
     } catch (error) {

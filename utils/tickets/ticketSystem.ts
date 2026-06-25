@@ -97,11 +97,16 @@ export async function claimTicket(interaction: ButtonInteraction, ticketConfig: 
 
     try {
         const message = interaction.message as Message;
-        const oldRow = message.components[0] as any;
-        const row = ActionRowBuilder.from(oldRow) as ActionRowBuilder<MessageActionRowComponentBuilder>;
+        const oldRow = message.components[0] as ActionRow<any>;
+        const row = new ActionRowBuilder<MessageActionRowComponentBuilder>();
         
-        const claimBtn = row.components[0] as any;
-        claimBtn.setLabel('✅ Atendido').setStyle(ButtonStyle.Secondary).setDisabled(true);
+        oldRow.components.forEach((comp, idx) => {
+            const btn = ButtonBuilder.from(comp) as any;
+            if (idx === 0) {
+                btn.setLabel('✅ Atendido').setStyle(ButtonStyle.Secondary).setDisabled(true);
+            }
+            row.addComponents(btn);
+        });
             
         row.addComponents(
              new ButtonBuilder()
