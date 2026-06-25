@@ -4,6 +4,7 @@ import db from '../../config/database';
 
 export default {
     // Datos del comando Slash
+    category: '🛡️ Moderación',
     data: new SlashCommandBuilder()
         .setName('unban')
         .setDescription('✅ Desbanea a un usuario por ID')

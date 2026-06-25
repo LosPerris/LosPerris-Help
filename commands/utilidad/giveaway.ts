@@ -18,6 +18,7 @@ function parseTime(input: any) {
 }
 
 export default {
+    category: '🎁 Sorteos',
     data: new SlashCommandBuilder()
         .setName('giveaway')
         .setDescription('🎉 Sistema de Sorteos')

@@ -2,6 +2,7 @@ import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, ChannelType, Me
 import db from '../../config/database';
 
 export default {
+    category: '🎭 Diversión',
     data: new SlashCommandBuilder()
         .setName('setconfesiones')
         .setDescription('⚙️ Configura el canal donde se enviarán las confesiones.')

@@ -2,6 +2,7 @@ import { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, But
 import db from '../../config/database';
 
 export default {
+    category: '🎫 Tickets',
     data: new SlashCommandBuilder()
         .setName('ticket_panel')
         .setDescription('📨 Crear panel de tickets')

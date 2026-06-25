@@ -2,6 +2,7 @@ import { SlashCommandBuilder, EmbedBuilder, ChannelType, PermissionFlagsBits, Me
 import db from '../../config/database';
 
 export default {
+    category: '🔊 Canales de Voz',
     data: new SlashCommandBuilder()
         .setName('setup_tempvoice')
         .setDescription('🔊 Configura el canal "Join to Create" para salas temporales.')
