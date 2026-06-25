@@ -1,7 +1,7 @@
 module.exports = {
   apps : [{
     name: "losperris-bot",
-    script: "./index.js",
+    script: "./dist/index.js",
     watch: false,
     max_memory_restart: "400M", // Reiniciar preventivamente si pasa de 400MB
     node_args: "--max-old-space-size=256", // Limitar la RAM base de Node.js (GC agresivo)
