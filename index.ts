@@ -39,6 +39,7 @@ const client: any = new Client({
 // Collections for commands
 client.commands = new Collection();
 client.slashCommands = new Collection();
+client.cooldowns = new Collection();
 
 // Global Error Catchers (Anti-Crash)
 process.on('unhandledRejection', (reason, promise) => {

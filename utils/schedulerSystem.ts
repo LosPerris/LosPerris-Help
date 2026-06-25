@@ -1,7 +1,7 @@
 import { Client, EmbedBuilder } from 'discord.js';
 import db from '../config/database';
 
-const SCHEDULER_INTERVAL_MS = 30_000; // Tick every 30 seconds
+const SCHEDULER_INTERVAL_MS = 30_000; // Se ejecuta cada 30 segundos
 
 async function processTempRoles(client: Client) {
     const expired = await db.getExpiredTempRoles();
@@ -37,7 +37,7 @@ async function processReminders(client: Client) {
                     .setTimestamp();
 
                 await user.send({ embeds: [embed] }).catch(() => {
-                    // If DM fails, try to send in original channel
+                    // Si el mensaje directo falla, intentar enviar en el canal original
                     const guild = client.guilds.cache.get(record.guild_id);
                     if (!guild) return;
                     const channel = guild.channels.cache.get(record.channel_id) as any;
@@ -56,10 +56,21 @@ async function processReminders(client: Client) {
     }
 }
 
-export function initScheduler(client: Client) {
-    console.log('⏰ Scheduler system started.');
+let isProcessingScheduler = false;
+export const initScheduler = (client: Client) => {
+    console.log('⏱️ Sistema de Programador (Scheduler) Inicializado');
+
+    // Se ejecuta cada minuto
     setInterval(async () => {
-        await processTempRoles(client);
-        await processReminders(client);
-    }, SCHEDULER_INTERVAL_MS);
-}
+        if (isProcessingScheduler) return;
+        isProcessingScheduler = true;
+        try {
+            await processTempRoles(client);
+            await processReminders(client);
+        } catch (error) {
+            console.error('Error in scheduler check:', error);
+        } finally {
+            isProcessingScheduler = false;
+        }
+    }, 60 * 1000);
+};

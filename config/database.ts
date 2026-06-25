@@ -8,6 +8,8 @@ if (!supabaseConfig.isValid()) {
 
 class DatabaseManager {
     public supabase: SupabaseClient;
+    private configCache: Map<string, { value: any, expires: number }> = new Map();
+    private readonly CACHE_TTL = 5 * 60 * 1000; // 5 minutos en memoria
 
     constructor() {
         this.supabase = createClient(supabaseConfig.url, supabaseConfig.key);
@@ -105,10 +107,21 @@ class DatabaseManager {
             .from('guild_config')
             .upsert({ guild_id: guildId, config_key: key, config_value: value });
 
-        if (error) console.error('Error setting guild config:', error);
+        if (error) {
+            console.error('Error setting guild config:', error);
+        } else {
+            this.configCache.set(`${guildId}_${key}`, { value, expires: Date.now() + this.CACHE_TTL });
+        }
     }
 
     async getGuildConfig(guildId: string, key: string): Promise<any> {
+        const cacheKey = `${guildId}_${key}`;
+        const cached = this.configCache.get(cacheKey);
+        
+        if (cached && cached.expires > Date.now()) {
+            return cached.value;
+        }
+
         const { data, error } = await this.supabase
             .from('guild_config')
             .select('config_value')
@@ -117,7 +130,10 @@ class DatabaseManager {
             .single();
 
         if (error) return null;
-        return data ? data.config_value : null;
+        
+        const value = data ? data.config_value : null;
+        this.configCache.set(cacheKey, { value, expires: Date.now() + this.CACHE_TTL });
+        return value;
     }
 
     async countGuildConfigsByPrefix(guildId: string, prefix: string): Promise<number> {
@@ -155,7 +171,11 @@ class DatabaseManager {
             .eq('guild_id', guildId)
             .eq('config_key', key);
 
-        if (error) console.error('Error deleting guild config:', error);
+        if (error) {
+            console.error('Error deleting guild config:', error);
+        } else {
+            this.configCache.delete(`${guildId}_${key}`);
+        }
     }
 
     // Ticket methods (Async)
@@ -273,6 +293,26 @@ class DatabaseManager {
         return !error;
     }
 
+    async removeGiveawayParticipant(messageId: string, userId: string): Promise<boolean> {
+        const giveaway = await this.getGiveaway(messageId);
+        if (!giveaway) return false;
+
+        let participants = giveaway.participants || [];
+        if (!Array.isArray(participants)) participants = [];
+
+        if (!participants.includes(userId)) return false; // Not joined
+
+        participants = participants.filter((id: string) => id !== userId);
+
+        const { error } = await this.supabase
+            .from('giveaways')
+            .update({ participants: participants })
+            .eq('message_id', messageId);
+
+        if (error) console.error('Error removing participant:', error);
+        return !error;
+    }
+
     async endGiveaway(messageId: string, winnerIds: string[] = []) {
         const { error } = await this.supabase
             .from('giveaways')
@@ -319,35 +359,52 @@ class DatabaseManager {
         return data;
     }
 
-    async votePoll(messageId: string, userId: string, optionIndex: number): Promise<{ success: boolean, message?: string, options?: any }> {
+    async votePoll(messageId: string, userId: string, optionIndex: number): Promise<{ success: boolean, message?: string, action?: string, options?: any }> {
         const poll = await this.getPoll(messageId);
         if (!poll) return { success: false, message: 'Encuesta no encontrada' };
 
-        let voters = poll.voters || [];
-        if (voters.includes(userId)) {
-            return { success: false, message: 'Ya has votado en esta encuesta.' };
+        let voters = poll.voters || {};
+        if (Array.isArray(voters)) {
+            // Migrar sobre la marcha si es un array viejo
+            voters = {};
         }
 
-        let options = poll.options;
-        if (options[optionIndex]) {
-            options[optionIndex].votes += 1;
+        let action = 'voted';
+
+        if (voters[userId] === optionIndex) {
+            // Mismo voto: quitar
+            delete voters[userId];
+            action = 'removed';
         } else {
-            return { success: false, message: 'Opción inválida' };
+            // Cambiar o añadir
+            if (voters[userId] !== undefined) action = 'changed';
+            voters[userId] = optionIndex;
         }
 
-        voters.push(userId);
+        let options = poll.options || [];
+        
+        // Reset votes
+        options.forEach((opt: any) => opt.votes = 0);
+        
+        // Recalculate
+        for (const uid in voters) {
+            const optIdx = voters[uid];
+            if (options[optIdx]) {
+                options[optIdx].votes++;
+            }
+        }
 
         const { error } = await this.supabase
             .from('polls')
-            .update({ options: options, voters: voters })
+            .update({ voters: voters, options: options })
             .eq('message_id', messageId);
 
         if (error) {
-            console.error('Error voting:', error);
-            return { success: false, message: 'Error de base de datos' };
+            console.error('Error voting in poll:', error);
+            return { success: false, message: 'Error interno al guardar tu voto.' };
         }
 
-        return { success: true, options: options };
+        return { success: true, action, options: options };
     }
 
     async deleteOldPolls(cutoffTimestamp: number): Promise<number> {

@@ -22,7 +22,7 @@ export default {
             )
             .setTimestamp();
 
-        // Check if there is old content, if empty we put "(Vacío)"
+        // Comprobar si hay contenido antiguo, si está vacío ponemos "(Vacío)"
         const oldContent = oldMessage.content ? oldMessage.content : '(Vacío)';
         const newContent = newMessage.content ? newMessage.content : '(Vacío)';
 

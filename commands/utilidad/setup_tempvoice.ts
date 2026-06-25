@@ -1,4 +1,4 @@
-import { SlashCommandBuilder, ChannelType, PermissionFlagsBits, MessageFlags  } from 'discord.js';
+import { SlashCommandBuilder, EmbedBuilder, ChannelType, PermissionFlagsBits, MessageFlags  } from 'discord.js';
 import db from '../../config/database';
 
 export default {
@@ -24,8 +24,9 @@ export default {
             await db.setGuildConfig(interaction.guild.id, 'temp_voice_category', channel.parentId);
         }
 
+        const successEmbed = new EmbedBuilder().setDescription(`✅ **Configurado:** Cuando alguien entre a ${channel}, se creará un canal temporal automáticamente.`).setColor(0x00FF00);
         await interaction.reply({
-            content: `✅ **Configurado:** Cuando alguien entre a ${channel}, se creará un canal temporal automáticamente.`,
+            embeds: [successEmbed],
             flags: MessageFlags.Ephemeral
         });
     }

@@ -2,12 +2,12 @@ import { SlashCommandBuilder, EmbedBuilder, MessageFlags  } from 'discord.js';
 import config from '../../config/config';
 
 export default {
-    // Slash command data
+    // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('help')
         .setDescription('📋 Muestra los comandos disponibles por categoría'),
 
-    // Unified execution
+    // Ejecución unificada (Slash y Prefijo)
     async execute(interactionOrMessage: any, ...args: any[]) {
         let client;
 
@@ -41,7 +41,7 @@ export default {
             return interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
         }
 
-        // Prefix Command
+        // Comando de Prefijo
         else {
             const message = interactionOrMessage;
             client = args[1];
@@ -73,7 +73,7 @@ export default {
         }
     },
 
-    // Prefix command metadata
+    // Metadatos del comando de prefijo
     name: 'help',
     category: '❓ Información'
 };

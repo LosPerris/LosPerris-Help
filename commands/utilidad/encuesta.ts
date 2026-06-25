@@ -1,5 +1,5 @@
 import { SlashCommandBuilder  } from 'discord.js';
-import pollSystem from '../../utils/pollSystem';
+import pollSystem from '../../utils/polls/pollSystem';
 
 export default {
     data: new SlashCommandBuilder()
@@ -21,6 +21,7 @@ export default {
                 .setRequired(false)),
 
     async execute(interaction: any, client: any) {
+        if (!interaction.isChatInputCommand?.()) return;
         await pollSystem.createPollCommand(interaction);
     },
 

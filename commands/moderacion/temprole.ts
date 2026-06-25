@@ -39,15 +39,25 @@ export default {
         const role = interaction.options.getRole('rol');
         const durationInput = interaction.options.getString('duracion');
 
-        if (!member) return interaction.editReply('❌ No se encontró al usuario en el servidor.');
+        if (!member) {
+            const errorEmbed = new EmbedBuilder().setDescription('❌ No se encontró al usuario en el servidor.').setColor(0xFF0000);
+            return interaction.editReply({ embeds: [errorEmbed], content: null });
+        }
 
         const msDuration = parseTime(durationInput);
-        if (!msDuration) return interaction.editReply('❌ Formato inválido. Usa formatos como: `10m`, `1h`, `7d`.');
-        if (msDuration > MAX_DURATION_MS) return interaction.editReply('❌ La duración máxima es **30 días**.');
+        if (!msDuration) {
+            const errorEmbed = new EmbedBuilder().setDescription('❌ Formato inválido. Usa formatos como: `10m`, `1h`, `7d`.').setColor(0xFF0000);
+            return interaction.editReply({ embeds: [errorEmbed], content: null });
+        }
+        if (msDuration > MAX_DURATION_MS) {
+            const errorEmbed = new EmbedBuilder().setDescription('❌ La duración máxima es **30 días**.').setColor(0xFF0000);
+            return interaction.editReply({ embeds: [errorEmbed], content: null });
+        }
 
         // Check role hierarchy
         if (role.position >= interaction.guild.members.me.roles.highest.position) {
-            return interaction.editReply('❌ No puedo asignar ese rol porque está por encima del mío en la jerarquía.');
+            const errorEmbed = new EmbedBuilder().setDescription('❌ No puedo asignar ese rol porque está por encima del mío en la jerarquía.').setColor(0xFF0000);
+            return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
 
         try {
@@ -72,7 +82,8 @@ export default {
 
         } catch (error) {
             console.error('Error in temprole command:', error);
-            await interaction.editReply('❌ Hubo un error al asignar el rol. Revisa la jerarquía de permisos.');
+            const errorEmbed = new EmbedBuilder().setDescription('❌ Hubo un error al asignar el rol. Revisa la jerarquía de permisos.').setColor(0xFF0000);
+            await interaction.editReply({ embeds: [errorEmbed], content: null });
         }
     },
 

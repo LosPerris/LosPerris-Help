@@ -7,16 +7,18 @@ export interface GiveawayData {
     host_id: string;
     winners_count: number;
     participants?: string[];
+    required_role_id?: string;
 }
 
 export const giveawayUI = {
     getGiveawayEmbed: (data: GiveawayData) => {
         const endTimestamp = Math.floor(data.end_time / 1000);
         const participantCount = data.participants ? data.participants.length : 0;
+        const roleReqText = data.required_role_id ? `\nRequisito: <@&${data.required_role_id}>` : '';
 
         return new EmbedBuilder()
             .setTitle('🎉 ¡NUEVO SORTEO! 🎉')
-            .setDescription(`**Premio:** ${data.prize}\n\nTermina: <t:${endTimestamp}:R>\nAnfitrión: <@${data.host_id}>\nGanadores: **${data.winners_count}**\n\n¡Reacciona con el botón para participar!`)
+            .setDescription(`**Premio:** ${data.prize}\n\nTermina: <t:${endTimestamp}:R>\nAnfitrión: <@${data.host_id}>\nGanadores: **${data.winners_count}**${roleReqText}\n\n¡Reacciona con el botón para participar!`)
             .addFields({ name: 'Participantes', value: `${participantCount}`, inline: true })
             .setColor(config.COLOR_GENERAL as any || 'Red')
             .setThumbnail('https://cdn-icons-png.flaticon.com/512/4213/4213958.png')
@@ -51,8 +53,12 @@ export const giveawayUI = {
             .addComponents(
                 new ButtonBuilder()
                     .setCustomId('giveaway_join')
-                    .setLabel('Participar 🎉')
+                    .setLabel('Participar / Salir')
                     .setStyle(ButtonStyle.Success),
+                new ButtonBuilder()
+                    .setCustomId(`giveaway_list_${messageId}`)
+                    .setLabel('📜 Lista')
+                    .setStyle(ButtonStyle.Secondary),
                 new ButtonBuilder()
                     .setCustomId(`giveaway_force_end_${messageId}`)
                     .setLabel('Finalizar 🛑')

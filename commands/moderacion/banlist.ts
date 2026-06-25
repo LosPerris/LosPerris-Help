@@ -13,7 +13,8 @@ export default {
             const bans = await interaction.guild.bans.fetch();
 
             if (bans.size === 0) {
-                return interaction.editReply('✅ No hay usuarios baneados en este servidor.');
+                const embed = new EmbedBuilder().setDescription('✅ No hay usuarios baneados en este servidor.').setColor(0x00FF00);
+                return interaction.editReply({ embeds: [embed], content: null });
             }
 
             // Slice to top 25 to fit in one embed normally, or use description for more compact list
@@ -35,7 +36,8 @@ export default {
 
         } catch (error: any) {
             console.error(error);
-            await interaction.editReply('❌ Hubo un error al obtener la lista de baneos.');
+            const errorEmbed = new EmbedBuilder().setDescription('❌ Hubo un error al obtener la lista de baneos.').setColor(0xFF0000);
+            await interaction.editReply({ embeds: [errorEmbed], content: null });
         }
     }
 };

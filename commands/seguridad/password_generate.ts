@@ -2,7 +2,7 @@ import { SlashCommandBuilder, EmbedBuilder, MessageFlags  } from 'discord.js';
 import config from '../../config/config';
 
 export default {
-    // Slash command data
+    // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('generar_password')
         .setDescription('🔐 Genera una contraseña segura')
@@ -23,17 +23,38 @@ export default {
     async execute(interaction: any, client: any) {
         const longitud = interaction.options.getInteger('longitud') || 16;
 
-        // Generate secure password
-        const caracteres = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789!@#$%^&*()_+-=[]{}|;:,.<>?';
-        let password = '';
+        // Generar una contraseña criptográficamente segura
+        const { randomInt } = require('crypto');
+        
+        const uppers = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+        const lowers = 'abcdefghijklmnopqrstuvwxyz';
+        const numbers = '0123456789';
+        const symbols = '!@#$%^&*()_+-=[]{}|;:,.<>?';
+        const allChars = uppers + lowers + numbers + symbols;
 
-        for (let i = 0; i < longitud; i++) {
-            const randomIndex = Math.floor(Math.random() * caracteres.length);
-            password += caracteres[randomIndex];
+        let passwordArray = [];
+
+        // Garantizar al menos un carácter de cada tipo
+        passwordArray.push(uppers[randomInt(0, uppers.length)]);
+        passwordArray.push(lowers[randomInt(0, lowers.length)]);
+        passwordArray.push(numbers[randomInt(0, numbers.length)]);
+        passwordArray.push(symbols[randomInt(0, symbols.length)]);
+
+        // Rellenar el resto con caracteres aleatorios
+        for (let i = 4; i < longitud; i++) {
+            passwordArray.push(allChars[randomInt(0, allChars.length)]);
         }
 
+        // Mezclar el arreglo de forma segura para evitar patrones
+        for (let i = passwordArray.length - 1; i > 0; i--) {
+            const j = randomInt(0, i + 1);
+            [passwordArray[i], passwordArray[j]] = [passwordArray[j], passwordArray[i]];
+        }
+
+        const password = passwordArray.join('');
+
         try {
-            // Send password via DM
+            // Enviar contraseña por mensaje privado
             const embedDM = new EmbedBuilder()
                 .setTitle('🔐 Tu contraseña segura')
                 .setDescription(`||\`\`\`${password}\`\`\`||\n*Selecciona y copia la contraseña.*`)

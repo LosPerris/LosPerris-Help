@@ -4,7 +4,7 @@ import db from '../../config/database';
 import { sendModLog } from '../../utils/logger';
 
 export default {
-    // Slash command data
+    // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('kick')
         .setDescription('❌ Expulsa a un usuario del servidor')
@@ -18,9 +18,9 @@ export default {
                 .setRequired(false))
         .setDefaultMemberPermissions(PermissionFlagsBits.KickMembers),
 
-    // Unified execution
+    // Ejecución unificada (Slash y Prefijo)
     async execute(interactionOrMessage: any, ...args: any[]) {
-        // Permissions Check
+        // Verificación de Permisos
         if (interactionOrMessage.member && !interactionOrMessage.member.permissions.has(PermissionFlagsBits.KickMembers)) {
             const embed = new EmbedBuilder()
                 .setTitle('❌ Permiso denegado')
@@ -39,7 +39,7 @@ export default {
         let author;
         let guild;
 
-        // Check if it's a Slash Command
+        // Verificar si es un Comando Slash
         if (interactionOrMessage.isChatInputCommand?.()) {
             const interaction = interactionOrMessage;
             usuario = interaction.options.getMember('usuario');
@@ -48,20 +48,21 @@ export default {
             guild = interaction.guild;
         }
 
-        // Prefix Command
+        // Comando de Prefijo
         else {
             const message = interactionOrMessage;
             const prefixArgs = args[0];
             usuario = message.mentions.members.first();
             if (!usuario) {
-                return message.reply('❌ Debes mencionar a un usuario para expulsar.');
+                const errorEmbed = new EmbedBuilder().setDescription('❌ Debes mencionar a un usuario para expulsar.').setColor(0xFF0000);
+                return message.reply({ embeds: [errorEmbed] });
             }
             motivo = prefixArgs.slice(1).join(' ') || 'No especificado';
             author = message.author;
             guild = message.guild;
         }
 
-        // Self and Bot Checks (Common)
+        // Verificaciones propias y del Bot (Common)
         if (usuario.id === author.id) {
             const embed = new EmbedBuilder()
                 .setTitle('❌ Acción inválida')
@@ -74,7 +75,7 @@ export default {
             }
         }
 
-        // Role Hierarchy Check
+        // Verificación de jerarquía de roles
         if (usuario.roles.highest.position >= interactionOrMessage.member.roles.highest.position &&
             author.id !== guild.ownerId) {
             const embed = new EmbedBuilder()
@@ -89,7 +90,7 @@ export default {
         }
 
         try {
-            // Try to send DM
+            // Intentar enviar mensaje directo
             try {
                 const embedDM = new EmbedBuilder()
                     .setTitle('🚪 Has sido expulsado')
@@ -100,7 +101,7 @@ export default {
 
             await usuario.kick(motivo);
 
-            // Log to database
+            // Registrar acción en la base de datos
             await db.addModAction('kick', guild.id, usuario.id, author.id, motivo);
 
             if (interactionOrMessage.isChatInputCommand?.()) {
@@ -109,14 +110,20 @@ export default {
                     .setDescription(`${usuario} ha sido expulsado del servidor.`)
                     .addFields({ name: 'Motivo', value: motivo, inline: false })
                     .setFooter({ text: `Moderador: ${author.tag}`, iconURL: author.displayAvatarURL() })
-                    .setColor(config.COLOR_GENERAL);
+                    .setColor(0x00FF00); // Green
 
                 await interactionOrMessage.reply({ embeds: [embed] });
             } else {
-                interactionOrMessage.reply(`✅ ${usuario.user.tag} ha sido expulsado. Motivo: ${motivo}`);
+                const embed = new EmbedBuilder()
+                    .setTitle('✅ Usuario expulsado')
+                    .setDescription(`${usuario} ha sido expulsado del servidor.`)
+                    .addFields({ name: 'Motivo', value: motivo, inline: false })
+                    .setFooter({ text: `Moderador: ${author.tag}`, iconURL: author.displayAvatarURL() })
+                    .setColor(0x00FF00); // Green
+                interactionOrMessage.reply({ embeds: [embed] });
             }
 
-            // MOD LOG
+            // REGISTRO DE MODERACIÓN
             const client = interactionOrMessage.client;
             const logEmbed = new EmbedBuilder()
                 .setTitle('🚪 Expulsión (Kick)')
@@ -143,7 +150,7 @@ export default {
         }
     },
 
-    // Prefix command metadata
+    // Metadatos del comando de prefijo
     name: 'kick',
     category: '🛡️ Moderación'
 };

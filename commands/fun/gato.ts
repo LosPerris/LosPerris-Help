@@ -3,12 +3,12 @@ import axios from 'axios';
 import config from '../../config/config';
 
 export default {
-    // Slash command data
+    // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('gato')
         .setDescription('😺 Muestra una imagen aleatoria de un gato'),
 
-    // Unified execution
+    // Ejecución unificada (Slash y Prefijo)
     async execute(interactionOrMessage: any, ...args: any[]) {
         let user;
 
@@ -16,7 +16,7 @@ export default {
             const response = await axios.get('https://api.thecatapi.com/v1/images/search');
             const imagenUrl = response.data[0].url;
 
-            // Check if it's a Slash Command
+            // Verificar si es un Comando Slash
             if (interactionOrMessage.isChatInputCommand?.()) {
                 const interaction = interactionOrMessage;
                 user = interaction.user;
@@ -33,7 +33,7 @@ export default {
                 return interaction.reply({ embeds: [embed] });
             }
 
-            // Prefix Command
+            // Comando de Prefijo
             else {
                 const message = interactionOrMessage;
                 user = message.author;
@@ -52,18 +52,22 @@ export default {
 
         } catch (error: any) {
             console.error('Error fetching cat image:', error);
+            const errorEmbed = new EmbedBuilder()
+                .setDescription('❌ No se pudo obtener un gato en este momento 🐾')
+                .setColor(0xFF0000);
+            
             if (interactionOrMessage.isChatInputCommand?.()) {
                 return interactionOrMessage.reply({
-                    content: 'No se pudo obtener un gato en este momento 🐾',
+                    embeds: [errorEmbed],
                     flags: MessageFlags.Ephemeral
                 });
             } else {
-                return interactionOrMessage.reply('No se pudo obtener un gato en este momento 🐾');
+                return interactionOrMessage.reply({ embeds: [errorEmbed] });
             }
         }
     },
 
-    // Prefix command metadata
+    // Metadatos del comando de prefijo
     name: 'gato',
     category: '🎉 Diversión'
 };

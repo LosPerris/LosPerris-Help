@@ -20,11 +20,13 @@ export default {
             configs = [...newPanels, ...oldConfigs];
         } catch (err: any) {
             console.error(err);
-            return interaction.editReply({ content: '❌ Error al conectar con la base de datos.' });
+            const errorEmbed = new EmbedBuilder().setDescription('❌ Error al conectar con la base de datos.').setColor(0xFF0000);
+            return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
 
         if (configs.length === 0) {
-            return interaction.editReply({ content: 'ℹ️ No hay paneles de tickets configurados en este servidor.' });
+            const infoEmbed = new EmbedBuilder().setDescription('ℹ️ No hay paneles de tickets configurados en este servidor.').setColor(0x3498db);
+            return interaction.editReply({ embeds: [infoEmbed], content: null });
         }
 
         const embed = new EmbedBuilder()
@@ -105,15 +107,18 @@ export default {
                     return newRow;
                 });
 
+                const successEmbed = new EmbedBuilder().setDescription(`✅ La configuración del panel ha sido eliminada correctamente.`).setColor(0x00FF00);
                 await i.update({ 
-                    content: `✅ La configuración del panel ha sido eliminada correctamente.`, 
+                    embeds: [successEmbed],
+                    content: null,
                     components: finalRows 
                 });
                 
                 collector.stop();
             } catch (error: any) {
                 console.error("Error al borrar panel:", error);
-                await i.reply({ content: '❌ Error al intentar borrar la configuración de la base de datos.', flags: MessageFlags.Ephemeral });
+                const errorEmbed = new EmbedBuilder().setDescription('❌ Error al intentar borrar la configuración de la base de datos.').setColor(0xFF0000);
+                await i.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
             }
         });
     }

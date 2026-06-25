@@ -4,7 +4,7 @@ import db from '../../config/database';
 import { sendModLog } from '../../utils/logger';
 
 export default {
-    // Slash command data
+    // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('ban')
         .setDescription('❌ Prohíbe a un usuario del servidor')
@@ -18,14 +18,15 @@ export default {
                 .setRequired(false))
         .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
 
-    // Unified execution
+    // Ejecución unificada (Slash y Prefijo)
     async execute(interactionOrMessage: any, ...args: any[]) {
-        // Permissions Check
+        // Verificación de Permisos
         if (interactionOrMessage.member && !interactionOrMessage.member.permissions.has(PermissionFlagsBits.BanMembers)) {
+            const errorEmbed = new EmbedBuilder().setDescription('❌ No tienes permisos para banear usuarios.').setColor(0xFF0000);
             if (interactionOrMessage.isChatInputCommand?.()) {
-                return interactionOrMessage.reply({ content: '❌ No tienes permisos para banear usuarios.', flags: MessageFlags.Ephemeral });
+                return interactionOrMessage.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
             } else {
-                return interactionOrMessage.reply('❌ No tienes permisos para banear usuarios.');
+                return interactionOrMessage.reply({ embeds: [errorEmbed] });
             }
         }
 
@@ -39,7 +40,7 @@ export default {
         let author;
         let guild;
 
-        // Check if it's a Slash Command
+        // Verificar si es un Comando Slash
         if (interactionOrMessage.isChatInputCommand?.()) {
             const interaction = interactionOrMessage;
             usuario = interaction.options.getUser('usuario');
@@ -48,20 +49,21 @@ export default {
             guild = interaction.guild;
         }
 
-        // Prefix Command
+        // Comando de Prefijo
         else {
             const message = interactionOrMessage;
             const prefixArgs = args[0];
             usuario = message.mentions.users.first();
             if (!usuario) {
-                return message.reply('❌ Debes mencionar a un usuario para banear.');
+                const errorEmbed = new EmbedBuilder().setDescription('❌ Debes mencionar a un usuario para banear.').setColor(0xFF0000);
+                return message.reply({ embeds: [errorEmbed] });
             }
             razon = prefixArgs.slice(1).join(' ') || 'No especificada';
             author = message.author;
             guild = message.guild;
         }
 
-        // Self and Bot Checks
+        // Verificaciones propias y del Bot
         if (usuario.id === author.id) {
             const embed = new EmbedBuilder()
                 .setTitle('❌ Acción inválida')
@@ -88,10 +90,41 @@ export default {
             }
         }
 
+        // Miembro del servidor objetivo
+        const targetMember = guild.members.cache.get(usuario.id);
+
+        if (targetMember) {
+            // Verificar si el autor es de mayor rango que el objetivo
+            if (targetMember.roles.highest.position >= interactionOrMessage.member.roles.highest.position && author.id !== guild.ownerId) {
+                const embed = new EmbedBuilder()
+                    .setTitle('❌ Acción no permitida')
+                    .setDescription('No puedes banear a alguien con un rol igual o superior al tuyo.')
+                    .setColor(0xFF0000);
+                if (interactionOrMessage.isChatInputCommand?.()) {
+                    return interactionOrMessage.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
+                } else {
+                    return interactionOrMessage.reply({ embeds: [embed] });
+                }
+            }
+
+            // Verificar si el bot tiene permisos
+            if (!targetMember.bannable) {
+                const embed = new EmbedBuilder()
+                    .setTitle('❌ Acción denegada')
+                    .setDescription('No puedo banear a este usuario porque tiene un rol superior o igual al mío.')
+                    .setColor(0xFF0000);
+                if (interactionOrMessage.isChatInputCommand?.()) {
+                    return interactionOrMessage.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
+                } else {
+                    return interactionOrMessage.reply({ embeds: [embed] });
+                }
+            }
+        }
+
         try {
             await guild.members.ban(usuario, { reason: razon });
 
-            // Log to database
+            // Registrar acción en la base de datos
             await db.addModAction('ban', guild.id, usuario.id, author.id, razon);
 
             if (interactionOrMessage.isChatInputCommand?.()) {
@@ -103,13 +136,22 @@ export default {
                         { name: 'Razón', value: razon, inline: false },
                         { name: 'ID del usuario', value: usuario.id, inline: false }
                     )
-                    .setColor(0xFF0000);
+                    .setColor(0x00FF00); // Changed to Green
                 await interactionOrMessage.reply({ embeds: [embed] });
             } else {
-                interactionOrMessage.reply(`✅ ${usuario.tag} ha sido baneado. Razón: ${razon}`);
+                const embed = new EmbedBuilder()
+                    .setTitle('✅ Usuario baneado')
+                    .setDescription(`${usuario} ha sido baneado del servidor.`)
+                    .setThumbnail(usuario.displayAvatarURL())
+                    .addFields(
+                        { name: 'Razón', value: razon, inline: false },
+                        { name: 'ID del usuario', value: usuario.id, inline: false }
+                    )
+                    .setColor(0x00FF00); // Changed to Green
+                interactionOrMessage.reply({ embeds: [embed] });
             }
 
-            // MOD LOG
+            // REGISTRO DE MODERACIÓN
             const client = interactionOrMessage.client;
             const logEmbed = new EmbedBuilder()
                 .setTitle('🔨 Baneo (Ban)')
@@ -137,7 +179,7 @@ export default {
         }
     },
 
-    // Prefix command metadata
+    // Metadatos del comando de prefijo
     name: 'ban',
     category: '🛡️ Moderación'
 };

@@ -1,7 +1,7 @@
-import { SlashCommandBuilder, PermissionFlagsBits, MessageFlags  } from 'discord.js';
+import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags  } from 'discord.js';
 import giveawaySystem from '../../utils/giveaways/giveawaySystem';
 
-// Simple time parser function since we might not have 'ms' package installed
+// Función conversora de tiempo since we might not have 'ms' package installed
 function parseTime(input: any) {
     const regex = /^(\d+)(s|m|h|d)$/;
     const match = input.match(regex);
@@ -28,6 +28,7 @@ export default {
                 .addStringOption(opt => opt.setName('tiempo').setDescription('Duración (ej: 10m, 1h, 2d)').setRequired(true))
                 .addIntegerOption(opt => opt.setName('ganadores').setDescription('Cantidad de ganadores').setRequired(true))
                 .addStringOption(opt => opt.setName('premio').setDescription('Premio a sortear').setRequired(true))
+                .addRoleOption(opt => opt.setName('rol_requerido').setDescription('Rol obligatorio para participar').setRequired(false))
         )
         .addSubcommand(sub =>
             sub.setName('end')
@@ -48,23 +49,29 @@ export default {
             const timeStr = interaction.options.getString('tiempo');
             const winners = interaction.options.getInteger('ganadores');
             const prize = interaction.options.getString('premio');
+            const requiredRole = interaction.options.getRole('rol_requerido');
 
             const duration = parseTime(timeStr);
-            if (!duration) return interaction.editReply('❌ Formato de tiempo inválido. Usa: 10s, 5m, 1h, 2d.');
+            if (!duration) {
+                const errorEmbed = new EmbedBuilder().setDescription('❌ Formato de tiempo inválido. Usa: 10s, 5m, 1h, 2d.').setColor(0xFF0000);
+                return interaction.editReply({ embeds: [errorEmbed], content: null });
+            }
 
-            await giveawaySystem.startGiveaway(interaction, duration, winners, prize);
+            await giveawaySystem.startGiveaway(interaction, duration, winners, prize, requiredRole?.id);
         }
         else if (subcommand === 'end') {
             await interaction.deferReply({ flags: MessageFlags.Ephemeral });
             const msgId = interaction.options.getString('id');
             await giveawaySystem.endGiveaway(interaction.client, msgId);
-            await interaction.editReply('✅ Proceso de finalización ejecutado.');
+            const successEmbed = new EmbedBuilder().setDescription('✅ Proceso de finalización ejecutado.').setColor(0x00FF00);
+            await interaction.editReply({ embeds: [successEmbed], content: null });
         }
         else if (subcommand === 'reroll') {
             await interaction.deferReply({ flags: MessageFlags.Ephemeral });
             const msgId = interaction.options.getString('id');
             await giveawaySystem.endGiveaway(interaction.client, msgId, true); // true = reroll
-            await interaction.editReply('✅ Reroll ejecutado.');
+            const successEmbed = new EmbedBuilder().setDescription('✅ Reroll ejecutado.').setColor(0x00FF00);
+            await interaction.editReply({ embeds: [successEmbed], content: null });
         }
     }
 };

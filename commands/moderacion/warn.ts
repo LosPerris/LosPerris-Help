@@ -3,7 +3,7 @@ import db from '../../config/database';
 import { sendModLog } from '../../utils/logger';
 
 export default {
-    // Slash command data
+    // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('warn')
         .setDescription('❌ Advierte a un usuario. A las 3 advertencias será baneado automáticamente.')
@@ -17,15 +17,15 @@ export default {
                 .setRequired(false))
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
 
-    // Unified execution
+    // Ejecución unificada (Slash y Prefijo)
     async execute(interactionOrMessage: any, ...args: any[]) {
-        // Permissions Check
+        // Verificación de Permisos
         if (interactionOrMessage.member && !interactionOrMessage.member.permissions.has(PermissionFlagsBits.ManageMessages)) {
-            const replyContent = { content: '❌ No tienes permisos para usar este comando.' };
+            const errorEmbed = new EmbedBuilder().setDescription('❌ No tienes permisos para usar este comando.').setColor(0xFF0000);
             if (interactionOrMessage.isChatInputCommand?.()) {
-                return interactionOrMessage.reply({ ...replyContent, flags: MessageFlags.Ephemeral });
+                return interactionOrMessage.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
             } else {
-                return interactionOrMessage.reply(replyContent);
+                return interactionOrMessage.reply({ embeds: [errorEmbed] });
             }
         }
 
@@ -34,7 +34,7 @@ export default {
         let author;
         let guild;
 
-        // Check if it's a Slash Command
+        // Verificar si es un Comando Slash
         if (interactionOrMessage.isChatInputCommand?.()) {
             const interaction = interactionOrMessage;
             usuario = interaction.options.getMember('usuario');
@@ -43,29 +43,41 @@ export default {
             guild = interaction.guild;
         }
 
-        // Prefix Command
+        // Comando de Prefijo
         else {
             const message = interactionOrMessage;
             const prefixArgs = args[0];
             usuario = message.mentions.members.first();
             if (!usuario) {
-                return message.reply('❌ Debes mencionar a un usuario para advertir.');
+                const errorEmbed = new EmbedBuilder().setDescription('❌ Debes mencionar a un usuario para advertir.').setColor(0xFF0000);
+                return message.reply({ embeds: [errorEmbed] });
             }
             motivo = prefixArgs.slice(1).join(' ') || 'Sin motivo';
             author = message.author;
             guild = message.guild;
         }
 
+        // Hierarchy Check
+        if (usuario.id === author.id) {
+            const embed = new EmbedBuilder().setDescription('❌ No puedes advertirte a ti mismo.').setColor(0xFF0000);
+            return interactionOrMessage.isChatInputCommand?.() ? interactionOrMessage.reply({ embeds: [embed], flags: MessageFlags.Ephemeral }) : interactionOrMessage.reply({ embeds: [embed] });
+        }
+
+        if (usuario.roles.highest.position >= interactionOrMessage.member.roles.highest.position && author.id !== guild.ownerId) {
+            const embed = new EmbedBuilder().setDescription('❌ No puedes advertir a alguien con un rol igual o superior al tuyo.').setColor(0xFF0000);
+            return interactionOrMessage.isChatInputCommand?.() ? interactionOrMessage.reply({ embeds: [embed], flags: MessageFlags.Ephemeral }) : interactionOrMessage.reply({ embeds: [embed] });
+        }
+
         try {
-            // Add warning to database
+            // Guardar advertencia en la base de datos
             await db.addWarning(usuario.id, guild.id, author.id, motivo);
 
-            // Get total warnings
+            // Obtener total de advertencias
             const warnings = await db.getWarnings(usuario.id, guild.id);
             const count = warnings.length;
 
             if (interactionOrMessage.isChatInputCommand?.()) {
-                // Public embed
+                // Embed público
                 const embedPublico = new EmbedBuilder()
                     .setTitle('⚠️ Advertencia emitida')
                     .setDescription(`${usuario} ha sido advertido.\nMotivo: \`${motivo}\`\nTotal de warns: \`${count}\``)
@@ -75,10 +87,16 @@ export default {
 
                 await interactionOrMessage.reply({ embeds: [embedPublico], flags: MessageFlags.Ephemeral });
             } else {
-                interactionOrMessage.reply(`⚠️ ${usuario} ha sido advertido. Total de warns: ${count}`);
+                const embedPublico = new EmbedBuilder()
+                    .setTitle('⚠️ Advertencia emitida')
+                    .setDescription(`${usuario} ha sido advertido.\nMotivo: \`${motivo}\`\nTotal de warns: \`${count}\``)
+                    .setThumbnail(usuario.displayAvatarURL())
+                    .setFooter({ text: `Moderador: ${author.tag}`, iconURL: author.displayAvatarURL() })
+                    .setColor(0xFFA500);
+                interactionOrMessage.reply({ embeds: [embedPublico] });
             }
 
-            // Private DM embed logic
+            // Lógica de mensaje directo privado
             const embedPrivado = new EmbedBuilder()
                 .setTitle('⚠️ Has sido advertido')
                 .setDescription(`Has recibido una advertencia en **${guild.name}**.`)
@@ -93,10 +111,10 @@ export default {
             try {
                 await usuario.send({ embeds: [embedPrivado] });
             } catch {
-                // User has DMs disabled
+                // El usuario tiene los DMs cerrados
             }
 
-            // Auto-ban at 3 warnings
+            // Auto-baneo al llegar a 3 advertencias
             if (count >= 3) {
                 const embedBan = new EmbedBuilder()
                     .setTitle('🚫 Has sido baneado')
@@ -111,13 +129,15 @@ export default {
                 await guild.members.ban(usuario, { reason: '3 advertencias acumuladas' });
 
                 if (interactionOrMessage.isChatInputCommand?.()) {
-                    await interactionOrMessage.followUp({ content: `🚫 ${usuario} ha sido baneado por 3 warns.` });
+                    const embed = new EmbedBuilder().setDescription(`🚫 ${usuario} ha sido baneado por 3 warns.`).setColor(0xFF0000);
+                    await interactionOrMessage.followUp({ embeds: [embed] });
                 } else {
-                    interactionOrMessage.channel.send(`🚫 ${usuario} ha sido baneado por 3 warns.`);
+                    const embed = new EmbedBuilder().setDescription(`🚫 ${usuario} ha sido baneado por 3 warns.`).setColor(0xFF0000);
+                    interactionOrMessage.channel.send({ embeds: [embed] });
                 }
             }
 
-            // MOD LOG
+            // REGISTRO DE MODERACIÓN
             const client = interactionOrMessage.client;
             const logEmbed = new EmbedBuilder()
                 .setTitle('⚠️ Advertencia (Warn)')
@@ -133,16 +153,22 @@ export default {
 
         } catch (error: any) {
             console.error('Error warning user:', error);
-            const errorMsg = '❌ Hubo un error al advertir al usuario.';
+            const errorEmbed = new EmbedBuilder().setDescription('❌ Hubo un error interno al intentar advertir al usuario.').setColor(0xFF0000);
+            
+            // Comprobar si ya se respondió para evitar crasheos
             if (interactionOrMessage.isChatInputCommand?.()) {
-                return interactionOrMessage.reply({ content: errorMsg, flags: MessageFlags.Ephemeral });
+                if (interactionOrMessage.replied || interactionOrMessage.deferred) {
+                    return interactionOrMessage.followUp({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral }).catch(() => null);
+                } else {
+                    return interactionOrMessage.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral }).catch(() => null);
+                }
             } else {
-                return interactionOrMessage.reply(errorMsg);
+                return interactionOrMessage.reply({ embeds: [errorEmbed] }).catch(() => null);
             }
         }
     },
 
-    // Prefix command metadata
+    // Metadatos del comando de prefijo
     name: 'warn',
     description: '⚠️ Advierte a un usuario. A las 3 advertencias será baneado.',
     category: '🛡️ Moderación'

@@ -1,5 +1,5 @@
 import { SlashCommandBuilder  } from 'discord.js';
-import confessionSystem from '../../utils/confessionSystem';
+import confessionSystem from '../../utils/confessions/confessionSystem';
 
 export default {
     data: new SlashCommandBuilder()

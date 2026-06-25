@@ -1,8 +1,8 @@
-import { SlashCommandBuilder, EmbedBuilder  } from 'discord.js';
+import { SlashCommandBuilder, EmbedBuilder } from 'discord.js';
 import config from '../../config/config';
 
 export default {
-    // Slash command data
+    // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('avatar')
         .setDescription('📷 Muestra el avatar de un usuario')
@@ -11,12 +11,12 @@ export default {
                 .setDescription('Usuario para ver su avatar (opcional)')
                 .setRequired(false)),
 
-    // Unified execution
+    // Ejecución unificada (Slash y Prefijo)
     async execute(interactionOrMessage: any, ...args: any[]) {
         let miembro;
         let user;
 
-        // Check if it's a Slash Command
+        // Verificar si es un Comando Slash
         if (interactionOrMessage.isChatInputCommand?.()) {
             const interaction = interactionOrMessage;
             miembro = interaction.options.getUser('miembro') || interaction.user;
@@ -36,7 +36,7 @@ export default {
             return interaction.reply({ embeds: [embed] });
         }
 
-        // Prefix Command
+        // Comando de Prefijo
         else {
             const message = interactionOrMessage;
             miembro = message.mentions.users.first() || message.author;

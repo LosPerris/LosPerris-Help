@@ -2,14 +2,14 @@ import { SlashCommandBuilder, EmbedBuilder  } from 'discord.js';
 import config from '../../config/config';
 
 export default {
-    // Slash command data
+    // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('serverinfo')
         .setDescription('📊 Muestra información del servidor'),
 
-    // Unified execution
+    // Ejecución unificada (Slash y Prefijo)
     async execute(interactionOrMessage: any, ...args: any[]) {
-        // Check if it's a Slash Command
+        // Verificar si es un Comando Slash
         if (interactionOrMessage.isChatInputCommand?.()) {
             const interaction = interactionOrMessage;
             const guild = interaction.guild;
@@ -39,7 +39,7 @@ export default {
             return interaction.reply({ embeds: [embed] });
         }
 
-        // Prefix Command
+        // Comando de Prefijo
         else {
             const message = interactionOrMessage;
             const guild = message.guild;
@@ -67,7 +67,7 @@ export default {
         }
     },
 
-    // Prefix command metadata
+    // Metadatos del comando de prefijo
     name: 'serverinfo',
     category: '❓ Información'
 };

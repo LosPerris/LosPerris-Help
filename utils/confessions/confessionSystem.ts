@@ -1,5 +1,5 @@
 import { ModalBuilder, TextInputBuilder, TextInputStyle, ActionRowBuilder, EmbedBuilder, MessageFlags, ChatInputCommandInteraction, ModalSubmitInteraction, TextChannel, ModalActionRowComponentBuilder } from 'discord.js';
-import db from '../config/database';
+import db from '../../config/database';
 
 export const showConfessionModal = async (interaction: ChatInputCommandInteraction, isAnonymous: boolean) => {
     const modalId = isAnonymous ? 'confesion_modal_anon' : 'confesion_modal_public';
@@ -32,23 +32,28 @@ export const handleModal = async (interaction: ModalSubmitInteraction) => {
     const guildId = interaction.guildId;
 
     if (!guildId || !interaction.guild) {
-        return interaction.editReply({ content: '❌ Este comando solo puede usarse en un servidor.' });
+        const errorEmbed = new EmbedBuilder()
+            .setDescription('❌ Este comando solo puede usarse en un servidor.')
+            .setColor('#E74C3C');
+        return interaction.editReply({ embeds: [errorEmbed] });
     }
 
     // Get configured channel from DB
     const channelId = await db.getGuildConfig(guildId, 'confessions_channel');
 
     if (!channelId) {
-        return interaction.editReply({
-            content: '❌ **Error**: El canal de confesiones no ha sido configurado en este servidor. Pide a un administrador que use `/setconfesiones`.'
-        });
+        const errorEmbed = new EmbedBuilder()
+            .setDescription('❌ **Error**: El canal de confesiones no ha sido configurado en este servidor. Pide a un administrador que use `/setconfesiones`.')
+            .setColor('#E74C3C');
+        return interaction.editReply({ embeds: [errorEmbed] });
     }
 
     const confessionChannel = interaction.guild.channels.cache.get(channelId) as TextChannel;
     if (!confessionChannel) {
-        return interaction.editReply({
-            content: '❌ **Error**: El canal configurado para confesiones ya no existe o el bot no tiene acceso a él.'
-        });
+        const errorEmbed = new EmbedBuilder()
+            .setDescription('❌ **Error**: El canal configurado para confesiones ya no existe o el bot no tiene acceso a él.')
+            .setColor('#E74C3C');
+        return interaction.editReply({ embeds: [errorEmbed] });
     }
 
     // Build Embed
@@ -63,7 +68,7 @@ export const handleModal = async (interaction: ModalSubmitInteraction) => {
     if (isAnonymous) {
         embed.setColor('#E74C3C') // Color rojo vibrante
              .setAuthor({ name: '🕵️ Confesión Anónima' })
-             .setThumbnail('https://cdn.discordapp.com/embed/avatars/0.png'); // Avatar de discord por defecto
+             .setThumbnail(`https://cdn.discordapp.com/embed/avatars/${Math.floor(Math.random() * 6)}.png`); // Avatar de discord aleatorio
     } else {
         embed.setColor('#9B59B6') // Púrpura elegante
              .setAuthor({ 
@@ -79,14 +84,19 @@ export const handleModal = async (interaction: ModalSubmitInteraction) => {
         // Guardar en el historial
         await db.addConfessionHistory(guildId, interaction.user.id, confessionText, isAnonymous);
 
-        await interaction.editReply({
-            content: '✅ ¡Tu confesión ha sido enviada con éxito al canal!'
-        });
+        const successEmbed = new EmbedBuilder()
+            .setDescription('✅ ¡Tu confesión ha sido enviada con éxito al canal!')
+            .setColor('#2ECC71');
+        
+        await interaction.editReply({ embeds: [successEmbed] });
     } catch (error) {
         console.error('Error enviando confesion:', error);
-        await interaction.editReply({
-            content: '❌ Hubo un error al intentar enviar tu confesión al canal.'
-        });
+        
+        const errorEmbed = new EmbedBuilder()
+            .setDescription('❌ Hubo un error al intentar enviar tu confesión al canal.')
+            .setColor('#E74C3C');
+            
+        await interaction.editReply({ embeds: [errorEmbed] });
     }
 };
 

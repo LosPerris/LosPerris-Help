@@ -2,7 +2,7 @@ import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags  }
 import config from '../../config/config';
 
 export default {
-    // Slash command data
+    // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('purge')
         .setDescription('🚮 Elimina una cantidad de mensajes del canal')
@@ -18,9 +18,9 @@ export default {
                 .setRequired(false))
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages), // Note: ManageMessages makes more sense than Administrator for purge
 
-    // Unified execution
+    // Ejecución unificada (Slash y Prefijo)
     async execute(interactionOrMessage: any, ...args: any[]) {
-        // Permissions Check
+        // Verificación de Permisos
         if (interactionOrMessage.member && !interactionOrMessage.member.permissions.has(PermissionFlagsBits.ManageMessages)) {
             const embed = new EmbedBuilder()
                 .setTitle('❌ Permiso denegado')
@@ -85,7 +85,7 @@ export default {
             }
         }
 
-        // Prefix Command
+        // Comando de Prefijo
         else {
             const message = interactionOrMessage;
             const prefixArgs = args[0];
@@ -94,7 +94,8 @@ export default {
             user = message.author;
 
             if (!cantidad || cantidad < 1 || cantidad > 100) {
-                return message.reply('❌ Especifica un número entre 1 y 100.');
+                const errorEmbed = new EmbedBuilder().setDescription('❌ Especifica un número entre 1 y 100.').setColor(0xFF0000);
+                return message.reply({ embeds: [errorEmbed] });
             }
 
             try {
@@ -117,16 +118,18 @@ export default {
                     deletedCount = deleted.size;
                 }
                 
-                const reply = await message.channel.send(`🧹 Se eliminaron ${deletedCount} mensajes${targetUser ? ` de ${targetUser}` : ''}.`);
+                const embed = new EmbedBuilder().setDescription(`🧹 Se eliminaron ${deletedCount} mensajes${targetUser ? ` de ${targetUser}` : ''}.`).setColor(config.COLOR_GENERAL);
+                const reply = await message.channel.send({ embeds: [embed] });
 
                 setTimeout(() => reply.delete().catch(() => { }), 5000);
             } catch (error: any) {
-                message.channel.send('❌ No pude eliminar los mensajes (¿Son mayores a 14 días?).');
+                const errorEmbed = new EmbedBuilder().setDescription('❌ No pude eliminar los mensajes (¿Son mayores a 14 días?).').setColor(0xFF0000);
+                message.channel.send({ embeds: [errorEmbed] });
             }
         }
     },
 
-    // Prefix command metadata
+    // Metadatos del comando de prefijo
     name: 'purge',
     description: '🚮 Elimina una cantidad de mensajes del canal',
     category: '🛡️ Moderación'

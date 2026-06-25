@@ -3,7 +3,7 @@ import db from '../../config/database';
 import config from '../../config/config';
 
 export default {
-    // Slash command data
+    // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('unwarn')
         .setDescription('✅ Quita advertencias a un usuario')
@@ -18,9 +18,9 @@ export default {
                 .setMinValue(1))
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
 
-    // Unified execution
+    // Ejecución unificada (Slash y Prefijo)
     async execute(interactionOrMessage: any, ...args: any[]) {
-        // Permissions Check
+        // Verificación de Permisos
         if (interactionOrMessage.member && !interactionOrMessage.member.permissions.has(PermissionFlagsBits.ManageMessages)) {
             const embed = new EmbedBuilder()
                 .setTitle('❌ Permiso denegado')
@@ -38,7 +38,7 @@ export default {
         let cantidad;
         let guild;
 
-        // Check if it's a Slash Command
+        // Verificar si es un Comando Slash
         if (interactionOrMessage.isChatInputCommand?.()) {
             const interaction = interactionOrMessage;
             usuario = interaction.options.getMember('usuario');
@@ -46,13 +46,14 @@ export default {
             guild = interaction.guild;
         }
 
-        // Prefix Command
+        // Comando de Prefijo
         else {
             const message = interactionOrMessage;
             const prefixArgs = args[0];
             usuario = message.mentions.members.first();
             if (!usuario) {
-                return message.reply('❌ Debes mencionar a un usuario.');
+                const errorEmbed = new EmbedBuilder().setDescription('❌ Debes mencionar a un usuario.').setColor(0xFF0000);
+                return message.reply({ embeds: [errorEmbed] });
             }
             cantidad = parseInt(prefixArgs[1]) || 1;
             guild = message.guild;
@@ -69,11 +70,12 @@ export default {
                         .setColor(0x00FF00);
                     return interactionOrMessage.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
                 } else {
-                    return interactionOrMessage.reply(`✅ ${usuario} no tiene advertencias.`);
+                    const embed = new EmbedBuilder().setDescription(`✅ ${usuario} no tiene advertencias.`).setColor(0x00FF00);
+                    return interactionOrMessage.reply({ embeds: [embed] });
                 }
             }
 
-            // Remove the specified number of warnings (most recent first)
+            // Eliminar la cantidad especificada de advertencias (las más recientes primero)
             const toRemove = Math.min(cantidad, warnings.length);
             for (let i = 0; i < toRemove; i++) {
                 await db.removeWarning(warnings[i].id);
@@ -88,10 +90,15 @@ export default {
 
                 await interactionOrMessage.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
             } else {
-                interactionOrMessage.reply(`🔧 Se quitaron ${toRemove} advertencia(s) a ${usuario}.`);
+                const embed = new EmbedBuilder()
+                    .setTitle('🔧 Advertencias eliminadas')
+                    .setDescription(`Se han quitado **${toRemove}** advertencia(s) a ${usuario}.`)
+                    .setThumbnail(usuario.displayAvatarURL())
+                    .setColor(config.COLOR_GENERAL);
+                interactionOrMessage.reply({ embeds: [embed] });
             }
 
-            // Try to send DM
+            // Intentar enviar mensaje directo
             try {
                 const embedDM = new EmbedBuilder()
                     .setTitle('✅ Te han quitado advertencias')
@@ -101,21 +108,21 @@ export default {
 
                 await usuario.send({ embeds: [embedDM] });
             } catch {
-                // User has DMs disabled
+                // El usuario tiene los DMs cerrados
             }
 
         } catch (error: any) {
             console.error('Error removing warnings:', error);
-            const errorMsg = '❌ Hubo un error al quitar las advertencias.';
+            const errorEmbed = new EmbedBuilder().setDescription('❌ Hubo un error al quitar las advertencias.').setColor(0xFF0000);
             if (interactionOrMessage.isChatInputCommand?.()) {
-                return interactionOrMessage.reply({ content: errorMsg, flags: MessageFlags.Ephemeral });
+                return interactionOrMessage.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
             } else {
-                return interactionOrMessage.reply(errorMsg);
+                return interactionOrMessage.reply({ embeds: [errorEmbed] });
             }
         }
     },
 
-    // Prefix command metadata
+    // Metadatos del comando de prefijo
     name: 'unwarn',
     category: '🛡️ Moderación'
 };

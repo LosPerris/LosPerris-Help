@@ -2,7 +2,7 @@ import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags  }
 import config from '../../config/config';
 import { sendModLog } from '../../utils/logger';
 
-// Simple time parser function
+// Función conversora de tiempo
 function parseTime(input: any) {
     const regex = /^(\d+)(s|m|h|d)$/;
     const match = input.match(regex);
@@ -19,7 +19,7 @@ function parseTime(input: any) {
 }
 
 export default {
-    // Slash command data
+    // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('timeout')
         .setDescription('🔇 Aísla a un usuario para evitar que hable o interactúe')
@@ -37,9 +37,9 @@ export default {
                 .setRequired(false))
         .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
 
-    // Unified execution
+    // Ejecución unificada (Slash y Prefijo)
     async execute(interactionOrMessage: any, ...args: any[]) {
-        // Permissions Check
+        // Verificación de Permisos
         if (interactionOrMessage.member && !interactionOrMessage.member.permissions.has(PermissionFlagsBits.ModerateMembers)) {
             const embed = new EmbedBuilder()
                 .setTitle('❌ Permiso denegado')
@@ -69,17 +69,20 @@ export default {
             await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
             if (!usuario) {
-                return interaction.editReply('❌ No se encontró al usuario en el servidor.');
+                const errorEmbed = new EmbedBuilder().setDescription('❌ No se encontró al usuario en el servidor.').setColor(0xFF0000);
+                return interaction.editReply({ embeds: [errorEmbed], content: null });
             }
 
             const msDuration = parseTime(duracionInput);
             if (!msDuration) {
-                return interaction.editReply('❌ Formato de duración inválido. Usa formatos como: `10m`, `1h`, `1d`.');
+                const errorEmbed = new EmbedBuilder().setDescription('❌ Formato de duración inválido. Usa formatos como: `10m`, `1h`, `1d`.').setColor(0xFF0000);
+                return interaction.editReply({ embeds: [errorEmbed], content: null });
             }
 
-            // Cannot timeout admins or self
+            // No se puede aislar a administradores
             if (!usuario.moderatable) {
-                return interaction.editReply('❌ No tengo permisos para aislar a este usuario. Revisa la jerarquía de roles.');
+                const errorEmbed = new EmbedBuilder().setDescription('❌ No tengo permisos para aislar a este usuario. Revisa la jerarquía de roles.').setColor(0xFF0000);
+                return interaction.editReply({ embeds: [errorEmbed], content: null });
             }
 
             try {
@@ -91,7 +94,7 @@ export default {
                     .setColor(0xFFA500)
                     .setFooter({ text: `Acción ejecutada por ${user.tag}` });
 
-                // Try to DM the user
+                // Intentar enviar mensaje directo
                 try {
                     await usuario.send({
                         embeds: [
@@ -106,7 +109,7 @@ export default {
                         ]
                     });
                 } catch (dmErr) {
-                    // Ignore DM errors if user has them closed
+                    // Ignorar error si tiene DMs bloqueados
                 }
 
                 await interaction.editReply({ embeds: [embed] });
@@ -127,11 +130,12 @@ export default {
 
             } catch (error: any) {
                 console.error('Error in timeout command:', error);
-                await interaction.editReply('❌ Hubo un error al intentar aislar a este usuario.');
+                const errorEmbed = new EmbedBuilder().setDescription('❌ Hubo un error al intentar aislar a este usuario.').setColor(0xFF0000);
+                await interaction.editReply({ embeds: [errorEmbed], content: null });
             }
         }
 
-        // Prefix Command
+        // Comando de Prefijo
         else {
             const message = interactionOrMessage;
             const prefixArgs = args[0];
@@ -142,16 +146,19 @@ export default {
             user = message.author;
 
             if (!usuario || !duracionInput) {
-                return message.reply('❌ Uso correcto: `' + config.PREFIX + 'timeout @usuario <duracion> [motivo]`');
+                const errorEmbed = new EmbedBuilder().setDescription('❌ Uso correcto: `' + config.PREFIX + 'timeout @usuario <duracion> [motivo]’').setColor(0xFF0000);
+                return message.reply({ embeds: [errorEmbed] });
             }
 
             const msDuration = parseTime(duracionInput);
             if (!msDuration) {
-                return message.reply('❌ Formato de duración inválido. Usa formatos como: `10m`, `1h`, `1d`.');
+                const errorEmbed = new EmbedBuilder().setDescription('❌ Formato de duración inválido. Usa formatos como: `10m`, `1h`, `1d`.').setColor(0xFF0000);
+                return message.reply({ embeds: [errorEmbed] });
             }
 
             if (!usuario.moderatable) {
-                return message.reply('❌ No tengo permisos para aislar a este usuario. Revisa la jerarquía de roles.');
+                const errorEmbed = new EmbedBuilder().setDescription('❌ No tengo permisos para aislar a este usuario. Revisa la jerarquía de roles.').setColor(0xFF0000);
+                return message.reply({ embeds: [errorEmbed] });
             }
 
             try {
@@ -194,12 +201,13 @@ export default {
 
             } catch (error: any) {
                 console.error('Error in timeout command:', error);
-                await message.reply('❌ Hubo un error al intentar aislar a este usuario.');
+                const errorEmbed = new EmbedBuilder().setDescription('❌ Hubo un error al intentar aislar a este usuario.').setColor(0xFF0000);
+                await message.reply({ embeds: [errorEmbed] });
             }
         }
     },
 
-    // Prefix command metadata
+    // Metadatos del comando de prefijo
     name: 'timeout',
     description: '🔇 Aísla a un usuario para evitar que hable o interactúe',
     category: '🛡️ Moderación'

@@ -1,4 +1,4 @@
-import { SlashCommandBuilder, PermissionFlagsBits  } from 'discord.js';
+import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits  } from 'discord.js';
 import verificationSystem from '../../utils/verification/verificationSystem';
 
 export default {
@@ -21,7 +21,11 @@ export default {
                 .addChoices(
                     { name: 'Cloudflare Turnstile (Recomendado)', value: 'cloudflare' },
                     { name: 'Google reCAPTCHA v2', value: 'google' }
-                )),
+                ))
+        .addRoleOption(option =>
+            option.setName('rol_remover')
+                .setDescription('Rol opcional a remover (ej. "No Verificado")')
+                .setRequired(false)),
 
     async execute(interaction: any, client: any) {
         await interaction.deferReply({ ephemeral: true });
@@ -29,16 +33,19 @@ export default {
         const channel = interaction.options.getChannel('canal');
         const role = interaction.options.getRole('rol');
         const provider = interaction.options.getString('proveedor');
+        const roleToRemove = interaction.options.getRole('rol_remover');
 
         if (!channel.isTextBased()) {
-            return interaction.editReply({ content: '❌ El canal debe ser de texto.' });
+            const errorEmbed = new EmbedBuilder().setDescription('❌ El canal debe ser de texto.').setColor(0xFF0000);
+            return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
 
         try {
-            await verificationSystem.setupVerification(interaction, channel, role, provider);
+            await verificationSystem.setupVerification(interaction, channel, role, provider, roleToRemove?.id);
         } catch (error: any) {
             console.error(error);
-            await interaction.editReply({ content: '❌ Error al enviar el panel.' });
+            const errorEmbed = new EmbedBuilder().setDescription('❌ Error al enviar el panel.').setColor(0xFF0000);
+            await interaction.editReply({ embeds: [errorEmbed], content: null });
         }
     },
     category: '🔐 Seguridad'

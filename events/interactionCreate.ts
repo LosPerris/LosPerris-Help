@@ -1,11 +1,11 @@
-import { Events, MessageFlags, Interaction } from 'discord.js';
+import { Events, MessageFlags, Interaction, Collection } from 'discord.js';
 import ticketSystem from '../utils/tickets/ticketSystem';
 import giveawaySystem from '../utils/giveaways/giveawaySystem';
-import pollSystem from '../utils/pollSystem';
+import pollSystem from '../utils/polls/pollSystem';
 import db from '../config/database';
-import tempVoiceUI from '../utils/tempVoiceUI';
+import tempVoiceUI from '../utils/tempvoice/tempVoiceSystem';
 import verificationSystem from '../utils/verification/verificationSystem';
-import confessionSystem from '../utils/confessionSystem';
+import confessionSystem from '../utils/confessions/confessionSystem';
 
 // Helper to load config from Supabase
 async function getTicketConfig(guildId: string, id: string) {
@@ -32,6 +32,33 @@ export default {
                     flags: MessageFlags.Ephemeral
                 });
             }
+
+            // --- Cooldown Logic ---
+            const { cooldowns } = client;
+            if (!cooldowns.has(command.data.name)) {
+                cooldowns.set(command.data.name, new Collection());
+            }
+
+            const now = Date.now();
+            const timestamps = cooldowns.get(command.data.name);
+            const defaultCooldownDuration = 3;
+            const cooldownAmount = (command.cooldown ?? defaultCooldownDuration) * 1000;
+
+            if (timestamps.has(interaction.user.id)) {
+                const expirationTime = timestamps.get(interaction.user.id) + cooldownAmount;
+
+                if (now < expirationTime) {
+                    const expiredTimestamp = Math.round(expirationTime / 1000);
+                    return interaction.reply({
+                        content: `⏳ Por favor espera, estás en cooldown para el comando \`${command.data.name}\`. Podrás usarlo de nuevo <t:${expiredTimestamp}:R>.`,
+                        flags: MessageFlags.Ephemeral
+                    });
+                }
+            }
+
+            timestamps.set(interaction.user.id, now);
+            setTimeout(() => timestamps.delete(interaction.user.id), cooldownAmount);
+            // ---------------------
 
             try {
                 await command.execute(interaction, client);
@@ -104,6 +131,19 @@ export default {
             }
             else if (interaction.customId.startsWith('confesion_modal_')) {
                 await confessionSystem.handleModal(interaction);
+            }
+            else if (interaction.customId.startsWith('ticket_modal_')) {
+                await ticketSystem.handleInteraction(interaction);
+            }
+        }
+        
+        // Handle Select Menus
+        else if (interaction.isUserSelectMenu()) {
+            if (interaction.customId === 'ticket_invite_select') {
+                await ticketSystem.handleInteraction(interaction);
+            }
+            else if (interaction.customId === 'tempvoice_kick_select') {
+                await tempVoiceUI.handleInteraction(interaction as any);
             }
         }
     }

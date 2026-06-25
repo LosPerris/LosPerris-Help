@@ -1,15 +1,16 @@
-import { SlashCommandBuilder, EmbedBuilder, MessageFlags  } from 'discord.js';
+import { SlashCommandBuilder, EmbedBuilder, MessageFlags } from 'discord.js';
 import config from '../../config/config';
 import axios from 'axios';
 
 export default {
     data: new SlashCommandBuilder()
         .setName('analizar_url')
-        .setDescription('🔍 Analiza una URL para verificar su seguridad con VirusTotal')
+        .setDescription('🛡️ Analiza una URL en busca de virus usando VirusTotal')
         .addStringOption(option =>
             option.setName('url')
-                .setDescription('URL a analizar')
+                .setDescription('La URL a analizar (ej. https://losperris.dev)')
                 .setRequired(true)),
+    cooldown: 10,
 
     async execute(interaction: any, client: any) {
         const url = interaction.options.getString('url');
@@ -18,8 +19,9 @@ export default {
         try {
             new URL(url);
         } catch (error: any) {
+            const errorEmbed = new EmbedBuilder().setDescription('❌ La URL proporcionada no es válida. Asegúrate de incluir http:// o https://').setColor(0xFF0000);
             return interaction.reply({
-                content: '❌ La URL proporcionada no es válida. Asegúrate de incluir http:// o https://',
+                embeds: [errorEmbed],
                 flags: MessageFlags.Ephemeral
             });
         }
@@ -27,7 +29,8 @@ export default {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
         if (!config.VIRUSTOTAL_KEY) {
-            return interaction.editReply('❌ La API Key de VirusTotal no está configurada.');
+            const errorEmbed = new EmbedBuilder().setDescription('❌ La API Key de VirusTotal no está configurada.').setColor(0xFF0000);
+            return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
 
         try {
@@ -49,7 +52,8 @@ export default {
                             'Content-Type': 'application/x-www-form-urlencoded'
                         }
                     });
-                    return interaction.editReply('⏳ Esta URL es nueva para VirusTotal y ha sido enviada a analizar. Por favor, intenta de nuevo en un minuto.');
+                    const infoEmbed = new EmbedBuilder().setDescription('⏳ Esta URL es nueva para VirusTotal y ha sido enviada a analizar. Por favor, intenta de nuevo en un minuto.').setColor(0x3498db);
+                    return interaction.editReply({ embeds: [infoEmbed], content: null });
                 }
                 throw error;
             }
@@ -82,7 +86,8 @@ export default {
 
         } catch (error: any) {
             console.error('VirusTotal URL Error:', error.response?.data || error.message);
-            return interaction.editReply('❌ Hubo un error al conectar con la API de VirusTotal.');
+            const errorEmbed = new EmbedBuilder().setDescription('❌ Hubo un error al conectar con la API de VirusTotal.').setColor(0xFF0000);
+            return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
     },
 

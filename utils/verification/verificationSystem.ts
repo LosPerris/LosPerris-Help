@@ -13,10 +13,12 @@ import {
 } from 'discord.js';
 import axios from 'axios';
 import config from '../../config/config';
+import db from '../../config/database';
 
 interface CaptchaSession {
     captchaId: string;
     roleId: string;
+    removeRoleId?: string;
     createdAt: number;
 }
 
@@ -62,7 +64,7 @@ async function deleteSession(captchaId: string) {
     }
 }
 
-export async function setupVerification(interaction: CommandInteraction, channel: TextChannel, role: Role, provider: string) {
+export async function setupVerification(interaction: CommandInteraction, channel: TextChannel, role: Role, provider: string, removeRoleId?: string) {
     if (!interaction.guild) return;
 
     const embed = new EmbedBuilder()
@@ -72,10 +74,11 @@ export async function setupVerification(interaction: CommandInteraction, channel
         .setColor(config.COLOR_THEME as any)
         .setFooter({ text: `Protección por ${provider === 'cloudflare' ? 'Cloudflare' : 'Google'}` });
 
+    const safeRemoveId = removeRoleId || 'none';
     const row = new ActionRowBuilder<MessageActionRowComponentBuilder>()
         .addComponents(
             new ButtonBuilder()
-                .setCustomId(`verify_start_${role.id}_${provider}`)
+                .setCustomId(`verify_start_${role.id}_${provider}_${safeRemoveId}`)
                 .setLabel('Verificarme')
                 .setEmoji('🔐')
                 .setStyle(ButtonStyle.Primary)
@@ -89,6 +92,7 @@ async function handleVerifyStart(interaction: ButtonInteraction) {
     const args = interaction.customId.split('_');
     const roleId = args[2];
     const provider = args[3] || 'cloudflare';
+    const removeRoleId = args[4] !== 'none' ? args[4] : undefined;
 
     const member = interaction.member as any;
     if (member && member.roles.cache.has(roleId)) {
@@ -110,6 +114,7 @@ async function handleVerifyStart(interaction: ButtonInteraction) {
     captchaSessions.set(interaction.user.id, {
         captchaId: session.captcha_id,
         roleId: roleId,
+        removeRoleId: removeRoleId,
         createdAt: Date.now()
     });
 
@@ -150,10 +155,45 @@ async function handleVerifyCheck(interaction: ButtonInteraction) {
 
         if (role && member) {
             try {
+                // Dar rol
                 await member.roles.add(role);
-                captchaSessions.delete(interaction.user.id);
-                await deleteSession(session.captchaId);
+                
+                // Quitar rol opcional
+                if (session.removeRoleId) {
+                    const removeRole = interaction.guild?.roles.cache.get(session.removeRoleId);
+                    if (removeRole && member.roles.cache.has(removeRole.id)) {
+                        await member.roles.remove(removeRole).catch(() => null);
+                    }
+                }
 
+                // Limpiar
+                captchaSessions.delete(interaction.user.id);
+                await deleteSession(session.captchaId).catch(() => null);
+
+                // Enviar Log
+                const logChannelId = await db.getGuildConfig(interaction.guild!.id, 'modlogs_channel');
+                if (logChannelId) {
+                    const logChannel = interaction.guild!.channels.cache.get(logChannelId) as TextChannel;
+                    if (logChannel) {
+                        const logEmbed = new EmbedBuilder()
+                            .setTitle('🛡️ Nuevo Usuario Verificado')
+                            .setDescription(`El usuario ${interaction.user} (\`${interaction.user.id}\`) ha completado el CAPTCHA exitosamente.`)
+                            .addFields({ name: 'Rol Asignado', value: `<@&${role.id}>` })
+                            .setColor(0x00FF00)
+                            .setTimestamp();
+                        logChannel.send({ embeds: [logEmbed] }).catch(() => null);
+                    }
+                }
+
+                // DM Bienvenida
+                const dmEmbed = new EmbedBuilder()
+                    .setTitle(`¡Bienvenido a ${interaction.guild!.name}! 🎉`)
+                    .setDescription(`Has completado la verificación de seguridad exitosamente y ya tienes acceso al servidor. ¡Esperamos que disfrutes tu estancia!`)
+                    .setColor(config.COLOR_THEME as any)
+                    .setThumbnail(interaction.guild!.iconURL({ forceStatic: false }) || null);
+                await interaction.user.send({ embeds: [dmEmbed] }).catch(() => null);
+
+                // UI Respuesta
                 const successEmbed = new EmbedBuilder()
                     .setTitle('✅ Verificación Completada')
                     .setDescription(`¡Has sido verificado con éxito! Ya tienes el rol **${role.name}**.\nYa puedes cerrar este mensaje.`)
@@ -184,4 +224,26 @@ export async function handleInteraction(interaction: any) {
     }
 }
 
-export default { setupVerification, handleInteraction };
+// Garbage Collector: Borra sesiones de captcha que llevan +15 minutos sin resolverse
+export function initVerificationSystem() {
+    console.log('🛡️ Sistema de Verificación Inicializado');
+    setInterval(() => {
+        const now = Date.now();
+        const FIFTEEN_MINUTES = 15 * 60 * 1000;
+        let deleted = 0;
+
+        for (const [userId, session] of captchaSessions.entries()) {
+            if (now - session.createdAt > FIFTEEN_MINUTES) {
+                deleteSession(session.captchaId).catch(() => null);
+                captchaSessions.delete(userId);
+                deleted++;
+            }
+        }
+        
+        if (deleted > 0) {
+            console.log(`🧹 [Verificación] Limpiadas ${deleted} sesiones expiradas de la memoria.`);
+        }
+    }, 5 * 60 * 1000); // Check every 5 mins
+}
+
+export default { setupVerification, handleInteraction, initVerificationSystem };

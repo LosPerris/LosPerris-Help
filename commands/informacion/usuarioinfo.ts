@@ -2,7 +2,7 @@ import { SlashCommandBuilder, EmbedBuilder  } from 'discord.js';
 import config from '../../config/config';
 
 export default {
-    // Slash command data
+    // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('usuarioinfo')
         .setDescription('👤 Muestra información de un usuario')
@@ -11,20 +11,20 @@ export default {
                 .setDescription('Usuario para ver su información (opcional)')
                 .setRequired(false)),
 
-    // Unified execution
+    // Ejecución unificada (Slash y Prefijo)
     async execute(interactionOrMessage: any, ...args: any[]) {
         let usuario: any;
         let user: any;
         let guild: any;
 
-        // Check if it's a Slash Command
+        // Verificar si es un Comando Slash
         if (interactionOrMessage.isChatInputCommand?.()) {
             const interaction = interactionOrMessage;
             usuario = interaction.options.getMember('usuario') || interaction.member;
             user = interaction.user;
             guild = interaction.guild;
 
-            // Interaction reply logic
+            // Lógica de respuesta a interacciones
             const roles = usuario.roles.cache
                 .filter((role: any) => role.id !== guild.id)
                 .sort((a: any, b: any) => b.position - a.position)
@@ -50,14 +50,14 @@ export default {
             return interaction.reply({ embeds: [embed] });
         }
 
-        // Prefix Command
+        // Comando de Prefijo
         else {
             const message = interactionOrMessage;
             usuario = message.mentions.members.first() || message.member;
             user = message.author;
             guild = message.guild;
 
-            // Message reply logic
+            // Lógica de respuesta a mensajes
             const roles = usuario.roles.cache
                 .filter((role: any) => role.id !== guild.id)
                 .sort((a: any, b: any) => b.position - a.position)
@@ -82,7 +82,7 @@ export default {
         }
     },
 
-    // Prefix command metadata
+    // Metadatos del comando de prefijo
     name: 'usuarioinfo',
     category: '❓ Información'
 };

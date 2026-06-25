@@ -18,7 +18,10 @@ export default {
                 .setDescription('Canal de logs'))
         .addStringOption(option =>
             option.setName('color_embed')
-                .setDescription('Color del embed (Hex, ej: #2ecc71)')),
+                .setDescription('Color del embed (Hex, ej: #2ecc71)'))
+        .addBooleanOption(option =>
+            option.setName('pedir_valoracion')
+                .setDescription('¿Enviar menú de valoración de 5 estrellas por DM al cerrar?')),
 
     async execute(interaction: any, client: any) {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
@@ -26,17 +29,20 @@ export default {
         // Límite de paneles (solo contamos los que tienen prefijo 'ticket_panel_')
         const panelCount = await db.countGuildConfigsByPrefix(interaction.guild.id, 'ticket_panel_');
         if (panelCount >= 3) {
-            return interaction.editReply({ content: '❌ Has alcanzado el límite máximo de **3 paneles de tickets activos** en este servidor. Borra los mensajes de paneles viejos usando `/ticket_list` para liberar espacio.' });
+            const errorEmbed = new EmbedBuilder().setDescription('❌ Has alcanzado el límite máximo de **3 paneles de tickets activos** en este servidor. Borra los mensajes de paneles viejos usando `/ticket_list` para liberar espacio.').setColor(0xFF0000);
+            return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
 
         const rol_staff1 = interaction.options.getRole('rol_staff1');
         const rol_staff2 = interaction.options.getRole('rol_staff2');
         const canal_logs = interaction.options.getChannel('canal_logs');
         const color_embed = interaction.options.getString('color_embed') || '#2ecc71';
+        const pedir_valoracion = interaction.options.getBoolean('pedir_valoracion') ?? false;
 
         const hexRegex = /^#([0-9A-F]{3}){1,2}$/i;
         if (!hexRegex.test(color_embed)) {
-            return interaction.editReply({ content: '❌ Color inválido. Usa formato HEX (ej: #2ecc71).' });
+            const errorEmbed = new EmbedBuilder().setDescription('❌ Color inválido. Usa formato HEX (ej: #2ecc71).').setColor(0xFF0000);
+            return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
 
         const config = {
@@ -45,7 +51,8 @@ export default {
             canal_logs: canal_logs ? canal_logs.id : null,
             color_embed: color_embed,
             canal_panel_id: interaction.channel.id,
-            canal_panel_nombre: interaction.channel.name
+            canal_panel_nombre: interaction.channel.name,
+            pedir_valoracion: pedir_valoracion
         };
 
         const embed = new EmbedBuilder()
@@ -62,24 +69,27 @@ export default {
                     .setStyle(ButtonStyle.Success)
             );
 
-        // Send message first
+        // Enviar el mensaje primero
         let msg;
         try {
             msg = await interaction.channel.send({ embeds: [embed], components: [row] });
         } catch (error: any) {
             console.error(error);
-            return interaction.editReply({ content: '❌ No se pudo enviar el panel. Revisa mis permisos.' });
+            const errorEmbed = new EmbedBuilder().setDescription('❌ No se pudo enviar el panel. Revisa mis permisos.').setColor(0xFF0000);
+            return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
 
-        // Save config to Supabase
+        // Guardar configuración en Supabase
         try {
             await db.setGuildConfig(interaction.guild.id, `ticket_panel_${msg.id}`, JSON.stringify(config));
-            await interaction.editReply({ content: '✅ Panel de tickets enviado correctamente.' });
+            const successEmbed = new EmbedBuilder().setDescription('✅ Panel de tickets enviado correctamente.').setColor(0x00FF00);
+            await interaction.editReply({ embeds: [successEmbed], content: null });
         } catch (error: any) {
             console.error('Database Error:', error);
             // Rollback: delete the message if DB save fails
             await msg.delete().catch(() => { });
-            await interaction.editReply({ content: '❌ Error de base de datos. El panel fue eliminado por seguridad.' });
+            const errorEmbed = new EmbedBuilder().setDescription('❌ Error de base de datos. El panel fue eliminado por seguridad.').setColor(0xFF0000);
+            await interaction.editReply({ embeds: [errorEmbed], content: null });
         }
     }
 };

@@ -22,7 +22,8 @@ export default {
             const actions = await db.getModActions(guildId, targetUser?.id);
 
             if (actions.length === 0) {
-                return interaction.editReply('📊 No hay acciones de moderación registradas' + (targetUser ? ` para ${targetUser.tag}` : ' en este servidor') + '.');
+                const embed = new EmbedBuilder().setDescription('📊 No hay acciones de moderación registradas' + (targetUser ? ` para ${targetUser.tag}` : ' en este servidor') + '.').setColor(0x00FF00);
+                return interaction.editReply({ embeds: [embed], content: null });
             }
 
             // Count by type
@@ -78,7 +79,8 @@ export default {
 
         } catch (error) {
             console.error('Error in modstats command:', error);
-            await interaction.editReply('❌ Hubo un error al obtener las estadísticas.');
+            const errorEmbed = new EmbedBuilder().setDescription('❌ Hubo un error al obtener las estadísticas.').setColor(0xFF0000);
+            await interaction.editReply({ embeds: [errorEmbed], content: null });
         }
     },
 

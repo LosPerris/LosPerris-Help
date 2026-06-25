@@ -14,7 +14,11 @@ import {
     VoiceChannel,
     Message,
     ActionRow,
-    MessageActionRowComponentBuilder
+    MessageActionRowComponentBuilder,
+    ModalBuilder,
+    TextInputBuilder,
+    TextInputStyle,
+    ModalActionRowComponentBuilder
 } from 'discord.js';
 import db from '../../config/database';
 import config from '../../config/config';
@@ -24,7 +28,7 @@ import UI from './ticketUI';
 /**
  * Creates a new ticket channel
  */
-export async function createTicket(interaction: any, ticketConfig: any) {
+export async function createTicket(interaction: any, ticketConfig: any, asunto: string, descripcion: string) {
     const { guild, user } = interaction;
     const categoryName = `Ticket de ${user.username}`;
     const channelName = `🎫┃ticket-${user.username.toLowerCase().replace(/[^a-z0-9]/g, '')}`;
@@ -61,7 +65,7 @@ export async function createTicket(interaction: any, ticketConfig: any) {
         });
     }
 
-    const welcomeMsg = UI.getTicketWelcome(user, guild, ticketConfig);
+    const welcomeMsg = UI.getTicketWelcome(user, guild, ticketConfig, asunto, descripcion);
     await channel.send({ content: `${user} || <@&${ticketConfig.rol_staff1}>`, embeds: welcomeMsg.embeds, components: welcomeMsg.components });
 
     await db.setGuildConfig(guild.id, `ticket_chan_${channel.id}`, JSON.stringify(ticketConfig));
@@ -232,7 +236,7 @@ export async function rejectVoiceChannel(interaction: ButtonInteraction) {
 
     try {
         const targetMember = await interaction.guild?.members.fetch(targetUserId).catch(() => null);
-        if (targetMember && interaction.guild) await targetMember.send({ embeds: [UI.createErrorEmbed(`❌ Tu solicitud de canal de voz en **${interaction.guild.name}** no fue aprobada.`)] });
+        if (targetMember && interaction.guild) await targetMember.send({ embeds: [UI.createErrorEmbed(`❌ Tu solicitud de canal de voz en **${interaction.guild.name}** no fue aprobada.`)] }).catch(() => null);
     } catch { }
 }
 
@@ -374,6 +378,8 @@ export async function closeTicket(interaction: ButtonInteraction, ticketConfig: 
             }
 
             let transcriptUrl: string | null = null;
+            let localTranscript: string = '';
+
             if (ticketConfig.canal_logs && config.API_COOKIE) {
                 try {
                     const response = await axios.post(`https://api.cookie-api.com/api/transcript?channel_id=${textChannel.id}`, {
@@ -381,6 +387,24 @@ export async function closeTicket(interaction: ButtonInteraction, ticketConfig: 
                     }, { headers: { 'Authorization': config.API_COOKIE } });
                     if (response.data && response.data.url) transcriptUrl = response.data.url;
                 } catch (err: any) { console.error('Transcript API Error:', err.message); }
+            }
+
+            if (!transcriptUrl) {
+                try {
+                    const messages = await textChannel.messages.fetch({ limit: 100 });
+                    const reversed = Array.from(messages.values()).reverse();
+                    localTranscript = `=== TRANSCRIPCIÓN DEL TICKET: ${textChannel.name} ===\n\n`;
+                    for (const m of reversed) {
+                        if (!m.author) continue;
+                        const time = new Date(m.createdTimestamp).toISOString();
+                        localTranscript += `[${time}] ${m.author.tag}: ${m.content}\n`;
+                        if (m.attachments.size > 0) {
+                            localTranscript += `[Adjuntos: ${m.attachments.map(a => a.url).join(', ')}]\n`;
+                        }
+                    }
+                } catch (err) {
+                    console.error('Error fetching local transcript:', err);
+                }
             }
 
             const ticketData = await db.getTicketByChannel(textChannel.id);
@@ -394,17 +418,34 @@ export async function closeTicket(interaction: ButtonInteraction, ticketConfig: 
                 comps = UI.getTranscriptComponents(transcriptUrl);
             }
 
+            let files: any[] = [];
+            if (localTranscript) {
+                files.push({
+                    attachment: Buffer.from(localTranscript, 'utf-8'),
+                    name: `transcript_${textChannel.name}.txt`
+                });
+            }
+
             if (ticketConfig.canal_logs) {
                 const logChannel = guild.channels.cache.get(ticketConfig.canal_logs) as TextChannel;
-                if (logChannel) await logChannel.send({ embeds: [logEmbed], components: comps }).catch(() => { });
+                if (logChannel) await logChannel.send({ embeds: [logEmbed], components: comps, files }).catch(() => { });
             }
 
             if (ticketOwner) {
-                await ticketOwner.send({
+                const dmMessage = await ticketOwner.send({
                     content: `👋 Hola **${ticketOwner.user.username}**, tu ticket en **${guild.name}** ha finalizado.`,
                     embeds: [logEmbed],
-                    components: comps
-                }).catch(() => { });
+                    components: comps,
+                    files: files
+                }).catch(() => null);
+
+                if (dmMessage && ticketConfig.pedir_valoracion) {
+                    const ratingUI = UI.getRatingMenu(guild, ticketConfig.canal_logs);
+                    await ticketOwner.send({
+                        embeds: ratingUI.embeds,
+                        components: ratingUI.components as any
+                    }).catch(() => null);
+                }
             }
 
             if (ticketData) await db.closeTicket(ticketData.ticket_id);
@@ -436,17 +477,137 @@ async function getTicketConfig(guildId: string, id: string) {
 
 export async function handleInteraction(interaction: any) {
     const { customId, guild, channel } = interaction;
+
+    if (customId.startsWith('ticket_rate_')) {
+        const parts = customId.split('_');
+        const rating = parseInt(parts[2]);
+        const guildId = parts[3];
+        const logChannelId = parts[4];
+        
+        await interaction.update({ embeds: [UI.getRatingReceivedEmbed(rating)], components: [] });
+
+        if (logChannelId && logChannelId !== 'none') {
+            try {
+                const targetGuild = await interaction.client.guilds.fetch(guildId);
+                const logChannel = targetGuild.channels.cache.get(logChannelId);
+                if (logChannel) {
+                    await logChannel.send({ embeds: [UI.getRatingLogEmbed(targetGuild, interaction.user, rating)] });
+                }
+            } catch(e) {}
+        }
+        return;
+    }
+
     if (!guild || !channel) return;
 
     if (customId === 'ticket_create_btn') {
         const config = await getTicketConfig(guild.id, interaction.message.id);
         if (!config) return interaction.reply({ content: '❌ Error: Configuración no encontrada.', flags: MessageFlags.Ephemeral });
-        await createTicket(interaction, config);
+        
+        const modal = new ModalBuilder()
+            .setCustomId(`ticket_modal_${interaction.message.id}`)
+            .setTitle('🎫 Detalles del Ticket');
+
+        const asuntoInput = new TextInputBuilder()
+            .setCustomId('ticket_asunto')
+            .setLabel('Asunto (Breve resumen)')
+            .setStyle(TextInputStyle.Short)
+            .setMaxLength(100)
+            .setRequired(true);
+
+        const descInput = new TextInputBuilder()
+            .setCustomId('ticket_desc')
+            .setLabel('Describe tu problema detalladamente')
+            .setStyle(TextInputStyle.Paragraph)
+            .setMaxLength(1000)
+            .setRequired(true);
+
+        const row1 = new ActionRowBuilder<ModalActionRowComponentBuilder>().addComponents(asuntoInput);
+        const row2 = new ActionRowBuilder<ModalActionRowComponentBuilder>().addComponents(descInput);
+        
+        modal.addComponents(row1, row2);
+        await interaction.showModal(modal);
+    }
+    else if (customId.startsWith('ticket_modal_')) {
+        const panelMsgId = customId.replace('ticket_modal_', '');
+        const config = await getTicketConfig(guild.id, panelMsgId);
+        if (!config) return interaction.reply({ content: '❌ Error de configuración.', flags: MessageFlags.Ephemeral });
+        
+        const asunto = interaction.fields.getTextInputValue('ticket_asunto');
+        const desc = interaction.fields.getTextInputValue('ticket_desc');
+
+        await createTicket(interaction, config, asunto, desc);
     }
     else if (customId === 'ticket_claim') {
         const config = await getTicketConfig(guild.id, channel.id);
         if (config) await claimTicket(interaction, config);
         else await interaction.reply({ content: '❌ Error de configuración.', flags: MessageFlags.Ephemeral });
+    }
+    else if (customId === 'ticket_invite') {
+        const config = await getTicketConfig(guild.id, channel.id);
+        if (config) {
+            const menu = UI.getInviteMenu();
+            await interaction.reply({ content: menu.content, components: menu.components as any, flags: MessageFlags.Ephemeral });
+        }
+    }
+    else if (customId === 'ticket_invite_select') {
+        const targetUserId = interaction.values[0];
+        const targetMember = await guild.members.fetch(targetUserId).catch(() => null);
+        if (!targetMember) return interaction.reply({ content: 'Usuario no encontrado.', flags: MessageFlags.Ephemeral });
+        
+        const config = await getTicketConfig(guild.id, channel.id);
+        if (!config) return interaction.reply({ content: 'Error de configuración.', flags: MessageFlags.Ephemeral });
+
+        const ticketData = await db.getTicketByChannel(channel.id);
+        const isOwner = ticketData?.user_id === interaction.user.id;
+        
+        const guildMember = interaction.member as any;
+        const staffRoles = [config.rol_staff1, config.rol_staff2].filter(Boolean);
+        const isStaff = guildMember.roles.cache.hasAny(...staffRoles);
+
+        if (isStaff) {
+            await (channel as TextChannel).permissionOverwrites.edit(targetUserId, {
+                ViewChannel: true,
+                SendMessages: true,
+                AttachFiles: true
+            });
+            await interaction.update({ content: `Has añadido a ${targetMember} al ticket.`, components: [] });
+            await channel.send({ embeds: [UI.createSuccessEmbed(`✅ ${targetMember} ha sido **añadido** al ticket por ${interaction.user}.`)] });
+        } else if (isOwner) {
+            await interaction.update({ content: `Solicitud enviada para invitar a ${targetMember}.`, components: [] });
+            const approvalView = UI.getInviteApprovalRequest(guildMember, targetMember.user);
+            await channel.send({ embeds: approvalView.embeds, components: approvalView.components as any });
+        } else {
+            await interaction.update({ content: 'No tienes permisos para invitar usuarios.', components: [] });
+        }
+    }
+    else if (customId.startsWith('ticket_invite_approve_')) {
+        const targetUserId = customId.replace('ticket_invite_approve_', '');
+        
+        const config = await getTicketConfig(guild.id, channel.id);
+        const guildMember = interaction.member as any;
+        const staffRoles = [config?.rol_staff1, config?.rol_staff2].filter(Boolean);
+        const isStaff = guildMember.roles.cache.hasAny(...staffRoles);
+
+        if (!isStaff) return interaction.reply({ content: 'Solo el Staff puede aprobar invitaciones.', flags: MessageFlags.Ephemeral });
+
+        await (channel as TextChannel).permissionOverwrites.edit(targetUserId, {
+            ViewChannel: true,
+            SendMessages: true,
+            AttachFiles: true
+        });
+
+        await interaction.update({ embeds: [UI.createSuccessEmbed(`✅ Solicitud de invitación aprobada. <@${targetUserId}> ha sido añadido.`)], components: [] });
+    }
+    else if (customId.startsWith('ticket_invite_reject_')) {
+        const config = await getTicketConfig(guild.id, channel.id);
+        const guildMember = interaction.member as any;
+        const staffRoles = [config?.rol_staff1, config?.rol_staff2].filter(Boolean);
+        const isStaff = guildMember.roles.cache.hasAny(...staffRoles);
+
+        if (!isStaff) return interaction.reply({ content: 'Solo el Staff puede rechazar invitaciones.', flags: MessageFlags.Ephemeral });
+
+        await interaction.update({ embeds: [UI.createErrorEmbed(`❌ Solicitud de invitación denegada por ${interaction.user}.`)], components: [] });
     }
     else if (customId === 'ticket_voice') {
         const config = await getTicketConfig(guild.id, channel.id);

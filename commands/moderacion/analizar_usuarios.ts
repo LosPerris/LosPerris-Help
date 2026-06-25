@@ -10,7 +10,10 @@ export default {
 
     async execute(interaction: any, client: any) {
         if (!interaction.isChatInputCommand?.()) {
-            return interaction.reply('Este comando solo funciona como Slash Command.');
+            const errorEmbed = new EmbedBuilder()
+                .setDescription('❌ Este comando solo funciona como Slash Command.')
+                .setColor(0xFF0000); // Rojo
+            return interaction.reply({ embeds: [errorEmbed] });
         }
 
         const loadingEmbed = new EmbedBuilder()
@@ -21,8 +24,15 @@ export default {
         await interaction.reply({ embeds: [loadingEmbed], flags: MessageFlags.Ephemeral });
 
         try {
+            if (interaction.guild.memberCount > 1000) {
+                const warningEmbed = new EmbedBuilder()
+                    .setTitle('⚠️ Servidor Grande Detectado')
+                    .setDescription('Este servidor tiene demasiados usuarios. Por protección de memoria (RAM), el escáner analizará únicamente una muestra máxima de 1000 usuarios recientes.')
+                    .setColor(0xFFA500); // Naranja
+                await interaction.followUp({ embeds: [warningEmbed], flags: MessageFlags.Ephemeral });
+            }
+
             // Cargar miembros en lotes para no saturar la RAM en VPS de 1GB
-            // Discord.js limita a 1000 por petición, suficiente para la mayoría de servidores
             const members = await interaction.guild.members.fetch({ limit: 1000 });
 
             // Cargar todas las advertencias del servidor
@@ -155,7 +165,10 @@ export default {
 
         } catch (error) {
             console.error('Error in analyze command:', error);
-            await interaction.editReply('❌ Hubo un error al intentar escanear a los usuarios del servidor.');
+            const errorEmbed = new EmbedBuilder()
+                .setDescription('❌ Hubo un error al intentar escanear a los usuarios del servidor.')
+                .setColor(0xFF0000); // Rojo
+            await interaction.editReply({ embeds: [errorEmbed], content: null });
         }
     },
 

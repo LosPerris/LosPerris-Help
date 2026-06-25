@@ -2,7 +2,7 @@ import { SlashCommandBuilder, EmbedBuilder  } from 'discord.js';
 import config from '../../config/config';
 
 export default {
-    // Slash command data
+    // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('saludo')
         .setDescription('👋 Saluda a alguien')
@@ -11,7 +11,7 @@ export default {
                 .setDescription('Usuario a saludar')
                 .setRequired(false)),
 
-    // Unified execution
+    // Ejecución unificada (Slash y Prefijo)
     async execute(interactionOrMessage: any, ...args: any[]) {
         const saludos = [
             '¡Hola! 👋',
@@ -26,7 +26,7 @@ export default {
         let usuario;
         let author;
 
-        // Check if it's a Slash Command
+        // Verificar si es un Comando Slash
         if (interactionOrMessage.isChatInputCommand?.()) {
             const interaction = interactionOrMessage;
             usuario = interaction.options.getUser('usuario');
@@ -47,21 +47,27 @@ export default {
             }
         }
 
-        // Prefix Command
+        // Comando de Prefijo
         else {
             const message = interactionOrMessage;
             usuario = message.mentions.users.first();
             author = message.author;
 
             if (usuario) {
-                return message.reply(`${saludoAleatorio} ${usuario}`);
+                const embed = new EmbedBuilder()
+                    .setDescription(`${author} dice: ${saludoAleatorio} ${usuario}`)
+                    .setColor(config.COLOR_GENERAL);
+                return message.reply({ embeds: [embed] });
             } else {
-                return message.reply(`${saludoAleatorio} ${author}`);
+                const embed = new EmbedBuilder()
+                    .setDescription(`${saludoAleatorio} ${author}`)
+                    .setColor(config.COLOR_GENERAL);
+                return message.reply({ embeds: [embed] });
             }
         }
     },
 
-    // Prefix command metadata
+    // Metadatos del comando de prefijo
     name: 'saludo',
     category: '🎉 Diversión'
 };

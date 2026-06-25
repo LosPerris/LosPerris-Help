@@ -2,8 +2,9 @@ import { REST, Routes, ActivityType, Events, Client } from 'discord.js';
 import config from '../config/config';
 import db from '../config/database';
 import { initGiveawaySystem } from '../utils/giveaways/giveawaySystem';
-import pollSystem from '../utils/pollSystem';
+import pollSystem from '../utils/polls/pollSystem';
 import { initScheduler } from '../utils/schedulerSystem';
+import { initVerificationSystem } from '../utils/verification/verificationSystem';
 
 export default {
     name: Events.ClientReady,
@@ -16,39 +17,11 @@ export default {
             type: ActivityType.Playing
         });
 
-        // Register slash commands
-        const commands: any[] = [];
-        client.slashCommands.forEach((cmd: any) => {
-            if (cmd.data) {
-                commands.push(cmd.data.toJSON());
-            }
-        });
-
-        if (commands.length > 0 && client.user) {
-            const rest = new REST({ version: '10' }).setToken(config.TOKEN);
-
-            try {
-                console.log(`🔄 Sincronizando ${commands.length} comandos slash...`);
-
-                const data: any = await rest.put(
-                    Routes.applicationCommands(client.user.id),
-                    { body: commands }
-                );
-
-                console.log(`✅ Comandos slash sincronizados: ${data.length}`);
-            } catch (error) {
-                console.error('❌ Error sincronizando comandos:', error);
-            }
-        }
-
-        // Start Giveaway System Loop
+        // Initialize background tasks
         initGiveawaySystem(client);
-
-        // Start Poll System Loop
         pollSystem.initPollSystem(client);
-
-        // Start Scheduler (temp roles + reminders)
         initScheduler(client);
+        initVerificationSystem();
 
         console.log(`\n📊 Estadísticas:`);
         console.log(`   Servidores: ${client.guilds.cache.size}`);

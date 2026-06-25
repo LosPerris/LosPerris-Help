@@ -33,14 +33,16 @@ export default {
 
         const msDuration = parseTime(durationInput);
         if (!msDuration) {
+            const errorEmbed = new EmbedBuilder().setDescription('❌ Formato inválido. Usa: `30m`, `2h`, `1d`.').setColor(0xFF0000);
             return interaction.reply({
-                content: '❌ Formato inválido. Usa: `30m`, `2h`, `1d`.',
+                embeds: [errorEmbed],
                 flags: MessageFlags.Ephemeral
             });
         }
         if (msDuration > MAX_DURATION_MS) {
+            const errorEmbed = new EmbedBuilder().setDescription('❌ La duración máxima para un recordatorio es **7 días**.').setColor(0xFF0000);
             return interaction.reply({
-                content: '❌ La duración máxima para un recordatorio es **7 días**.',
+                embeds: [errorEmbed],
                 flags: MessageFlags.Ephemeral
             });
         }

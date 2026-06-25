@@ -22,20 +22,20 @@ function loadCommands(dir: string, collection: Collection<string, Command>, isSl
             loadCommands(filePath, collection, isSlash);
         } else if (file.name.endsWith('.js') || (process.env.NODE_ENV !== 'production' && file.name.endsWith('.ts'))) {
             try {
-                // Clear cache to allow reloading
+                // Limpiar caché para permitir recarga dinámica si fuera necesario
                 delete require.cache[require.resolve(filePath)];
                 let command = require(filePath);
                 if (command.default) command = command.default;
 
                 if (isSlash && command.data) {
                     collection.set(command.data.name, command);
-                    console.log(`✅ Loaded slash command: ${command.data.name}`);
+                    console.log(`✅ Comando slash cargado: ${command.data.name}`);
                 } else if (!isSlash && command.name) {
                     collection.set(command.name, command);
-                    console.log(`✅ Loaded prefix command: ${command.name}`);
+                    console.log(`✅ Comando de prefijo cargado: ${command.name}`);
                 }
             } catch (error) {
-                console.error(`❌ Error loading ${file.name}:`, error);
+                console.error(`❌ Error cargando ${file.name}:`, error);
             }
         }
     }
@@ -45,11 +45,13 @@ export default (client: any) => {
     const commandsPath = path.join(__dirname, '../commands');
 
     if (fs.existsSync(commandsPath)) {
-        console.log('🔄 Loading commands...');
+        console.log('🔄 Cargando comandos...');
+        // Carga de comandos Legacy (Prefijo)
         loadCommands(commandsPath, client.commands, false);
+        // Carga de comandos modernos (Slash)
         loadCommands(commandsPath, client.slashCommands, true);
-        console.log('✨ Commands loaded.');
+        console.log('✨ Comandos cargados.');
     } else {
-        console.warn('⚠️ No commands directory found.');
+        console.warn('⚠️ No se encontró el directorio de comandos.');
     }
 };

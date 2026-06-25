@@ -15,7 +15,8 @@ export default {
 
     async execute(interaction: any, client: any) {
         if (!interaction.isChatInputCommand?.()) {
-            return interaction.reply('Este comando solo funciona como Slash Command.');
+            const errorEmbed = new EmbedBuilder().setDescription('❌ Este comando solo funciona como Slash Command.').setColor(0xFF0000);
+            return interaction.reply({ embeds: [errorEmbed] });
         }
 
         const channel = interaction.options.getChannel('canal');
@@ -43,11 +44,12 @@ export default {
 
         } catch (error) {
             console.error('Error configuring logs channel:', error);
-            await interaction.editReply('❌ Hubo un error al guardar la configuración en la base de datos.');
+            const errorEmbed = new EmbedBuilder().setDescription('❌ Hubo un error al guardar la configuración en la base de datos.').setColor(0xFF0000);
+            await interaction.editReply({ embeds: [errorEmbed], content: null });
         }
     },
 
-    // Prefix command metadata
+    // Metadatos del comando de prefijo
     name: 'setlogs',
     description: '⚙️ Configura el canal de auditoría (logs)',
     category: '⚙️ Configuración'

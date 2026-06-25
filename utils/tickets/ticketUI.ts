@@ -1,4 +1,4 @@
-import { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, User, Guild, GuildMember, TextChannel, VoiceChannel } from 'discord.js';
+import { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, UserSelectMenuBuilder, User, Guild, GuildMember, TextChannel, VoiceChannel } from 'discord.js';
 import config from '../../config/config';
 
 /**
@@ -12,16 +12,16 @@ export const createInfoEmbed = (msg: string, color: any = config.COLOR_THEME) =>
  * COMPONENT FACTORIES
  */
 export const ticketUI = {
-    // --- Generic Helpers ---
+    // --- Ayudantes genéricos ---
     createErrorEmbed,
     createSuccessEmbed,
     createInfoEmbed,
 
-    // --- Ticket Creation ---
-    getTicketWelcome: (user: User, guild: Guild, ticketConfig: any) => {
+    // --- Creación de Ticket ---
+    getTicketWelcome: (user: User, guild: Guild, ticketConfig: any, asunto: string, descripcion: string) => {
         const embed = new EmbedBuilder()
-            .setTitle(`🎫 ${guild.name} Soporte`)
-            .setDescription(`¡Hola ${user}! 👋\n\nGracias por contactar con nuestro equipo. Un miembro del **Staff** te atenderá en breve.\n\n📝 **Por favor, describe tu problema detalladamente.**`)
+            .setTitle(`🎫 Ticket: ${asunto}`)
+            .setDescription(`¡Hola ${user}! 👋\n\nGracias por contactar con nuestro equipo. Un miembro del **Staff** te atenderá en breve.\n\n📝 **Problema detallado:**\n\`\`\`\n${descripcion}\n\`\`\``)
             .setColor(ticketConfig.color_embed || config.COLOR_THEME)
             .setThumbnail(guild.iconURL({ forceStatic: false }))
             .setTimestamp()
@@ -29,7 +29,8 @@ export const ticketUI = {
 
         const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
             new ButtonBuilder().setCustomId('ticket_claim').setLabel('Reclamar').setEmoji('🙋‍♂️').setStyle(ButtonStyle.Success),
-            new ButtonBuilder().setCustomId('ticket_voice').setLabel('Mover a Voz').setEmoji('🔊').setStyle(ButtonStyle.Primary),
+            new ButtonBuilder().setCustomId('ticket_invite').setLabel('Invitar').setEmoji('➕').setStyle(ButtonStyle.Secondary),
+            new ButtonBuilder().setCustomId('ticket_voice').setLabel('Voz').setEmoji('🔊').setStyle(ButtonStyle.Primary),
             new ButtonBuilder().setCustomId('ticket_close').setLabel('Cerrar').setEmoji('🔒').setStyle(ButtonStyle.Danger)
         );
 
@@ -48,7 +49,26 @@ export const ticketUI = {
         };
     },
 
-    // --- Ticket Claiming ---
+    getInviteMenu: () => {
+        const userSelect = new UserSelectMenuBuilder()
+            .setCustomId('ticket_invite_select')
+            .setPlaceholder('Selecciona al usuario que deseas invitar...')
+            .setMaxValues(1);
+        const row = new ActionRowBuilder<UserSelectMenuBuilder>().addComponents(userSelect);
+        return { content: 'Selecciona al usuario para invitarlo al ticket:', components: [row] };
+    },
+
+    getInviteApprovalRequest: (inviter: GuildMember, targetUser: User) => {
+        const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
+            new ButtonBuilder().setCustomId(`ticket_invite_approve_${targetUser.id}`).setLabel('Aprobar').setEmoji('✅').setStyle(ButtonStyle.Success),
+            new ButtonBuilder().setCustomId(`ticket_invite_reject_${targetUser.id}`).setLabel('Rechazar').setEmoji('❌').setStyle(ButtonStyle.Danger)
+        );
+
+        const embed = createInfoEmbed(`📢 ${inviter} quiere invitar a ${targetUser} al ticket.\n**Staff:** ¿Autorizan esta solicitud?`);
+        return { embeds: [embed], components: [row] };
+    },
+
+    // --- Reclamación de Ticket ---
     getTicketClaimedChannel: (member: GuildMember, guild: Guild) => {
         return new EmbedBuilder()
             .setTitle('🙋‍♂️ ¡Ticket Reclamado!')
@@ -73,7 +93,7 @@ export const ticketUI = {
             .setTimestamp();
     },
 
-    // --- Ticket Pause / Resume Notifications ---
+    // --- Notificaciones de Pausa / Reanudación de Ticket ---
     getPauseNotification: (staffMember: GuildMember) => {
         return new EmbedBuilder()
             .setTitle('⏸️ Ticket Pausado')
@@ -88,7 +108,7 @@ export const ticketUI = {
             .setColor('Green');
     },
 
-    // --- Voice Channels ---
+    // --- Canales de Voz ---
     getVoiceApprovalRequest: (member: GuildMember) => {
         const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
             new ButtonBuilder().setCustomId(`ticket_voice_approve_${member.id}`).setLabel('Aprobar').setEmoji('✅').setStyle(ButtonStyle.Success),
@@ -114,7 +134,7 @@ export const ticketUI = {
         return createSuccessEmbed(`🔊 **Canal de Voz Habilitado**\nEntra aquí: ${voiceChannel}`);
     },
 
-    // --- Close System ---
+    // --- Sistema de Cierre ---
     getCloseReasonMenu: (ticketConfig: any, reasons: string[]) => {
         const buttons = reasons.map((r, i) =>
             new ButtonBuilder().setCustomId(`close_reason_${i}`).setLabel(r).setStyle(ButtonStyle.Secondary)
@@ -172,6 +192,39 @@ export const ticketUI = {
             new ButtonBuilder().setLabel('Descargar').setEmoji('⬇️').setStyle(ButtonStyle.Link).setURL(`${url}/download`)
         );
         return [row];
+    },
+
+    // --- Sistema de Valoraciones ---
+    getRatingMenu: (guild: Guild, logChannelId: string | null) => {
+        const gId = guild.id;
+        const lcId = logChannelId || 'none';
+
+        const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
+            new ButtonBuilder().setCustomId(`ticket_rate_1_${gId}_${lcId}`).setLabel('⭐').setStyle(ButtonStyle.Secondary),
+            new ButtonBuilder().setCustomId(`ticket_rate_2_${gId}_${lcId}`).setLabel('⭐⭐').setStyle(ButtonStyle.Secondary),
+            new ButtonBuilder().setCustomId(`ticket_rate_3_${gId}_${lcId}`).setLabel('⭐⭐⭐').setStyle(ButtonStyle.Secondary),
+            new ButtonBuilder().setCustomId(`ticket_rate_4_${gId}_${lcId}`).setLabel('⭐⭐⭐⭐').setStyle(ButtonStyle.Secondary),
+            new ButtonBuilder().setCustomId(`ticket_rate_5_${gId}_${lcId}`).setLabel('⭐⭐⭐⭐⭐').setStyle(ButtonStyle.Secondary)
+        );
+
+        const embed = new EmbedBuilder()
+            .setTitle('🌟 ¡Tu opinión nos importa!')
+            .setDescription(`Tu ticket en **${guild.name}** ha finalizado.\nPor favor, califica la atención recibida por nuestro Staff.`)
+            .setColor('Purple');
+        
+        return { embeds: [embed], components: [row] };
+    },
+
+    getRatingReceivedEmbed: (rating: number) => {
+        return createSuccessEmbed(`¡Gracias por tu valoración de **${rating} estrellas**!`);
+    },
+
+    getRatingLogEmbed: (guild: Guild, user: User, rating: number, logMsgId?: string) => {
+        return new EmbedBuilder()
+            .setTitle('🌟 Nueva Valoración de Ticket')
+            .setDescription(`El usuario **${user.tag}** ha calificado el soporte con **${rating} / 5 estrellas**.`)
+            .setColor('Purple')
+            .setTimestamp();
     }
 };
 

@@ -18,12 +18,13 @@ export default {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
         if (!config.VIRUSTOTAL_KEY) {
-            return interaction.editReply('❌ La API Key de VirusTotal no está configurada.');
+            const errorEmbed = new EmbedBuilder().setDescription('❌ La API Key de VirusTotal no está configurada.').setColor(0xFF0000);
+            return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
 
-        // Limit size to 32MB for public API
         if (archivo.size > 32 * 1024 * 1024) {
-            return interaction.editReply('❌ El archivo es demasiado grande (>32MB). VirusTotal solo acepta archivos más pequeños en su API pública.');
+            const errorEmbed = new EmbedBuilder().setDescription('❌ El archivo es demasiado grande (>32MB). VirusTotal solo acepta archivos más pequeños en su API pública.').setColor(0xFF0000);
+            return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
 
         try {
@@ -42,7 +43,8 @@ export default {
                 if (error.response?.status === 404) {
                     // Not found, we could upload it, but for a bot it's better to just inform it's not in DB
                     // Uploading involves another cost/logic. Let's just say it's not in DB.
-                    return interaction.editReply('🛡️ El archivo no se encuentra en la base de datos de VirusTotal. Esto suele significar que es un archivo nuevo o muy poco común. ¡Ten precaución!');
+                    const warnEmbed = new EmbedBuilder().setDescription('🛡️ El archivo no se encuentra en la base de datos de VirusTotal. Esto suele significar que es un archivo nuevo o muy poco común. ¡Ten precaución!').setColor(0xFFA500);
+                    return interaction.editReply({ embeds: [warnEmbed], content: null });
                 }
                 throw error;
             }
@@ -75,7 +77,8 @@ export default {
 
         } catch (error: any) {
             console.error('VirusTotal File Error:', error.response?.data || error.message);
-            return interaction.editReply('❌ Hubo un error al procesar el archivo o conectar con VirusTotal.');
+            const errorEmbed = new EmbedBuilder().setDescription('❌ Hubo un error al procesar el archivo o conectar con VirusTotal.').setColor(0xFF0000);
+            return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
     },
 
