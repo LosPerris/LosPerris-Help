@@ -26,8 +26,8 @@ export default {
         }
 
         try {
-            // Usamos nekos.life, una API muy estable de gifs anime
-            const response = await axios.get('https://nekos.life/api/v2/img/hug');
+            // Usamos otakugifs.xyz, una API rápida y confiable
+            const response = await axios.get('https://api.otakugifs.xyz/gif?reaction=hug');
             const gifUrl = response.data.url;
 
             const mensajes = [
