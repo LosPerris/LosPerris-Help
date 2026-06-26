@@ -22,8 +22,13 @@ function loadCommands(dir: string) {
                 if (command.default) command = command.default;
 
                 // Solo comandos con SlashCommandBuilder (data)
-                if (command.data) {
-                    commands.push(command.data.toJSON());
+                if (command.data && command.data.name) {
+                    const exists = commands.find(c => c.name === command.data.name);
+                    if (exists) {
+                        console.error(`🚨 ALERTA: Nombre de comando duplicado encontrado: /${command.data.name} en el archivo ${file.name}`);
+                    } else {
+                        commands.push(command.data.toJSON());
+                    }
                 }
             } catch (error) {
                 console.error(`❌ Error al cargar ${file.name}:`, error);
