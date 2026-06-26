@@ -6,6 +6,7 @@ import db from '../config/database';
 import tempVoiceUI from '../utils/tempvoice/tempVoiceSystem';
 import verificationSystem from '../utils/verification/verificationSystem';
 import confessionSystem from '../utils/confessions/confessionSystem';
+import embedBuilderSystem from '../utils/embeds/embedBuilderSystem';
 
 // Helper to load config from Supabase
 async function getTicketConfig(guildId: string, id: string) {
@@ -106,6 +107,11 @@ export default {
             else if (customId.startsWith('verify_')) {
                 await verificationSystem.handleInteraction(interaction);
             }
+
+            // Route to Embed Builder
+            else if (customId.startsWith('embed_builder_')) {
+                await embedBuilderSystem.handleInteraction(interaction);
+            }
         }
 
         // Handle autocomplete interactions
@@ -135,6 +141,9 @@ export default {
             else if (interaction.customId.startsWith('ticket_modal_')) {
                 await ticketSystem.handleInteraction(interaction);
             }
+            else if (interaction.customId.startsWith('embed_builder_modal_')) {
+                await embedBuilderSystem.handleInteraction(interaction);
+            }
         }
         
         // Handle Select Menus
@@ -144,6 +153,13 @@ export default {
             }
             else if (interaction.customId === 'tempvoice_kick_select') {
                 await tempVoiceUI.handleInteraction(interaction as any);
+            }
+        }
+
+        // Handle Channel Select Menus
+        else if (interaction.isChannelSelectMenu()) {
+            if (interaction.customId === 'embed_builder_select_channel') {
+                await embedBuilderSystem.handleInteraction(interaction);
             }
         }
     }
