@@ -54,10 +54,10 @@ export default {
         const password = passwordArray.join('');
 
         try {
-            let nivel = '🔴 Débil (Fácil de romper)';
-            if (longitud >= 16) nivel = '🛡️ Invulnerable (Nivel militar)';
-            else if (longitud >= 12) nivel = '🟢 Fuerte (Muy segura)';
-            else if (longitud >= 8) nivel = '🟡 Moderada (Buena para uso general)';
+            let nivel = '🔴 Débil';
+            if (longitud >= 16) nivel = '🛡️ Muy Segura';
+            else if (longitud >= 12) nivel = '🟢 Segura';
+            else if (longitud >= 8) nivel = '🟡 Moderada';
 
             // Enviar contraseña por mensaje privado
             const embedDM = new EmbedBuilder()
