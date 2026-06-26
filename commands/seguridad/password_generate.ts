@@ -54,12 +54,17 @@ export default {
         const password = passwordArray.join('');
 
         try {
+            let nivel = '🔴 Débil (Fácil de romper)';
+            if (longitud >= 16) nivel = '🛡️ Invulnerable (Nivel militar)';
+            else if (longitud >= 12) nivel = '🟢 Fuerte (Muy segura)';
+            else if (longitud >= 8) nivel = '🟡 Moderada (Buena para uso general)';
+
             // Enviar contraseña por mensaje privado
             const embedDM = new EmbedBuilder()
-                .setTitle('🔐 Tu contraseña segura')
-                .setDescription(`||\`\`\`${password}\`\`\`||\n*Selecciona y copia la contraseña.*`)
+                .setTitle('🔐 Tu nueva contraseña segura')
+                .setDescription(`Se ha generado exitosamente una contraseña de **${longitud} caracteres**.\n\n**Nivel de Seguridad:** ${nivel}\n\n||\`\`\`${password}\`\`\`||\n\n💡 *Tip: Para copiarla más fácil desde un celular, toca la caja negra para revelarla y luego mantén presionado el texto.*`)
                 .setColor(config.COLOR_GENERAL)
-                .setFooter({ text: 'Mantén esta contraseña segura' });
+                .setFooter({ text: 'Mantén esta contraseña en un lugar seguro y privado.' });
 
             await interaction.user.send({ embeds: [embedDM] });
 

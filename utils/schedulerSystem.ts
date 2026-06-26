@@ -1,5 +1,6 @@
 import { Client, EmbedBuilder } from 'discord.js';
 import db from '../config/database';
+import config from '../config/config';
 
 const SCHEDULER_INTERVAL_MS = 30_000; // Se ejecuta cada 30 segundos
 
@@ -32,7 +33,7 @@ async function processReminders(client: Client) {
                 const embed = new EmbedBuilder()
                     .setTitle('⏰ ¡Recordatorio!')
                     .setDescription(record.message)
-                    .setColor(0x3498db)
+                    .setColor(config.COLOR_GENERAL)
                     .setFooter({ text: 'Recordatorio programado por ti' })
                     .setTimestamp();
 

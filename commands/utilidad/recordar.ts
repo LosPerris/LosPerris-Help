@@ -1,5 +1,6 @@
 import { SlashCommandBuilder, EmbedBuilder, MessageFlags } from 'discord.js';
 import db from '../../config/database';
+import config from '../../config/config';
 
 function parseTime(input: string): number | null {
     const regex = /^(\d+)(s|m|h|d)$/;
@@ -61,7 +62,7 @@ export default {
         const embed = new EmbedBuilder()
             .setTitle('✅ Recordatorio programado')
             .setDescription(`Te recordaré: **"${message}"**`)
-            .setColor(0x3498db)
+            .setColor(config.COLOR_GENERAL)
             .addFields(
                 { name: '⏰ Cuándo', value: `<t:${remindTimestamp}:R> (<t:${remindTimestamp}:f>)`, inline: false }
             )

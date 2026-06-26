@@ -26,8 +26,8 @@ export default {
         }
 
         try {
-            // Usamos waifu.pics, una API estable y gratuita de gifs anime
-            const response = await axios.get('https://api.waifu.pics/sfw/hug');
+            // Usamos nekos.life, una API muy estable de gifs anime
+            const response = await axios.get('https://nekos.life/api/v2/img/hug');
             const gifUrl = response.data.url;
 
             const mensajes = [
