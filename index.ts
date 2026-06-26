@@ -58,6 +58,10 @@ process.on('uncaughtExceptionMonitor', (err, origin) => {
 import commandHandler from './handlers/commandHandler';
 import eventHandler from './handlers/eventHandler';
 
+// Initialize discord-logs
+import logs from 'discord-logs';
+logs(client);
+
 commandHandler(client);
 eventHandler(client);
 
