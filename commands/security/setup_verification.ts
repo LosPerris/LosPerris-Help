@@ -3,8 +3,8 @@ import verificationSystem from '../../utils/verification/verificationSystem';
 
 export default {
     data: new SlashCommandBuilder()
-        .setName('setup_verification')
-        .setDescription('🛡️ Configurar verificación con Cookie-API')
+        .setName('verificacion_setup')
+        .setDescription('Configura el sistema de verificación (Captcha o Botón) Cookie-API')
         .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
         .addChannelOption(option =>
             option.setName('canal')
