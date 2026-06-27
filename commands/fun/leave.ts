@@ -5,7 +5,7 @@ import config from '../../config/config';
 export default {
     category: '🗣️ Voz',
     data: new SlashCommandBuilder()
-        .setName('salir')
+        .setName('voz_salir')
         .setDescription('👋 Desconecta al bot del canal de voz y detiene la lectura automática.'),
 
     async execute(interaction: any) {

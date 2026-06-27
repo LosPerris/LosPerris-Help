@@ -6,7 +6,7 @@ import { sendModLog } from '../../utils/logger';
 export default {
     // Datos del comando Slash
     data: new SlashCommandBuilder()
-        .setName('ban')
+        .setName('ban_add')
         .setDescription('❌ Prohíbe a un usuario del servidor')
         .addUserOption(option =>
             option.setName('usuario')
@@ -180,6 +180,6 @@ export default {
     },
 
     // Metadatos del comando de prefijo
-    name: 'ban',
+    name: 'ban_add',
     category: '🛡️ Moderación'
 };

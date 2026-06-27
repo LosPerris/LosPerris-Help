@@ -5,7 +5,7 @@ import config from '../../config/config';
 export default {
     category: '🗣️ Voz',
     data: new SlashCommandBuilder()
-        .setName('voz')
+        .setName('voz_config')
         .setDescription('🗣️ Configura opciones para el bot de lectura de voz')
         .addSubcommand(subcommand =>
             subcommand

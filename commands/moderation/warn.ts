@@ -5,7 +5,7 @@ import { sendModLog } from '../../utils/logger';
 export default {
     // Datos del comando Slash
     data: new SlashCommandBuilder()
-        .setName('warn')
+        .setName('warn_add')
         .setDescription('❌ Advierte a un usuario. A las 3 advertencias será baneado automáticamente.')
         .addUserOption(option =>
             option.setName('usuario')
@@ -169,7 +169,7 @@ export default {
     },
 
     // Metadatos del comando de prefijo
-    name: 'warn',
+    name: 'warn_add',
     description: '⚠️ Advierte a un usuario. A las 3 advertencias será baneado.',
     category: '🛡️ Moderación'
 };

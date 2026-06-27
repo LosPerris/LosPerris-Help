@@ -6,7 +6,7 @@ import db from '../../config/database';
 export default {
     category: '🗣️ Voz',
     data: new SlashCommandBuilder()
-        .setName('entrar')
+        .setName('voz_entrar')
         .setDescription('🗣️ Conecta al bot al canal de voz oficial para que empiece a leer mensajes.'),
 
     async execute(interaction: any) {

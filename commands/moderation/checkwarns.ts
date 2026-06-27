@@ -5,7 +5,7 @@ import config from '../../config/config';
 export default {
     // Datos del comando Slash
     data: new SlashCommandBuilder()
-        .setName('checkwarns')
+        .setName('warn_check')
         .setDescription('📖 Muestra la cantidad de advertencias de un usuario')
         .addUserOption(option =>
             option.setName('usuario')
@@ -94,6 +94,6 @@ export default {
     },
 
     // Metadatos del comando de prefijo
-    name: 'checkwarns',
+    name: 'warn_check',
     category: '🛡️ Moderación'
 };

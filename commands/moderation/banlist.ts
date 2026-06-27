@@ -3,7 +3,7 @@ import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags  }
 export default {
     category: '🛡️ Moderación',
     data: new SlashCommandBuilder()
-        .setName('banlist')
+        .setName('ban_list')
         .setDescription('📋 Muestra la lista de usuarios baneados')
         .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
 

@@ -5,7 +5,7 @@ import config from '../../config/config';
 export default {
     // Datos del comando Slash
     data: new SlashCommandBuilder()
-        .setName('unwarn')
+        .setName('warn_remove')
         .setDescription('✅ Quita advertencias a un usuario')
         .addUserOption(option =>
             option.setName('usuario')
@@ -123,6 +123,6 @@ export default {
     },
 
     // Metadatos del comando de prefijo
-    name: 'unwarn',
+    name: 'warn_remove',
     category: '🛡️ Moderación'
 };
