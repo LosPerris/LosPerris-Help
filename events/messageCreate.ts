@@ -8,7 +8,7 @@ export default {
         if (message.author.bot) return;
 
         // --- TTS Auto-Read Hook ---
-        const { handleIncomingMessage } = require('../../utils/voice/ttsSystem');
+        const { handleIncomingMessage } = require('../utils/voice/ttsSystem');
         if (await handleIncomingMessage(message)) return; // Si era TTS y se leyó, no procesar comandos
 
         // Verificar si el mensaje empieza con el prefijo
