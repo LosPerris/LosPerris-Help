@@ -1,5 +1,5 @@
 import { Client, GatewayIntentBits, REST, Routes } from 'discord.js';
-import config from './config/config';
+import config from '../config/config';
 import fs from 'fs';
 import path from 'path';
 
@@ -41,7 +41,7 @@ client.once('ready', async () => {
     console.log(`🤖 Logged in as ${client.user?.tag}`);
     console.log('🔄 Iniciando actualización de comandos de aplicación (/) globales.');
 
-    loadCommands(path.join(__dirname, 'commands'));
+    loadCommands(path.join(__dirname, '../commands'));
 
     const rest = new REST({ version: '10' }).setToken(config.TOKEN);
 

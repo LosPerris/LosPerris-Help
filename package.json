@@ -7,7 +7,7 @@
         "start": "node dist/index.js",
         "dev": "tsx watch index.ts",
         "build": "tsc",
-        "deploy": "tsx deploy.ts"
+        "deploy": "tsx scripts/deploy.ts"
     },
     "keywords": [
         "discord",
