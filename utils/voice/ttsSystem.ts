@@ -233,6 +233,8 @@ async function processQueue(guildId: string) {
         </voice>
     </speak>`;
 
+    console.log(`[TTS DEBUG] Voz: ${item.voiceName} | Lang: ${lang} | Texto: ${item.text}`);
+
     try {
         const response = await axios.post(url, ssml, {
             headers: {
