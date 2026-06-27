@@ -69,5 +69,5 @@ export default {
 
     // Metadatos del comando de prefijo
     name: 'serverinfo',
-    category: '❓ Info'
+    category: '❓ Información'
 };

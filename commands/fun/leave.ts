@@ -3,7 +3,7 @@ import { unbindTTS, isBound } from '../../utils/voice/ttsSystem';
 import config from '../../config/config';
 
 export default {
-    category: '🎭 Fun',
+    category: '🗣️ Voz',
     data: new SlashCommandBuilder()
         .setName('salir')
         .setDescription('👋 Desconecta al bot del canal de voz y detiene la lectura automática.'),

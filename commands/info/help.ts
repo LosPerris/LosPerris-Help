@@ -75,5 +75,5 @@ export default {
 
     // Metadatos del comando de prefijo
     name: 'help',
-    category: '❓ Info'
+    category: '❓ Información'
 };

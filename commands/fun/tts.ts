@@ -3,7 +3,7 @@ import db from '../../config/database';
 import config from '../../config/config';
 
 export default {
-    category: '🎭 Fun',
+    category: '🗣️ Voz',
     data: new SlashCommandBuilder()
         .setName('voz')
         .setDescription('🗣️ Configura opciones para el bot de lectura de voz')

@@ -2,7 +2,7 @@ import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder } from '
 import axios from 'axios';
 
 export default {
-    category: '🎭 Fun',
+    category: '🎉 Diversión',
     data: new SlashCommandBuilder()
         .setName('abrazo')
         .setDescription('Dale un fuerte abrazo a otro usuario')

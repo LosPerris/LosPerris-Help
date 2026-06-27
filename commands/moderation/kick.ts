@@ -152,5 +152,5 @@ export default {
 
     // Metadatos del comando de prefijo
     name: 'kick',
-    category: '🛡️ Moderation'
+    category: '🛡️ Moderación'
 };

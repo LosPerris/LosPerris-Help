@@ -132,5 +132,5 @@ export default {
     // Metadatos del comando de prefijo
     name: 'purge',
     description: '🚮 Elimina una cantidad de mensajes del canal',
-    category: '🛡️ Moderation'
+    category: '🛡️ Moderación'
 };

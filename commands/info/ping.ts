@@ -1,7 +1,7 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder } from 'discord.js';
 
 export default {
-    category: '❓ Info',
+    category: '❓ Información',
     data: new SlashCommandBuilder()
         .setName('ping')
         .setDescription('Muestra la latencia y tiempo de respuesta del bot'),

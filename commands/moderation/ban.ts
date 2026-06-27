@@ -181,5 +181,5 @@ export default {
 
     // Metadatos del comando de prefijo
     name: 'ban',
-    category: '🛡️ Moderation'
+    category: '🛡️ Moderación'
 };

@@ -57,5 +57,5 @@ export default {
         }
     },
 
-    category: '❓ Info'
+    category: '❓ Información'
 };
