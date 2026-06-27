@@ -223,8 +223,12 @@ async function processQueue(guildId: string) {
 
     const url = `https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`;
     const safeText = item.text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const ssml = `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='es-MX'>
-        <voice xml:lang='es-MX' name='${item.voiceName}'>
+    
+    // Extraer el idioma del nombre de la voz (ej: "es-ES" de "es-ES-ElviraNeural")
+    const lang = item.voiceName.substring(0, 5); 
+    
+    const ssml = `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='${lang}'>
+        <voice xml:lang='${lang}' name='${item.voiceName}'>
             ${safeText}
         </voice>
     </speak>`;
