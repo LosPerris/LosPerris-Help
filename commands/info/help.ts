@@ -5,7 +5,7 @@ export default {
     // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('help')
-        .setDescription('📋 Muestra los comandos disponibles de forma interactiva'),
+        .setDescription('📖 Muestra el menú interactivo con todos mis comandos'),
 
     // Ejecución unificada (Slash y Prefijo)
     async execute(interactionOrMessage: any, ...args: any[]) {

@@ -6,7 +6,7 @@ export default {
     category: '🗣️ Voz',
     data: new SlashCommandBuilder()
         .setName('voz_config')
-        .setDescription('🗣️ Configura opciones para el bot de lectura de voz')
+        .setDescription('🎙️ Configura el sistema automático de Texto a Voz')
         .addSubcommand(subcommand =>
             subcommand
                 .setName('set')

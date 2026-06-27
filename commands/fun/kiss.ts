@@ -5,7 +5,7 @@ export default {
     category: '🎉 Diversión',
     data: new SlashCommandBuilder()
         .setName('beso')
-        .setDescription('Dale un beso a otro usuario')
+        .setDescription('💋 Dale un dulce beso a otro usuario')
         .addUserOption(option => 
             option.setName('usuario')
                 .setDescription('El usuario al que quieres besar')

@@ -4,7 +4,7 @@ export default {
     category: '🛡️ Moderación',
     data: new SlashCommandBuilder()
         .setName('nuke')
-        .setDescription('Borra y recrea el canal actual (Solo Admins)')
+        .setDescription('☢️ Borra y recrea el canal actual para limpiarlo totalmente')
         .setDefaultMemberPermissions(PermissionsBitField.Flags.ManageChannels),
 
     async execute(interaction: ChatInputCommandInteraction) {

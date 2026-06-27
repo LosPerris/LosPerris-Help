@@ -6,7 +6,7 @@ export default {
     // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('warn_add')
-        .setDescription('❌ Advierte a un usuario. A las 3 advertencias será baneado automáticamente.')
+        .setDescription('⚠️ Advierte a un usuario por romper una regla')
         .addUserOption(option =>
             option.setName('usuario')
                 .setDescription('Usuario a advertir')

@@ -5,7 +5,7 @@ import db from '../../config/database';
 export default {
     data: new SlashCommandBuilder()
         .setName('modstats')
-        .setDescription('📊 Muestra las estadísticas de moderación del servidor o de un moderador')
+        .setDescription('📊 Muestra las estadísticas de moderación del staff')
         .addUserOption(opt =>
             opt.setName('moderador').setDescription('Ver estadísticas de un moderador específico (Opcional)').setRequired(false))
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),

@@ -4,7 +4,7 @@ export default {
     category: '🛡️ Moderación',
     data: new SlashCommandBuilder()
         .setName('ban_list')
-        .setDescription('📋 Muestra la lista de usuarios baneados')
+        .setDescription('📜 Muestra la lista de usuarios baneados')
         .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
 
     async execute(interaction: any, client: any) {

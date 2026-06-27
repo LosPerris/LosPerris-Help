@@ -5,7 +5,7 @@ import axios from 'axios';
 export default {
     data: new SlashCommandBuilder()
         .setName('analizar_url')
-        .setDescription('🛡️ Analiza una URL en busca de virus usando VirusTotal')
+        .setDescription('🔗 Analiza un enlace web malicioso')
         .addStringOption(option =>
             option.setName('url')
                 .setDescription('La URL a analizar (ej. https://losperris.dev)')

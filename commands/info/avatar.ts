@@ -5,7 +5,7 @@ export default {
     // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('avatar')
-        .setDescription('📷 Muestra el avatar de un usuario')
+        .setDescription('🖼️ Muestra la foto de perfil en alta resolución')
         .addUserOption(option =>
             option.setName('miembro')
                 .setDescription('Usuario para ver su avatar (opcional)')

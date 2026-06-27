@@ -6,7 +6,7 @@ import crypto from 'crypto';
 export default {
     data: new SlashCommandBuilder()
         .setName('analizar_archivo')
-        .setDescription('🔍 Analiza un archivo adjunto con VirusTotal')
+        .setDescription('🛡️ Analiza un archivo en busca de virus')
         .addAttachmentOption(option =>
             option.setName('archivo')
                 .setDescription('Archivo a analizar')

@@ -5,7 +5,7 @@ export default {
     // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('purge')
-        .setDescription('🚮 Elimina una cantidad de mensajes del canal')
+        .setDescription('🧹 Borra una cantidad masiva de mensajes a la vez')
         .addIntegerOption(option =>
             option.setName('cantidad')
                 .setDescription('Cantidad de mensajes a borrar (1-100)')

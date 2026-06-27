@@ -6,7 +6,7 @@ export default {
     category: '🛡️ Moderación',
     data: new SlashCommandBuilder()
         .setName('config_logs')
-        .setDescription('🛡️ Configura el canal donde se enviarán los reportes de auditoría (logs)')
+        .setDescription('📝 Configura el canal de registros (logs)')
         .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
         .addChannelOption(option => 
             option.setName('canal')

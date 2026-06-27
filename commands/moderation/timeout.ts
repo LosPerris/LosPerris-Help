@@ -22,7 +22,7 @@ export default {
     // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('timeout')
-        .setDescription('🔇 Aísla a un usuario para evitar que hable o interactúe')
+        .setDescription('⏱️ Aísla (timeout) a un usuario temporalmente')
         .addUserOption(option =>
             option.setName('usuario')
                 .setDescription('Usuario a aislar')

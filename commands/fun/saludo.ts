@@ -5,7 +5,7 @@ export default {
     // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('saludo')
-        .setDescription('👋 Saluda a alguien')
+        .setDescription('👋 Saluda amigablemente a alguien en el chat')
         .addUserOption(option =>
             option.setName('usuario')
                 .setDescription('Usuario a saludar')

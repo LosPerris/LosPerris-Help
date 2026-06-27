@@ -5,7 +5,7 @@ export default {
     category: '🛠️ Utilidad',
     data: new SlashCommandBuilder()
         .setName('traducir')
-        .setDescription('Traduce un texto a otro idioma')
+        .setDescription('🌍 Traduce un texto de un idioma a otro')
         .addStringOption(option => 
             option.setName('texto')
                 .setDescription('El texto que quieres traducir')

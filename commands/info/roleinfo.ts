@@ -4,7 +4,7 @@ export default {
     category: '❓ Información',
     data: new SlashCommandBuilder()
         .setName('roleinfo')
-        .setDescription('Muestra información detallada sobre un rol del servidor')
+        .setDescription('🎭 Muestra información detallada sobre un rol')
         .addRoleOption(option => 
             option.setName('rol')
                 .setDescription('El rol del que quieres ver información')

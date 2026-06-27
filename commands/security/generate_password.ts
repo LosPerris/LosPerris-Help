@@ -5,7 +5,7 @@ export default {
     // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('generar_password')
-        .setDescription('🔐 Genera una contraseña segura')
+        .setDescription('🔑 Genera una contraseña segura por DM')
         .addIntegerOption(option =>
             option.setName('longitud')
                 .setDescription('Longitud de la contraseña (6 a 32 caracteres)')

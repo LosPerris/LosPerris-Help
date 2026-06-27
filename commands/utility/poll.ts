@@ -4,7 +4,7 @@ import pollSystem from '../../utils/polls/pollSystem';
 export default {
     data: new SlashCommandBuilder()
         .setName('encuesta')
-        .setDescription('📊 Crea una encuesta con botones.')
+        .setDescription('📊 Crea una encuesta interactiva con botones')
         .addStringOption(option =>
             option.setName('pregunta')
                 .setDescription('La pregunta de la encuesta')

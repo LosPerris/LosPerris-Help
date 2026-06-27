@@ -5,7 +5,7 @@ export default {
     category: '🎫 Tickets',
     data: new SlashCommandBuilder()
         .setName('ticket_panel')
-        .setDescription('📨 Crear panel de tickets')
+        .setDescription('🎫 Crea un panel interactivo para abrir tickets')
         .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
         .addRoleOption(option =>
             option.setName('rol_staff1')

@@ -20,7 +20,7 @@ const MAX_DURATION_MS = 7 * 24 * 60 * 60 * 1000; // 7 días máximo
 export default {
     data: new SlashCommandBuilder()
         .setName('recordar')
-        .setDescription('⏰ Programa un recordatorio que te enviaré por DM')
+        .setDescription('⏰ Programa un recordatorio para ti mismo')
         .addStringOption(opt =>
             opt.setName('duracion').setDescription('¿Cuándo? (ej: 30m, 2h, 1d)').setRequired(true))
         .addStringOption(opt =>

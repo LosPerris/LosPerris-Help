@@ -7,7 +7,7 @@ export default {
     // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('ban_add')
-        .setDescription('❌ Prohíbe a un usuario del servidor')
+        .setDescription('🔨 Banea a un usuario permanentemente del servidor')
         .addUserOption(option =>
             option.setName('usuario')
                 .setDescription('Usuario a banear')

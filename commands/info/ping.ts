@@ -4,7 +4,7 @@ export default {
     category: '❓ Información',
     data: new SlashCommandBuilder()
         .setName('ping')
-        .setDescription('Muestra la latencia y tiempo de respuesta del bot'),
+        .setDescription('🏓 Comprueba mi latencia y conexión con Discord'),
 
     async execute(interaction: ChatInputCommandInteraction) {
         // Enviar respuesta inicial para calcular la latencia de la API

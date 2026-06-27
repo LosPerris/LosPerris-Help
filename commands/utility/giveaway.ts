@@ -21,7 +21,7 @@ export default {
     category: '🎁 Sorteos',
     data: new SlashCommandBuilder()
         .setName('giveaway')
-        .setDescription('🎉 Sistema de Sorteos')
+        .setDescription('🎁 Sistema avanzado para crear y gestionar sorteos')
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
         .addSubcommand(sub =>
             sub.setName('start')

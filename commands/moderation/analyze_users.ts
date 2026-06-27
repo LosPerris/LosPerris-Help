@@ -5,7 +5,7 @@ import db from '../../config/database';
 export default {
     data: new SlashCommandBuilder()
         .setName('analizar_usuarios')
-        .setDescription('🔍 Escanea el servidor en busca de cuentas sospechosas (posibles bots o raiders)')
+        .setDescription('🔍 Busca cuentas sospechosas (bots o alts)')
         .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
 
     async execute(interaction: any, client: any) {

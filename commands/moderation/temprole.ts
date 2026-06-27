@@ -21,7 +21,7 @@ const MAX_DURATION_MS = 30 * 24 * 60 * 60 * 1000; // 30 días máximo
 export default {
     data: new SlashCommandBuilder()
         .setName('temprole')
-        .setDescription('🎭 Asigna un rol temporal a un usuario que se quitará automáticamente')
+        .setDescription('⏳ Asigna un rol temporalmente a un usuario')
         .addUserOption(opt =>
             opt.setName('usuario').setDescription('Usuario al que asignar el rol').setRequired(true))
         .addRoleOption(opt =>

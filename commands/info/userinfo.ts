@@ -5,7 +5,7 @@ export default {
     // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('usuarioinfo')
-        .setDescription('👤 Muestra información de un usuario')
+        .setDescription('👤 Muestra información detallada de un usuario')
         .addUserOption(option =>
             option.setName('usuario')
                 .setDescription('Usuario para ver su información (opcional)')

@@ -6,7 +6,7 @@ export default {
     // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('warn_remove')
-        .setDescription('✅ Quita advertencias a un usuario')
+        .setDescription('🩹 Quita una advertencia a un usuario')
         .addUserOption(option =>
             option.setName('usuario')
                 .setDescription('Usuario al que se le quitarán advertencias')

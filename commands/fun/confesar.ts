@@ -5,7 +5,7 @@ export default {
     category: '🎉 Diversión',
     data: new SlashCommandBuilder()
         .setName('confesar')
-        .setDescription('🤫 Envía una confesión de forma anónima o pública.')
+        .setDescription('🤫 Envía una confesión anónima al servidor')
         .addStringOption(option => 
             option.setName('tipo')
                 .setDescription('¿Cómo quieres enviar tu confesión?')

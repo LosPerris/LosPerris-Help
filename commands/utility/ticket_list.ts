@@ -5,7 +5,7 @@ export default {
     category: '🎫 Tickets',
     data: new SlashCommandBuilder()
         .setName('ticket_list')
-        .setDescription('📋 Listar y gestionar los paneles de tickets activos')
+        .setDescription('📋 Lista todos los paneles de tickets activos')
         .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
 
     async execute(interaction: any, client: any) {

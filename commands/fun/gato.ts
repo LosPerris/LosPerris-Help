@@ -6,7 +6,7 @@ export default {
     // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('gato')
-        .setDescription('😺 Muestra una imagen aleatoria de un gato'),
+        .setDescription('😺 Muestra una foto aleatoria de un gato'),
 
     // Ejecución unificada (Slash y Prefijo)
     async execute(interactionOrMessage: any, ...args: any[]) {

@@ -6,7 +6,7 @@ export default {
     // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('warn_check')
-        .setDescription('📖 Muestra la cantidad de advertencias de un usuario')
+        .setDescription('📋 Revisa el historial de advertencias de un usuario')
         .addUserOption(option =>
             option.setName('usuario')
                 .setDescription('Usuario para revisar las advertencias')

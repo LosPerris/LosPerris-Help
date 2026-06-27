@@ -5,7 +5,7 @@ export default {
     category: '🛠️ Utilidad',
     data: new SlashCommandBuilder()
         .setName('embed_builder')
-        .setDescription('🛠️ Abre el panel interactivo para construir un Embed sofisticado')
+        .setDescription('🎨 Abre el creador interactivo de mensajes Embed')
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
 
     async execute(interaction: any, client: any) {

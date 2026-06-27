@@ -5,7 +5,7 @@ export default {
     category: '🔊 Canales de Voz',
     data: new SlashCommandBuilder()
         .setName('tempvoz_setup')
-        .setDescription('Configura el sistema de canales de voz temporales')
+        .setDescription('🔊 Configura canales de voz temporales (Join to Create)')
         .addChannelOption(option =>
             option.setName('canal')
                 .setDescription('El canal de voz principal')

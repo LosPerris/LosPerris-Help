@@ -5,7 +5,7 @@ export default {
     category: '🛡️ Moderación',
     data: new SlashCommandBuilder()
         .setName('config_confesiones')
-        .setDescription('⚙️ Configura el canal donde se enviarán las confesiones.')
+        .setDescription('⚙️ Configura el canal para enviar las confesiones')
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
         .addChannelOption(option => 
             option.setName('canal')

@@ -6,7 +6,7 @@ export default {
     category: '🗣️ Voz',
     data: new SlashCommandBuilder()
         .setName('voz_salir')
-        .setDescription('👋 Desconecta al bot del canal de voz y detiene la lectura automática.'),
+        .setDescription('📤 Desconéctame de voz y detén la lectura'),
 
     async execute(interaction: any) {
         const guildId = interaction.guildId;

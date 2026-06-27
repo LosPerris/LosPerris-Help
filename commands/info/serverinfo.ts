@@ -5,7 +5,7 @@ export default {
     // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('serverinfo')
-        .setDescription('📊 Muestra información del servidor'),
+        .setDescription('🖥️ Muestra estadísticas e información de este servidor'),
 
     // Ejecución unificada (Slash y Prefijo)
     async execute(interactionOrMessage: any, ...args: any[]) {

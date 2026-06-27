@@ -7,7 +7,7 @@ export default {
     category: '🗣️ Voz',
     data: new SlashCommandBuilder()
         .setName('voz_entrar')
-        .setDescription('🗣️ Conecta al bot al canal de voz oficial para que empiece a leer mensajes.'),
+        .setDescription('📥 Conéctame a voz para leer el chat (TTS)'),
 
     async execute(interaction: any) {
         await interaction.deferReply();

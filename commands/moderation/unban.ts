@@ -7,7 +7,7 @@ export default {
     category: '🛡️ Moderación',
     data: new SlashCommandBuilder()
         .setName('ban_remove')
-        .setDescription('✅ Desbanea a un usuario por ID')
+        .setDescription('🔓 Desbanea a un usuario previamente baneado')
         .addStringOption(option =>
             option.setName('userid')
                 .setDescription('ID del usuario a desbanear')

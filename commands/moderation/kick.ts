@@ -7,7 +7,7 @@ export default {
     // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('kick')
-        .setDescription('❌ Expulsa a un usuario del servidor')
+        .setDescription('👢 Expulsa a un usuario del servidor')
         .addUserOption(option =>
             option.setName('usuario')
                 .setDescription('Usuario a expulsar')
