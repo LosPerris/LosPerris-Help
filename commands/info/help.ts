@@ -1,76 +1,105 @@
-import { SlashCommandBuilder, EmbedBuilder, MessageFlags  } from 'discord.js';
+import { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, StringSelectMenuBuilder, ComponentType, MessageFlags } from 'discord.js';
 import config from '../../config/config';
 
 export default {
     // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('help')
-        .setDescription('📋 Muestra los comandos disponibles por categoría'),
+        .setDescription('📋 Muestra los comandos disponibles de forma interactiva'),
 
     // Ejecución unificada (Slash y Prefijo)
     async execute(interactionOrMessage: any, ...args: any[]) {
-        let client;
+        const isSlash = interactionOrMessage.isChatInputCommand?.();
+        const client = isSlash ? args[0] : args[1];
+        const user = isSlash ? interactionOrMessage.user : interactionOrMessage.author;
 
-        if (interactionOrMessage.isChatInputCommand?.()) {
-            const interaction = interactionOrMessage;
-            client = args[0];
+        // Recolectar comandos
+        const commandList = isSlash ? client.slashCommands : client.commands;
+        const categories: { [key: string]: string[] } = {};
 
-            const embed = new EmbedBuilder()
-                .setTitle('📖 Lista de comandos disponibles')
-                .setDescription('Los comandos están organizados según su categoría:')
-                .setColor(config.COLOR_GENERAL)
-                .setFooter({ text: `Solicitado por ${interaction.user.tag}`, iconURL: interaction.user.displayAvatarURL() });
+        commandList.forEach((cmd: any) => {
+            const category = cmd.category || 'Otros';
+            if (!categories[category]) categories[category] = [];
+            
+            const prefix = isSlash ? '/' : config.PREFIX;
+            const name = isSlash ? cmd.data.name : cmd.name;
+            const description = isSlash ? (cmd.data.description || 'Sin descripción') : (cmd.description || 'Sin descripción');
+            
+            categories[category].push(`**\`${prefix}${name}\`** - ${description}`);
+        });
 
-            // Group commands by category (folder name)
-            const categories: { [key: string]: string[] } = {};
+        // Crear opciones del menú
+        const options = Object.keys(categories).map(category => {
+            // Extraer emoji si lo tiene para ponerlo en el menú de Discord
+            const emojiMatch = category.match(/^(\p{Emoji_Presentation}|\p{Extended_Pictographic})/u);
+            const emoji = emojiMatch ? emojiMatch[0] : undefined;
+            const cleanLabel = emoji ? category.replace(emoji, '').trim() : category;
 
-            client.slashCommands.forEach((cmd: any) => {
-                const category = cmd.category || 'Otros';
-                if (!categories[category]) categories[category] = [];
-                categories[category].push(`**\`/${cmd.data.name}\`** - ${cmd.data.description || 'Sin descripción'}`);
-            });
+            return {
+                label: cleanLabel.substring(0, 100),
+                description: `Ver comandos de ${cleanLabel}`.substring(0, 100),
+                value: category.substring(0, 100),
+                emoji: emoji
+            };
+        });
 
-            for (const [category, commands] of Object.entries(categories)) {
-                embed.addFields({
-                    name: category,
-                    value: (commands as string[]).join('\n'),
-                    inline: false
-                });
-            }
+        const selectMenu = new StringSelectMenuBuilder()
+            .setCustomId('help_category_select')
+            .setPlaceholder('Selecciona una categoría...')
+            .addOptions(options);
 
-            return interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
+        const row = new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(selectMenu);
+
+        const initialEmbed = new EmbedBuilder()
+            .setTitle('📖 Menú de Ayuda Interactivo')
+            .setDescription(`¡Hola! He organizado mis comandos en categorías para que sea más fácil explorarlos.\n\n👇 **Abre el menú desplegable de abajo y selecciona una categoría.**`)
+            .setColor(config.COLOR_GENERAL)
+            .setFooter({ text: `Solicitado por ${user.tag}`, iconURL: user.displayAvatarURL() });
+
+        let responseMessage: any;
+
+        if (isSlash) {
+            responseMessage = await interactionOrMessage.reply({ embeds: [initialEmbed], components: [row], fetchReply: true, flags: MessageFlags.Ephemeral });
+        } else {
+            responseMessage = await interactionOrMessage.reply({ embeds: [initialEmbed], components: [row] });
         }
 
-        // Comando de Prefijo
-        else {
-            const message = interactionOrMessage;
-            client = args[1];
+        // Crear colector de 2 minutos
+        const collector = responseMessage.createMessageComponentCollector({ componentType: ComponentType.StringSelect, time: 120000 });
 
-            const embed = new EmbedBuilder()
-                .setTitle('📖 Lista de comandos')
-                .setDescription(`Prefijo: \`${config.PREFIX}\`\n\nAquí tienes los comandos disponibles:`)
-                .setColor(config.COLOR_GENERAL)
-                .setFooter({ text: `Solicitado por ${message.author.tag}`, iconURL: message.author.displayAvatarURL() });
-
-            // Group prefix commands
-            const categories: { [key: string]: string[] } = {};
-
-            client.commands.forEach((cmd: any) => {
-                const category = cmd.category || 'Otros';
-                if (!categories[category]) categories[category] = [];
-                categories[category].push(`**\`${config.PREFIX}${cmd.name}\`** - ${cmd.description || 'Sin descripción'}`);
-            });
-
-            for (const [category, commands] of Object.entries(categories)) {
-                embed.addFields({
-                    name: category,
-                    value: (commands as string[]).join('\n'),
-                    inline: false
-                });
+        collector.on('collect', async (i: any) => {
+            // Solo quien usó el comando puede interactuar
+            if (i.user.id !== user.id) {
+                return i.reply({ content: '❌ Solo la persona que pidió la ayuda puede usar este menú.', ephemeral: true });
             }
 
-            return message.reply({ embeds: [embed] });
-        }
+            const selectedCategory = i.values[0];
+            const commands = categories[selectedCategory];
+
+            const updatedEmbed = new EmbedBuilder()
+                .setTitle(`${selectedCategory}`)
+                .setDescription(commands.join('\n'))
+                .setColor(config.COLOR_GENERAL)
+                .setFooter({ text: `Página solicitada por ${user.tag}`, iconURL: user.displayAvatarURL() });
+
+            await i.update({ embeds: [updatedEmbed] });
+        });
+
+        collector.on('end', () => {
+            const disabledMenu = new StringSelectMenuBuilder()
+                .setCustomId('help_category_select')
+                .setPlaceholder('Tiempo agotado...')
+                .setDisabled(true)
+                .addOptions(options);
+            
+            const disabledRow = new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(disabledMenu);
+
+            if (isSlash) {
+                interactionOrMessage.editReply({ components: [disabledRow] }).catch(() => null);
+            } else {
+                responseMessage.edit({ components: [disabledRow] }).catch(() => null);
+            }
+        });
     },
 
     // Metadatos del comando de prefijo
