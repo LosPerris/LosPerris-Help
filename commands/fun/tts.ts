@@ -20,7 +20,7 @@ export default {
                             { name: '👨 Jorge (México)', value: 'es-MX-JorgeNeural' },
                             { name: '👩 Elvira (España)', value: 'es-ES-ElviraNeural' },
                             { name: '👨 Alvaro (España)', value: 'es-ES-AlvaroNeural' },
-                            { name: '👩 Lupe (USA Hispano)', value: 'es-US-LupeNeural' },
+                            { name: '👩 Paloma (USA Hispano)', value: 'es-US-PalomaNeural' },
                             { name: '👨 Alonso (USA Hispano)', value: 'es-US-AlonsoNeural' }
                         )
                 )
