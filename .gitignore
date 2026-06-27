@@ -43,3 +43,6 @@ data/*.sqlite3
 
 # flujo
 Flujo/
+
+# Documentación local
+docs/
