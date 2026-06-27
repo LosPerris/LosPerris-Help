@@ -27,6 +27,8 @@ interface GuildTTSState {
     player: AudioPlayer;
     connection: VoiceConnection;
     idleTimeout: NodeJS.Timeout | null;
+    lastSpeakerId?: string;
+    lastSpeakTime?: number;
 }
 
 const activeTTS = new Map<string, GuildTTSState>();
@@ -96,7 +98,9 @@ export async function bindTTS(guild: Guild): Promise<{success: boolean, message:
             isPlaying: false,
             player: player,
             connection: connection,
-            idleTimeout: null
+            idleTimeout: null,
+            lastSpeakerId: undefined,
+            lastSpeakTime: 0
         };
 
         resetIdleTimeout(guild.id, state);
@@ -150,6 +154,10 @@ export async function handleIncomingMessage(message: Message): Promise<boolean> 
     let voiceName = await db.getUserData(message.author.id, message.guild.id, 'tts_voice');
     if (!voiceName) voiceName = 'es-MX-DaliaNeural';
 
+    // Obtener el apodo
+    let alias = await db.getUserData(message.author.id, message.guild.id, 'tts_alias');
+    const nameToRead = alias || message.member?.displayName || message.author.username;
+
     // Limpiar texto de URLs y formatear Emojis
     let cleanText = message.cleanContent;
     cleanText = cleanText.replace(/https?:\/\/\S+/g, ''); // Quita enlaces
@@ -163,6 +171,19 @@ export async function handleIncomingMessage(message: Message): Promise<boolean> 
             return false;
         }
     }
+
+    // Lógica Anti-Spam: Solo decimos el nombre si es una nueva persona o si pasaron más de 60 segundos
+    const now = Date.now();
+    const isNewSpeaker = state.lastSpeakerId !== message.author.id;
+    const isTimeExpired = state.lastSpeakTime ? (now - state.lastSpeakTime > 60000) : true;
+
+    if (isNewSpeaker || isTimeExpired) {
+        cleanText = `${nameToRead} dice, ${cleanText}`;
+    }
+
+    // Actualizar estado del locutor
+    state.lastSpeakerId = message.author.id;
+    state.lastSpeakTime = now;
 
     // Prevención de ataques DOS (Spam excesivo que llene la RAM)
     if (state.queue.length > 30) {
