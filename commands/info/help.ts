@@ -101,9 +101,23 @@ export default {
             const selectedCategory = i.values[0];
             const commands = categories[selectedCategory];
 
+            const categoryDescriptions: { [key: string]: string } = {
+                '🎉 Diversión': '¡Diviértete e interactúa con otros usuarios del servidor con estos comandos!',
+                '🗣️ Voz': 'Controla el sistema automático de Texto a Voz (TTS). El bot leerá los mensajes del chat oficial dentro del canal de voz.',
+                '❓ Información': 'Consulta información útil sobre tu cuenta, otros usuarios, o métricas del servidor.',
+                '🛡️ Moderación': 'Herramientas administrativas para mantener el orden, banear usuarios y auditar el servidor.',
+                '🔐 Seguridad': 'Analiza enlaces/archivos sospechosos y configura la seguridad anti-raids del servidor.',
+                '🛠️ Utilidad': 'Herramientas prácticas como traductor, recordatorios y creación de menús.',
+                '🎁 Sorteos': 'Crea, administra y finaliza sorteos interactivos para los miembros.',
+                '🔊 Canales de Voz': 'Configura el sistema "Join to Create" para generar salas de voz temporales automáticamente.',
+                '🎫 Tickets': 'Despliega paneles de soporte para que los usuarios puedan crear tickets privados de ayuda.'
+            };
+
+            const categoryDesc = categoryDescriptions[selectedCategory] ? `*${categoryDescriptions[selectedCategory]}*\n\n` : '';
+
             const updatedEmbed = new EmbedBuilder()
                 .setTitle(`${selectedCategory}`)
-                .setDescription(commands.join('\n'))
+                .setDescription(categoryDesc + commands.join('\n'))
                 .setColor(config.COLOR_GENERAL)
                 .setFooter({ text: `Página solicitada por ${user.tag}`, iconURL: user.displayAvatarURL() });
 
