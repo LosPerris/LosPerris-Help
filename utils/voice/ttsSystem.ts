@@ -223,8 +223,7 @@ async function processQueue(guildId: string) {
 
     const url = `https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`;
     const safeText = item.text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const ssml = `
-    <speak version='1.0' xml:lang='es-MX'>
+    const ssml = `<speak version='1.0' xmlns='http://www.w3.org/2001/10/synthesis' xml:lang='es-MX'>
         <voice xml:lang='es-MX' name='${item.voiceName}'>
             ${safeText}
         </voice>
@@ -246,8 +245,8 @@ async function processQueue(guildId: string) {
         });
 
         state.player.play(resource);
-    } catch (e) {
-        console.error('Error reproduciendo TTS:', e);
+    } catch (e: any) {
+        console.error('Error reproduciendo TTS:', e.response ? e.response.data : e.message);
         state.isPlaying = false;
         processQueue(guildId);
     }
