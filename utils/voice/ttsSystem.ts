@@ -32,7 +32,7 @@ interface GuildTTSState {
 }
 
 const activeTTS = new Map<string, GuildTTSState>();
-const IDLE_TIMEOUT_MS = 10 * 60 * 1000; // 10 minutos de inactividad
+const IDLE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutos de inactividad
 
 export function unbindTTS(guildId: string) {
     const state = activeTTS.get(guildId);
