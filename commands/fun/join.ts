@@ -24,7 +24,7 @@ export default {
         if (result.success) {
             const embed = new EmbedBuilder()
                 .setTitle('🎙️ Conectado y Escuchando')
-                .setDescription(`${result.message}\n\nEl bot leerá en voz alta todos los mensajes enviados en <#${configuredTextChannel}>.\n\nPara detener esto, usa el comando \`/salir\`.`)
+                .setDescription(`${result.message}\n\nEl bot leerá en voz alta todos los mensajes enviados en <#${configuredTextChannel}>.\n\nPara detener esto, usa el comando \`/voz_salir\`.`)
                 .setColor(config.COLOR_GENERAL);
             
             await interaction.editReply({ embeds: [embed] });
