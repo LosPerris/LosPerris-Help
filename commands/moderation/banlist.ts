@@ -1,7 +1,7 @@
 import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags  } from 'discord.js';
 
 export default {
-    category: '🛡️ Moderación',
+    category: '🛡️ Moderation',
     data: new SlashCommandBuilder()
         .setName('banlist')
         .setDescription('📋 Muestra la lista de usuarios baneados')

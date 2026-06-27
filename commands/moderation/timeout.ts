@@ -210,5 +210,5 @@ export default {
     // Metadatos del comando de prefijo
     name: 'timeout',
     description: '🔇 Aísla a un usuario para evitar que hable o interactúe',
-    category: '🛡️ Moderación'
+    category: '🛡️ Moderation'
 };

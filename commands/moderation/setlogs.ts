@@ -3,7 +3,7 @@ import db from '../../config/database';
 import config from '../../config/config';
 
 export default {
-    category: '🛡️ Moderación',
+    category: '🛡️ Moderation',
     data: new SlashCommandBuilder()
         .setName('setlogs')
         .setDescription('🛡️ Configura el canal donde se enviarán los reportes de auditoría (logs)')

@@ -86,5 +86,5 @@ export default {
 
     name: 'modstats',
     description: '📊 Muestra estadísticas de moderación del servidor',
-    category: '🛡️ Moderación'
+    category: '🛡️ Moderation'
 };

@@ -84,5 +84,5 @@ export default {
 
     // Metadatos del comando de prefijo
     name: 'usuarioinfo',
-    category: '❓ Información'
+    category: '❓ Info'
 };

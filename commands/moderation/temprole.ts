@@ -89,5 +89,5 @@ export default {
 
     name: 'temprole',
     description: '🎭 Asigna un rol temporal a un usuario',
-    category: '🛡️ Moderación'
+    category: '🛡️ Moderation'
 };

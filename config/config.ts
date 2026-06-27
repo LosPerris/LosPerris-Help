@@ -35,6 +35,10 @@ export const config = {
     VIRUSTOTAL_KEY: process.env.VIRUSTOTAL_KEY,
     CAT_API_KEY: process.env.CAT_API_KEY,
 
+    // Azure TTS
+    AZURE_SPEECH_KEY: process.env.AZURE_SPEECH_KEY,
+    AZURE_SPEECH_REGION: process.env.AZURE_SPEECH_REGION || 'eastus',
+
     // Bot Activity
     ACTIVITY: {
         name: 'ayudar a Ponsscito 🦆',

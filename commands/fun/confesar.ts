@@ -2,7 +2,7 @@ import { SlashCommandBuilder  } from 'discord.js';
 import confessionSystem from '../../utils/confessions/confessionSystem';
 
 export default {
-    category: '🎭 Diversión',
+    category: '🎭 Fun',
     data: new SlashCommandBuilder()
         .setName('confesar')
         .setDescription('🤫 Envía una confesión de forma anónima o pública.')

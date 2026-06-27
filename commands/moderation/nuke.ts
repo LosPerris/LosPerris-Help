@@ -1,7 +1,7 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction, PermissionsBitField, ChannelType, TextChannel, MessageFlags } from 'discord.js';
 
 export default {
-    category: '🛡️ Moderación',
+    category: '🛡️ Moderation',
     data: new SlashCommandBuilder()
         .setName('nuke')
         .setDescription('Borra y recrea el canal actual (Solo Admins)')

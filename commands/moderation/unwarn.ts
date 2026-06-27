@@ -124,5 +124,5 @@ export default {
 
     // Metadatos del comando de prefijo
     name: 'unwarn',
-    category: '🛡️ Moderación'
+    category: '🛡️ Moderation'
 };

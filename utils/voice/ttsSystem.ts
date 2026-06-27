@@ -1,0 +1,233 @@
+import { 
+    joinVoiceChannel, 
+    createAudioPlayer, 
+    createAudioResource, 
+    StreamType, 
+    AudioPlayerStatus, 
+    VoiceConnectionStatus, 
+    AudioPlayer,
+    VoiceConnection,
+    entersState
+} from '@discordjs/voice';
+import { Message, VoiceBasedChannel, Guild } from 'discord.js';
+import axios from 'axios';
+import config from '../../config/config';
+import db from '../../config/database';
+
+interface QueueItem {
+    text: string;
+    voiceName: string;
+}
+
+interface GuildTTSState {
+    voiceChannelId: string;
+    textChannelId: string;
+    queue: QueueItem[];
+    isPlaying: boolean;
+    player: AudioPlayer;
+    connection: VoiceConnection;
+    idleTimeout: NodeJS.Timeout | null;
+}
+
+const activeTTS = new Map<string, GuildTTSState>();
+const IDLE_TIMEOUT_MS = 10 * 60 * 1000; // 10 minutos de inactividad
+
+export function unbindTTS(guildId: string) {
+    const state = activeTTS.get(guildId);
+    if (state) {
+        if (state.idleTimeout) clearTimeout(state.idleTimeout);
+        state.player.stop();
+        try { state.connection.destroy(); } catch (e) {}
+        activeTTS.delete(guildId);
+        console.log(`TTS Desconectado en guild ${guildId}`);
+    }
+}
+
+export function isBound(guildId: string): boolean {
+    return activeTTS.has(guildId);
+}
+
+function resetIdleTimeout(guildId: string, state: GuildTTSState) {
+    if (state.idleTimeout) clearTimeout(state.idleTimeout);
+    state.idleTimeout = setTimeout(() => {
+        unbindTTS(guildId);
+    }, IDLE_TIMEOUT_MS);
+}
+
+// Conectar mediante comando /entrar
+export async function bindTTS(guild: Guild): Promise<{success: boolean, message: string}> {
+    if (activeTTS.has(guild.id)) {
+        return { success: false, message: 'El bot ya está conectado y leyendo mensajes.' };
+    }
+
+    const configuredVoiceChannelId = await db.getGuildConfig(guild.id, 'tts_voice_channel');
+    const configuredTextChannelId = await db.getGuildConfig(guild.id, 'tts_text_channel');
+    if (!configuredVoiceChannelId || !configuredTextChannelId) {
+        return { success: false, message: 'Falta configurar el canal de voz o de texto. Un administrador debe usar `/voz set_canal_voz` y `/voz set_canal_texto`.' };
+    }
+
+    try {
+        const voiceChannel = await guild.channels.fetch(configuredVoiceChannelId).catch(() => null);
+        if (!voiceChannel || !voiceChannel.isVoiceBased()) {
+             return { success: false, message: 'El canal de voz configurado ya no existe o es inválido.' };
+        }
+
+        const connection = joinVoiceChannel({
+            channelId: voiceChannel.id,
+            guildId: guild.id,
+            adapterCreator: guild.voiceAdapterCreator,
+        });
+
+        // Asegurar que realmente pudo entrar al canal (validación de permisos/estado)
+        try {
+            await entersState(connection, VoiceConnectionStatus.Ready, 10_000);
+        } catch (error) {
+            connection.destroy();
+            return { success: false, message: 'No pude conectarme al canal de voz. Por favor revisa mis permisos (Conectar / Hablar) o si el canal está lleno.' };
+        }
+
+        const player = createAudioPlayer();
+        connection.subscribe(player);
+
+        const state: GuildTTSState = {
+            voiceChannelId: voiceChannel.id,
+            textChannelId: configuredTextChannelId,
+            queue: [],
+            isPlaying: false,
+            player: player,
+            connection: connection,
+            idleTimeout: null
+        };
+
+        resetIdleTimeout(guild.id, state);
+
+        player.on(AudioPlayerStatus.Idle, () => {
+            state.isPlaying = false;
+            resetIdleTimeout(guild.id, state);
+            processQueue(guild.id);
+        });
+
+        player.on('error', (error) => {
+            console.error('Error crítico en el reproductor de audio:', error.message);
+            // Si el stream falla, saltamos al siguiente mensaje
+            state.isPlaying = false;
+            processQueue(guild.id);
+        });
+
+        connection.on(VoiceConnectionStatus.Disconnected, async () => {
+            try {
+                await Promise.race([
+                    entersState(connection, VoiceConnectionStatus.Signalling, 5000),
+                    entersState(connection, VoiceConnectionStatus.Connecting, 5000),
+                ]);
+                // Se reconectó exitosamente tras una caída de red
+            } catch (error) {
+                // Desconexión real (ej. expulsado del canal)
+                unbindTTS(guild.id);
+            }
+        });
+
+        activeTTS.set(guild.id, state);
+        return { success: true, message: `Conectado exitosamente a <#${voiceChannel.id}>.` };
+    } catch (e) {
+        console.error('Error conectando TTS:', e);
+        return { success: false, message: 'Ocurrió un error interno al intentar conectar la voz.' };
+    }
+}
+
+export async function handleIncomingMessage(message: Message): Promise<boolean> {
+    if (!message.guild || message.author.bot) return false;
+    if (message.content.startsWith(config.PREFIX)) return false; 
+
+    // Solo leer si el bot fue encendido con /entrar
+    const state = activeTTS.get(message.guild.id);
+    if (!state) return false;
+
+    // Validar en memoria si es el canal oficial (mejora masiva de rendimiento)
+    if (message.channel.id !== state.textChannelId) return false;
+
+    // Obtener la voz del usuario
+    let voiceName = await db.getUserData(message.author.id, message.guild.id, 'tts_voice');
+    if (!voiceName) voiceName = 'es-MX-DaliaNeural';
+
+    // Limpiar texto de URLs y formatear Emojis
+    let cleanText = message.cleanContent;
+    cleanText = cleanText.replace(/https?:\/\/\S+/g, ''); // Quita enlaces
+    cleanText = cleanText.replace(/<a?:([a-zA-Z0-9_]+):\d+>/g, '$1'); // Extrae el nombre del emoji
+
+    cleanText = cleanText.substring(0, 250); 
+    if (cleanText.trim() === '') {
+        if (message.attachments.size > 0) {
+            cleanText = 'ha enviado un archivo adjunto';
+        } else {
+            return false;
+        }
+    }
+
+    // Prevención de ataques DOS (Spam excesivo que llene la RAM)
+    if (state.queue.length > 30) {
+        return false; // Ignorar si la cola está saturada
+    }
+
+    // Encolar y reproducir
+    state.queue.push({ text: cleanText, voiceName });
+    if (!state.isPlaying) {
+        processQueue(message.guild.id);
+    }
+
+    return true; 
+}
+
+async function processQueue(guildId: string) {
+    const state = activeTTS.get(guildId);
+    if (!state || state.queue.length === 0 || state.isPlaying) return;
+
+    state.isPlaying = true;
+    if (state.idleTimeout) clearTimeout(state.idleTimeout);
+
+    const item = state.queue.shift();
+    if (!item) {
+        state.isPlaying = false;
+        resetIdleTimeout(guildId, state);
+        return;
+    }
+
+    const key = config.AZURE_SPEECH_KEY;
+    const region = config.AZURE_SPEECH_REGION;
+    if (!key || !region) {
+        state.isPlaying = false;
+        resetIdleTimeout(guildId, state);
+        return;
+    }
+
+    const url = `https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`;
+    const safeText = item.text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const ssml = `
+    <speak version='1.0' xml:lang='es-MX'>
+        <voice xml:lang='es-MX' name='${item.voiceName}'>
+            ${safeText}
+        </voice>
+    </speak>`;
+
+    try {
+        const response = await axios.post(url, ssml, {
+            headers: {
+                'Ocp-Apim-Subscription-Key': key,
+                'Content-Type': 'application/ssml+xml',
+                'X-Microsoft-OutputFormat': 'webm-24khz-16bit-mono-opus'
+            },
+            responseType: 'stream',
+            timeout: 10000 // 10 segundos máximo para evitar que el bot se congele
+        });
+
+        const resource = createAudioResource(response.data, {
+            inputType: StreamType.WebmOpus,
+        });
+
+        state.player.play(resource);
+    } catch (e) {
+        console.error('Error reproduciendo TTS:', e);
+        state.isPlaying = false;
+        processQueue(guildId);
+    }
+}

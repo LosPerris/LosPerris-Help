@@ -174,5 +174,5 @@ export default {
 
     name: 'analizar_usuarios',
     description: '🔍 Escanea el servidor en busca de cuentas sospechosas (posibles bots o raiders)',
-    category: '🛡️ Moderación'
+    category: '🛡️ Moderation'
 };

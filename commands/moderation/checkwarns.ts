@@ -95,5 +95,5 @@ export default {
 
     // Metadatos del comando de prefijo
     name: 'checkwarns',
-    category: '🛡️ Moderación'
+    category: '🛡️ Moderation'
 };

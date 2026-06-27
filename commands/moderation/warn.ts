@@ -171,5 +171,5 @@ export default {
     // Metadatos del comando de prefijo
     name: 'warn',
     description: '⚠️ Advierte a un usuario. A las 3 advertencias será baneado.',
-    category: '🛡️ Moderación'
+    category: '🛡️ Moderation'
 };

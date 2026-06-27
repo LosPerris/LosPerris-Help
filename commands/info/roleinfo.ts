@@ -1,7 +1,7 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder, PermissionsBitField, Role } from 'discord.js';
 
 export default {
-    category: '❓ Información',
+    category: '❓ Info',
     data: new SlashCommandBuilder()
         .setName('roleinfo')
         .setDescription('Muestra información detallada sobre un rol del servidor')
