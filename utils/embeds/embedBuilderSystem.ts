@@ -30,18 +30,35 @@ function getBuilderState(userId: string) {
     return activeBuilders.get(userId);
 }
 
-function buildPreviewEmbed(state: any) {
+function replaceVariables(text: string | null, interaction: any): string | null {
+    if (!text) return text;
+    return text
+        .replace(/{server_name}/g, interaction.guild?.name || '')
+        .replace(/{server_icon}/g, interaction.guild?.iconURL({ extension: 'png', size: 1024 }) || '')
+        .replace(/{user_name}/g, interaction.user.username)
+        .replace(/{user_mention}/g, `<@${interaction.user.id}>`)
+        .replace(/{user_avatar}/g, interaction.user.displayAvatarURL({ extension: 'png', size: 1024 }) || '');
+}
+
+function buildPreviewEmbed(state: any, interaction: any) {
     const embed = new EmbedBuilder()
         .setColor(state.color || config.COLOR_GENERAL);
 
-    if (state.title) embed.setTitle(state.title);
-    if (state.description) embed.setDescription(state.description);
-    if (state.image) embed.setImage(state.image);
-    if (state.thumbnail) embed.setThumbnail(state.thumbnail);
-    if (state.footer_text) embed.setFooter({ text: state.footer_text, iconURL: state.footer_icon || undefined });
+    const title = replaceVariables(state.title, interaction);
+    const desc = replaceVariables(state.description, interaction);
+    const img = replaceVariables(state.image, interaction);
+    const thumb = replaceVariables(state.thumbnail, interaction);
+    const footerText = replaceVariables(state.footer_text, interaction);
+    const footerIcon = replaceVariables(state.footer_icon, interaction);
+
+    if (title) embed.setTitle(title);
+    if (desc) embed.setDescription(desc);
+    if (img) embed.setImage(img);
+    if (thumb) embed.setThumbnail(thumb);
+    if (footerText) embed.setFooter({ text: footerText, iconURL: footerIcon || undefined });
     
     // Si el embed está completamente vacío, Discord lanzará error al enviarlo, así que ponemos un placeholder
-    if (!state.title && !state.description && !state.image && !state.thumbnail && !state.footer_text) {
+    if (!title && !desc && !img && !thumb && !footerText) {
         embed.setDescription('*El embed está vacío. Usa los botones abajo para agregar contenido.*');
     }
 
@@ -69,10 +86,10 @@ async function startBuilder(interaction: any) {
     activeBuilders.delete(interaction.user.id);
     
     const state = getBuilderState(interaction.user.id);
-    const embed = buildPreviewEmbed(state);
+    const embed = buildPreviewEmbed(state, interaction);
     
     await interaction.reply({
-        content: '🛠️ **Panel de Construcción de Embed**\nUsa los botones para editar la vista previa en tiempo real.',
+        content: '🛠️ **Panel de Construcción de Embed**\nUsa los botones para editar la vista previa en tiempo real.\n\n💡 **Variables Mágicas:**\n- `{server_name}` : Nombre del Servidor\n- `{server_icon}` : Logo del Servidor (URL)\n- `{user_name}` : Tu Nombre\n- `{user_avatar}` : Tu Avatar (URL)\n- `{user_mention}` : Te menciona (@usuario)',
         embeds: [embed],
         components: getBuilderComponents(),
         flags: MessageFlags.Ephemeral
@@ -225,7 +242,7 @@ async function handleInteraction(interaction: any) {
         }
 
         const state = getBuilderState(userId);
-        const finalEmbed = buildPreviewEmbed(state);
+        const finalEmbed = buildPreviewEmbed(state, interaction);
 
         try {
             await channel.send({ embeds: [finalEmbed] });
@@ -280,7 +297,7 @@ async function handleInteraction(interaction: any) {
         }
 
         // Update preview
-        const embed = buildPreviewEmbed(state);
+        const embed = buildPreviewEmbed(state, interaction);
         await interaction.update({
             embeds: [embed],
             components: getBuilderComponents()
