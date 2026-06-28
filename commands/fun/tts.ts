@@ -1,4 +1,4 @@
-import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, ChannelType } from 'discord.js';
+import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, ChannelType, MessageFlags } from 'discord.js';
 import db from '../../config/database';
 import config from '../../config/config';
 
@@ -50,7 +50,7 @@ export default {
 
     async execute(interaction: any) {
         if (interaction.options.getSubcommand() === 'set') {
-            await interaction.deferReply({ ephemeral: true });
+            await interaction.deferReply({ flags: MessageFlags.Ephemeral });
             const voz = interaction.options.getString('locutor');
             
             await db.setUserData(interaction.user.id, interaction.guildId, 'tts_voice', voz);
