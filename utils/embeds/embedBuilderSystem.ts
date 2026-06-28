@@ -101,16 +101,16 @@ async function handleInteraction(interaction: any) {
                 .setLabel('Título (Opcional)')
                 .setStyle(TextInputStyle.Short)
                 .setRequired(false)
-                .setMaxLength(256)
-                .setValue(state.title || '');
+                .setMaxLength(256);
+            if (state.title) titleInput.setValue(state.title);
 
             const descInput = new TextInputBuilder()
                 .setCustomId('descInput')
                 .setLabel('Descripción')
                 .setStyle(TextInputStyle.Paragraph)
                 .setRequired(false)
-                .setMaxLength(4000)
-                .setValue(state.description || '');
+                .setMaxLength(4000);
+            if (state.description) descInput.setValue(state.description);
 
             modal.addComponents(
                 new ActionRowBuilder<TextInputBuilder>().addComponents(titleInput),
@@ -129,8 +129,10 @@ async function handleInteraction(interaction: any) {
                 .setLabel('Color en HEX (Ej. #FF0000 o FF0000)')
                 .setStyle(TextInputStyle.Short)
                 .setRequired(true)
-                .setMaxLength(7)
-                .setValue(String(state.color).replace('0x', '#') || '#3498db');
+                .setMaxLength(7);
+            
+            const colorHex = state.color ? state.color.toString(16).padStart(6, '0') : '3498db';
+            colorInput.setValue('#' + colorHex);
 
             modal.addComponents(new ActionRowBuilder<TextInputBuilder>().addComponents(colorInput));
             await interaction.showModal(modal);
@@ -144,15 +146,15 @@ async function handleInteraction(interaction: any) {
                 .setCustomId('imageInput')
                 .setLabel('URL de la Imagen grande (Opcional)')
                 .setStyle(TextInputStyle.Short)
-                .setRequired(false)
-                .setValue(state.image || '');
+                .setRequired(false);
+            if (state.image) imageInput.setValue(state.image);
 
             const thumbInput = new TextInputBuilder()
                 .setCustomId('thumbInput')
                 .setLabel('URL de la Miniatura / Thumbnail (Opcional)')
                 .setStyle(TextInputStyle.Short)
-                .setRequired(false)
-                .setValue(state.thumbnail || '');
+                .setRequired(false);
+            if (state.thumbnail) thumbInput.setValue(state.thumbnail);
 
             modal.addComponents(
                 new ActionRowBuilder<TextInputBuilder>().addComponents(imageInput),
@@ -171,15 +173,15 @@ async function handleInteraction(interaction: any) {
                 .setLabel('Texto del Footer (Opcional)')
                 .setStyle(TextInputStyle.Short)
                 .setRequired(false)
-                .setMaxLength(2048)
-                .setValue(state.footer_text || '');
+                .setMaxLength(2048);
+            if (state.footer_text) textInput.setValue(state.footer_text);
 
             const iconInput = new TextInputBuilder()
                 .setCustomId('iconInput')
                 .setLabel('URL del Icono del Footer (Opcional)')
                 .setStyle(TextInputStyle.Short)
-                .setRequired(false)
-                .setValue(state.footer_icon || '');
+                .setRequired(false);
+            if (state.footer_icon) iconInput.setValue(state.footer_icon);
 
             modal.addComponents(
                 new ActionRowBuilder<TextInputBuilder>().addComponents(textInput),
