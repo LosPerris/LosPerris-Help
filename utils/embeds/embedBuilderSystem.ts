@@ -19,12 +19,18 @@ function getBuilderState(userId: string) {
     if (!activeBuilders.has(userId)) {
         activeBuilders.set(userId, {
             title: null,
+            url: null,
             description: null,
             color: config.COLOR_GENERAL,
             image: null,
             thumbnail: null,
+            author_name: null,
+            author_icon: null,
+            author_url: null,
             footer_text: null,
-            footer_icon: null
+            footer_icon: null,
+            timestamp: false,
+            fields: []
         });
     }
     return activeBuilders.get(userId);
@@ -50,6 +56,30 @@ function buildPreviewEmbed(state: any, interaction: any) {
     const thumb = replaceVariables(state.thumbnail, interaction);
     const footerText = replaceVariables(state.footer_text, interaction);
     const footerIcon = replaceVariables(state.footer_icon, interaction);
+    
+    if (state.url) {
+        const url = replaceVariables(state.url, interaction);
+        if (url) embed.setURL(url);
+    }
+    
+    if (state.author_name) {
+        const aName = replaceVariables(state.author_name, interaction);
+        const aIcon = replaceVariables(state.author_icon, interaction);
+        const aUrl = replaceVariables(state.author_url, interaction);
+        if (aName) embed.setAuthor({ name: aName, iconURL: aIcon || undefined, url: aUrl || undefined });
+    }
+
+    if (state.timestamp) embed.setTimestamp();
+
+    if (state.fields && state.fields.length > 0) {
+        for (const field of state.fields) {
+            embed.addFields({
+                name: replaceVariables(field.name, interaction) || 'Campo',
+                value: replaceVariables(field.value, interaction) || '-',
+                inline: field.inline
+            });
+        }
+    }
 
     if (title) embed.setTitle(title);
     if (desc) embed.setDescription(desc);
@@ -58,27 +88,34 @@ function buildPreviewEmbed(state: any, interaction: any) {
     if (footerText) embed.setFooter({ text: footerText, iconURL: footerIcon || undefined });
     
     // Si el embed está completamente vacío, Discord lanzará error al enviarlo, así que ponemos un placeholder
-    if (!title && !desc && !img && !thumb && !footerText) {
+    if (!title && !desc && !img && !thumb && !footerText && (!state.fields || state.fields.length === 0) && !state.author_name) {
         embed.setDescription('*El embed está vacío. Usa los botones abajo para agregar contenido.*');
     }
 
     return embed;
 }
 
-function getBuilderComponents() {
+function getBuilderComponents(state: any) {
     const row1 = new ActionRowBuilder<ButtonBuilder>().addComponents(
         new ButtonBuilder().setCustomId('embed_builder_text').setLabel('✏️ Título/Texto').setStyle(ButtonStyle.Primary),
-        new ButtonBuilder().setCustomId('embed_builder_color').setLabel('🎨 Color').setStyle(ButtonStyle.Primary),
+        new ButtonBuilder().setCustomId('embed_builder_author').setLabel('👤 Autor').setStyle(ButtonStyle.Primary),
         new ButtonBuilder().setCustomId('embed_builder_images').setLabel('🖼️ Imágenes').setStyle(ButtonStyle.Primary),
-        new ButtonBuilder().setCustomId('embed_builder_footer').setLabel('🦶 Footer').setStyle(ButtonStyle.Primary)
+        new ButtonBuilder().setCustomId('embed_builder_color').setLabel('🎨 Color').setStyle(ButtonStyle.Primary)
     );
 
     const row2 = new ActionRowBuilder<ButtonBuilder>().addComponents(
+        new ButtonBuilder().setCustomId('embed_builder_add_field').setLabel('➕ Agregar Campo').setStyle(ButtonStyle.Secondary).setDisabled(state.fields && state.fields.length >= 25),
+        new ButtonBuilder().setCustomId('embed_builder_remove_field').setLabel('➖ Quitar Campo').setStyle(ButtonStyle.Secondary).setDisabled(!state.fields || state.fields.length === 0),
+        new ButtonBuilder().setCustomId('embed_builder_footer').setLabel('🦶 Footer').setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId('embed_builder_timestamp').setLabel(state.timestamp ? '🕒 Quitar Fecha' : '🕒 Poner Fecha').setStyle(state.timestamp ? ButtonStyle.Success : ButtonStyle.Secondary)
+    );
+
+    const row3 = new ActionRowBuilder<ButtonBuilder>().addComponents(
         new ButtonBuilder().setCustomId('embed_builder_send').setLabel('✅ Finalizar y Enviar').setStyle(ButtonStyle.Success),
         new ButtonBuilder().setCustomId('embed_builder_cancel').setLabel('❌ Cancelar').setStyle(ButtonStyle.Danger)
     );
 
-    return [row1, row2];
+    return [row1, row2, row3];
 }
 
 async function startBuilder(interaction: any) {
@@ -91,7 +128,7 @@ async function startBuilder(interaction: any) {
     await interaction.reply({
         content: '🛠️ **Panel de Construcción de Embed**\nUsa los botones para editar la vista previa en tiempo real.\n\n💡 **Variables Mágicas:**\n- `{server_name}` : Nombre del Servidor\n- `{server_icon}` : Logo del Servidor (URL)\n- `{user_name}` : Tu Nombre\n- `{user_avatar}` : Tu Avatar (URL)\n- `{user_mention}` : Te menciona (@usuario)',
         embeds: [embed],
-        components: getBuilderComponents(),
+        components: getBuilderComponents(state),
         flags: MessageFlags.Ephemeral
     });
 }
@@ -121,6 +158,13 @@ async function handleInteraction(interaction: any) {
                 .setMaxLength(256);
             if (state.title) titleInput.setValue(state.title);
 
+            const urlInput = new TextInputBuilder()
+                .setCustomId('urlInput')
+                .setLabel('URL del Título (Opcional)')
+                .setStyle(TextInputStyle.Short)
+                .setRequired(false);
+            if (state.url) urlInput.setValue(state.url);
+
             const descInput = new TextInputBuilder()
                 .setCustomId('descInput')
                 .setLabel('Descripción')
@@ -131,7 +175,43 @@ async function handleInteraction(interaction: any) {
 
             modal.addComponents(
                 new ActionRowBuilder<TextInputBuilder>().addComponents(titleInput),
+                new ActionRowBuilder<TextInputBuilder>().addComponents(urlInput),
                 new ActionRowBuilder<TextInputBuilder>().addComponents(descInput)
+            );
+
+            await interaction.showModal(modal);
+        }
+        else if (customId === 'embed_builder_author') {
+            const modal = new ModalBuilder()
+                .setCustomId('embed_builder_modal_author')
+                .setTitle('👤 Datos del Autor');
+
+            const nameInput = new TextInputBuilder()
+                .setCustomId('nameInput')
+                .setLabel('Nombre del Autor (Opcional)')
+                .setStyle(TextInputStyle.Short)
+                .setRequired(false)
+                .setMaxLength(256);
+            if (state.author_name) nameInput.setValue(state.author_name);
+
+            const iconInput = new TextInputBuilder()
+                .setCustomId('iconInput')
+                .setLabel('URL del Icono (Opcional)')
+                .setStyle(TextInputStyle.Short)
+                .setRequired(false);
+            if (state.author_icon) iconInput.setValue(state.author_icon);
+
+            const urlInput = new TextInputBuilder()
+                .setCustomId('urlInput')
+                .setLabel('URL del Enlace (Opcional)')
+                .setStyle(TextInputStyle.Short)
+                .setRequired(false);
+            if (state.author_url) urlInput.setValue(state.author_url);
+
+            modal.addComponents(
+                new ActionRowBuilder<TextInputBuilder>().addComponents(nameInput),
+                new ActionRowBuilder<TextInputBuilder>().addComponents(iconInput),
+                new ActionRowBuilder<TextInputBuilder>().addComponents(urlInput)
             );
 
             await interaction.showModal(modal);
@@ -207,10 +287,59 @@ async function handleInteraction(interaction: any) {
 
             await interaction.showModal(modal);
         }
+        else if (customId === 'embed_builder_add_field') {
+            const modal = new ModalBuilder()
+                .setCustomId('embed_builder_modal_field')
+                .setTitle('➕ Nuevo Campo');
+
+            const nameInput = new TextInputBuilder()
+                .setCustomId('nameInput')
+                .setLabel('Título del Campo')
+                .setStyle(TextInputStyle.Short)
+                .setRequired(true)
+                .setMaxLength(256);
+
+            const valueInput = new TextInputBuilder()
+                .setCustomId('valueInput')
+                .setLabel('Texto del Campo')
+                .setStyle(TextInputStyle.Paragraph)
+                .setRequired(true)
+                .setMaxLength(1024);
+
+            const inlineInput = new TextInputBuilder()
+                .setCustomId('inlineInput')
+                .setLabel('¿Alinear? (Escribe SI para alinear)')
+                .setStyle(TextInputStyle.Short)
+                .setRequired(false)
+                .setPlaceholder('Vacio = No, Escribe SI para alinear')
+                .setMaxLength(10);
+
+            modal.addComponents(
+                new ActionRowBuilder<TextInputBuilder>().addComponents(nameInput),
+                new ActionRowBuilder<TextInputBuilder>().addComponents(valueInput),
+                new ActionRowBuilder<TextInputBuilder>().addComponents(inlineInput)
+            );
+
+            await interaction.showModal(modal);
+        }
+        else if (customId === 'embed_builder_remove_field') {
+            if (state.fields.length > 0) {
+                state.fields.pop();
+                const embed = buildPreviewEmbed(state, interaction);
+                await interaction.update({ embeds: [embed], components: getBuilderComponents(state) });
+            } else {
+                await interaction.reply({ content: '❌ No hay campos para borrar.', flags: MessageFlags.Ephemeral });
+            }
+        }
+        else if (customId === 'embed_builder_timestamp') {
+            state.timestamp = !state.timestamp;
+            const embed = buildPreviewEmbed(state, interaction);
+            await interaction.update({ embeds: [embed], components: getBuilderComponents(state) });
+        }
         else if (customId === 'embed_builder_send') {
             // Validate that embed is not completely empty
-            if (!state.title && !state.description && !state.image) {
-                return interaction.reply({ content: '❌ El embed no puede estar completamente vacío. Agrega al menos un título, descripción o imagen.', flags: MessageFlags.Ephemeral });
+            if (!state.title && !state.description && !state.image && !state.author_name && (!state.fields || state.fields.length === 0)) {
+                return interaction.reply({ content: '❌ El embed no puede estar completamente vacío.', flags: MessageFlags.Ephemeral });
             }
 
             // Ask for channel
@@ -261,6 +390,23 @@ async function handleInteraction(interaction: any) {
         if (customId === 'embed_builder_modal_text') {
             state.title = interaction.fields.getTextInputValue('titleInput') || null;
             state.description = interaction.fields.getTextInputValue('descInput') || null;
+            
+            const url = interaction.fields.getTextInputValue('urlInput') || null;
+            const isUrl = (s: string) => s.startsWith('http://') || s.startsWith('https://');
+            if (url && !isUrl(url)) return interaction.reply({ content: '❌ La URL debe empezar con http:// o https://', flags: MessageFlags.Ephemeral });
+            state.url = url;
+        }
+        else if (customId === 'embed_builder_modal_author') {
+            state.author_name = interaction.fields.getTextInputValue('nameInput') || null;
+            const icon = interaction.fields.getTextInputValue('iconInput') || null;
+            const url = interaction.fields.getTextInputValue('urlInput') || null;
+            
+            const isUrl = (s: string) => s.startsWith('http://') || s.startsWith('https://');
+            if (icon && !isUrl(icon)) return interaction.reply({ content: '❌ La URL del icono debe empezar con http:// o https://', flags: MessageFlags.Ephemeral });
+            if (url && !isUrl(url)) return interaction.reply({ content: '❌ La URL del enlace debe empezar con http:// o https://', flags: MessageFlags.Ephemeral });
+
+            state.author_icon = icon;
+            state.author_url = url;
         }
         else if (customId === 'embed_builder_modal_color') {
             let colorHex = interaction.fields.getTextInputValue('colorInput');
@@ -295,12 +441,23 @@ async function handleInteraction(interaction: any) {
 
             state.footer_icon = icon || null;
         }
+        else if (customId === 'embed_builder_modal_field') {
+            const name = interaction.fields.getTextInputValue('nameInput');
+            const value = interaction.fields.getTextInputValue('valueInput');
+            const inlineText = interaction.fields.getTextInputValue('inlineInput')?.toLowerCase().trim() || '';
+            const inline = inlineText === 'si' || inlineText === 'sí' || inlineText === 'yes' || inlineText === 'true' || inlineText === 'y';
+
+            if (!state.fields) state.fields = [];
+            if (state.fields.length < 25) {
+                state.fields.push({ name, value, inline });
+            }
+        }
 
         // Update preview
         const embed = buildPreviewEmbed(state, interaction);
         await interaction.update({
             embeds: [embed],
-            components: getBuilderComponents()
+            components: getBuilderComponents(state)
         });
     }
 }
