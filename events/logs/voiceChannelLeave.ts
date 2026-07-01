@@ -1,5 +1,6 @@
 import { EmbedBuilder } from 'discord.js';
 import { sendLog } from '../../utils/logs/logSystem';
+import { Colors } from '../../utils/colors';
 
 export default {
     name: 'voiceChannelLeave',
@@ -9,7 +10,7 @@ export default {
         const embed = new EmbedBuilder()
             .setTitle('🚪 Salida de Canal de Voz')
             .setDescription(`**${member.user.tag}** se ha desconectado del canal de voz ${channel}`)
-            .setColor(0xe74c3c) // Rojo
+            .setColor(Colors.VOICE)
             .setThumbnail(member.user.displayAvatarURL())
             .setFooter({ text: `ID Usuario: ${member.id}` });
 

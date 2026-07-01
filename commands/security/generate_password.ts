@@ -1,8 +1,8 @@
 import { SlashCommandBuilder, EmbedBuilder, MessageFlags  } from 'discord.js';
 import config from '../../config/config';
+import { Colors } from '../../utils/colors';
 
 export default {
-    // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('generar_password')
         .setDescription('🔑 Genera una contraseña segura por DM')
@@ -19,11 +19,9 @@ export default {
                     { name: '32', value: 32 }
                 )),
 
-    // Slash command execution
     async execute(interaction: any, client: any) {
         const longitud = interaction.options.getInteger('longitud') || 16;
 
-        // Generar una contraseña criptográficamente segura
         const { randomInt } = require('crypto');
         
         const uppers = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -34,18 +32,15 @@ export default {
 
         let passwordArray = [];
 
-        // Garantizar al menos un carácter de cada tipo
         passwordArray.push(uppers[randomInt(0, uppers.length)]);
         passwordArray.push(lowers[randomInt(0, lowers.length)]);
         passwordArray.push(numbers[randomInt(0, numbers.length)]);
         passwordArray.push(symbols[randomInt(0, symbols.length)]);
 
-        // Rellenar el resto con caracteres aleatorios
         for (let i = 4; i < longitud; i++) {
             passwordArray.push(allChars[randomInt(0, allChars.length)]);
         }
 
-        // Mezclar el arreglo de forma segura para evitar patrones
         for (let i = passwordArray.length - 1; i > 0; i--) {
             const j = randomInt(0, i + 1);
             [passwordArray[i], passwordArray[j]] = [passwordArray[j], passwordArray[i]];
@@ -59,7 +54,6 @@ export default {
             else if (longitud >= 12) nivel = '🟢 Segura';
             else if (longitud >= 8) nivel = '🟡 Moderada';
 
-            // Enviar contraseña por mensaje privado
             const embedDM = new EmbedBuilder()
                 .setTitle('🔐 Tu nueva contraseña segura')
                 .setDescription(`Se ha generado exitosamente una contraseña de **${longitud} caracteres**.\n\n**Nivel de Seguridad:** ${nivel}\n\n||\`\`\`${password}\`\`\`||\n\n💡 *Tip: Para copiarla más fácil desde un celular, toca la caja negra para revelarla y luego mantén presionado el texto.*`)
@@ -80,7 +74,7 @@ export default {
             const embed = new EmbedBuilder()
                 .setTitle('❌ Error')
                 .setDescription('No pude enviarte un mensaje directo. Asegúrate de tener los DMs habilitados.')
-                .setColor(0xFF0000);
+                .setColor(Colors.ERROR);
 
             return interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
         }

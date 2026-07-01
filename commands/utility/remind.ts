@@ -1,6 +1,7 @@
 import { SlashCommandBuilder, EmbedBuilder, MessageFlags } from 'discord.js';
 import db from '../../config/database';
 import config from '../../config/config';
+import { Colors } from '../../utils/colors';
 
 function parseTime(input: string): number | null {
     const regex = /^(\d+)(s|m|h|d)$/;
@@ -15,7 +16,7 @@ function parseTime(input: string): number | null {
     return null;
 }
 
-const MAX_DURATION_MS = 7 * 24 * 60 * 60 * 1000; // 7 días máximo
+const MAX_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 
 export default {
     data: new SlashCommandBuilder()
@@ -34,14 +35,14 @@ export default {
 
         const msDuration = parseTime(durationInput);
         if (!msDuration) {
-            const errorEmbed = new EmbedBuilder().setDescription('❌ Formato inválido. Usa: `30m`, `2h`, `1d`.').setColor(0xFF0000);
+            const errorEmbed = new EmbedBuilder().setDescription('❌ Formato inválido. Usa: `30m`, `2h`, `1d`.').setColor(Colors.ERROR);
             return interaction.reply({
                 embeds: [errorEmbed],
                 flags: MessageFlags.Ephemeral
             });
         }
         if (msDuration > MAX_DURATION_MS) {
-            const errorEmbed = new EmbedBuilder().setDescription('❌ La duración máxima para un recordatorio es **7 días**.').setColor(0xFF0000);
+            const errorEmbed = new EmbedBuilder().setDescription('❌ La duración máxima para un recordatorio es **7 días**.').setColor(Colors.ERROR);
             return interaction.reply({
                 embeds: [errorEmbed],
                 flags: MessageFlags.Ephemeral

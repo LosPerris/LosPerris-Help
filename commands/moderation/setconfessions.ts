@@ -1,5 +1,6 @@
 import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, ChannelType, MessageFlags  } from 'discord.js';
 import db from '../../config/database';
+import { Colors } from '../../utils/colors';
 
 export default {
     category: '🛡️ Moderación',
@@ -22,11 +23,11 @@ export default {
 
         try {
             await db.setGuildConfig(guildId, 'confessions_channel', channel.id);
-            const successEmbed = new EmbedBuilder().setDescription(`✅ El canal para las confesiones ha sido configurado en ${channel}.`).setColor(0x00FF00);
+            const successEmbed = new EmbedBuilder().setDescription(`✅ El canal para las confesiones ha sido configurado en ${channel}.`).setColor(Colors.SUCCESS);
             await interaction.editReply({ embeds: [successEmbed], content: null });
         } catch (error: any) {
             console.error('Error configurando canal de confesiones:', error);
-            const errorEmbed = new EmbedBuilder().setDescription('❌ Hubo un error al guardar la configuración en la base de datos.').setColor(0xFF0000);
+            const errorEmbed = new EmbedBuilder().setDescription('❌ Hubo un error al guardar la configuración en la base de datos.').setColor(Colors.ERROR);
             await interaction.editReply({ embeds: [errorEmbed], content: null });
         }
     }

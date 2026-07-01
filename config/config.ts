@@ -43,7 +43,28 @@ export const config = {
     ACTIVITY: {
         name: 'ayudar a Ponsscito 🦆',
         type: 0 // Playing
-    }
+    },
+
+    // Moderation
+    AUTO_BAN_THRESHOLD: parseInt(process.env.AUTO_BAN_THRESHOLD || '3', 10),
+    PURGE_LIMIT: parseInt(process.env.PURGE_LIMIT || '100', 10),
+
+    // Anti-Spam
+    ANTISPAM_ENABLED: process.env.ANTISPAM_ENABLED !== 'false',
+    ANTISPAM_MSG_LIMIT: parseInt(process.env.ANTISPAM_MSG_LIMIT || '5', 10),       // Mensajes máximos
+    ANTISPAM_WINDOW_MS: parseInt(process.env.ANTISPAM_WINDOW_MS || '3000', 10),     // Ventana de tiempo (3 seg)
+    ANTISPAM_WARN_THRESHOLD: parseInt(process.env.ANTISPAM_WARN_THRESHOLD || '3', 10), // Warns antes de mute
+    ANTISPAM_MUTE_DURATION: parseInt(process.env.ANTISPAM_MUTE_DURATION || '300000', 10), // 5 min mute
+
+    // System Timings (in milliseconds)
+    LOG_BATCH_DELAY: parseInt(process.env.LOG_BATCH_DELAY || '3000', 10),
+    GIVEAWAY_CHECK_INTERVAL: parseInt(process.env.GIVEAWAY_CHECK_INTERVAL || '10000', 10),
+    POLL_CHECK_INTERVAL: parseInt(process.env.POLL_CHECK_INTERVAL || '300000', 10),
+    VERIFICATION_CLEANUP_INTERVAL: parseInt(process.env.VERIFICATION_CLEANUP_INTERVAL || '300000', 10),
+    VOICE_COOLDOWN: parseInt(process.env.VOICE_COOLDOWN || '5000', 10),
+    CAPTCHA_SESSION_TTL: parseInt(process.env.CAPTCHA_SESSION_TTL || '900000', 10),
+    CACHE_TTL: parseInt(process.env.CACHE_TTL || '300000', 10),
+    OLD_DATA_RETENTION: parseInt(process.env.OLD_DATA_RETENTION || '172800000', 10), // 48 hours in ms
 };
 
 export default config;

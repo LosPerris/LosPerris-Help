@@ -1,5 +1,6 @@
 import { Message, Client, Collection } from 'discord.js';
 import config from '../config/config';
+import { handleAntiSpam } from './antiSpam';
 
 export default {
     name: 'messageCreate',
@@ -7,9 +8,12 @@ export default {
         // Ignorar bots
         if (message.author.bot) return;
 
+        // --- Anti-Spam ---
+        await handleAntiSpam(client, message);
+
         // --- TTS Auto-Read Hook ---
         const { handleIncomingMessage } = require('../utils/voice/ttsSystem');
-        if (await handleIncomingMessage(message)) return; // Si era TTS y se leyó, no procesar comandos
+        if (await handleIncomingMessage(message)) return;
 
         // Verificar si el mensaje empieza con el prefijo
         if (!message.content.startsWith(config.PREFIX)) return;

@@ -2,6 +2,7 @@ import { SlashCommandBuilder, EmbedBuilder, MessageFlags  } from 'discord.js';
 import config from '../../config/config';
 import axios from 'axios';
 import crypto from 'crypto';
+import { Colors } from '../../utils/colors';
 
 export default {
     data: new SlashCommandBuilder()
@@ -18,21 +19,19 @@ export default {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
         if (!config.VIRUSTOTAL_KEY) {
-            const errorEmbed = new EmbedBuilder().setDescription('❌ La API Key de VirusTotal no está configurada.').setColor(0xFF0000);
+            const errorEmbed = new EmbedBuilder().setDescription('❌ La API Key de VirusTotal no está configurada.').setColor(Colors.ERROR);
             return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
 
         if (archivo.size > 32 * 1024 * 1024) {
-            const errorEmbed = new EmbedBuilder().setDescription('❌ El archivo es demasiado grande (>32MB). VirusTotal solo acepta archivos más pequeños en su API pública.').setColor(0xFF0000);
+            const errorEmbed = new EmbedBuilder().setDescription('❌ El archivo es demasiado grande (>32MB). VirusTotal solo acepta archivos más pequeños en su API pública.').setColor(Colors.ERROR);
             return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
 
         try {
-            // 1. Download file to calculate hash
             const fileRes = await axios.get(archivo.url, { responseType: 'arraybuffer' });
             const hash = crypto.createHash('sha256').update(Buffer.from(fileRes.data)).digest('hex');
 
-            // 2. Check VT for hash
             let vtData;
             try {
                 const response = await axios.get(`https://www.virustotal.com/api/v3/files/${hash}`, {
@@ -41,9 +40,7 @@ export default {
                 vtData = response.data.data.attributes;
             } catch (error: any) {
                 if (error.response?.status === 404) {
-                    // Not found, we could upload it, but for a bot it's better to just inform it's not in DB
-                    // Uploading involves another cost/logic. Let's just say it's not in DB.
-                    const warnEmbed = new EmbedBuilder().setDescription('🛡️ El archivo no se encuentra en la base de datos de VirusTotal. Esto suele significar que es un archivo nuevo o muy poco común. ¡Ten precaución!').setColor(0xFFA500);
+                    const warnEmbed = new EmbedBuilder().setDescription('🛡️ El archivo no se encuentra en la base de datos de VirusTotal. Esto suele significar que es un archivo nuevo o muy poco común. ¡Ten precaución!').setColor(Colors.WARNING);
                     return interaction.editReply({ embeds: [warnEmbed], content: null });
                 }
                 throw error;
@@ -57,7 +54,7 @@ export default {
                 .setTitle('🔍 Resultados de VirusTotal')
                 .setURL(`https://www.virustotal.com/gui/file/${hash}`)
                 .setDescription(`**Archivo:** ${archivo.name}`)
-                .setColor(maliciousCount > 0 ? 0xFF0000 : 0x00FF00)
+                .setColor(maliciousCount > 0 ? Colors.ERROR : Colors.SUCCESS)
                 .addFields(
                     { name: '🚩 Detecciones', value: `**${maliciousCount}** / ${total} motores detectaron peligro`, inline: true },
                     { name: '🛡️ Estado', value: maliciousCount > 0 ? '❌ Peligroso' : '✅ Seguro', inline: true },
@@ -77,7 +74,7 @@ export default {
 
         } catch (error: any) {
             console.error('VirusTotal File Error:', error.response?.data || error.message);
-            const errorEmbed = new EmbedBuilder().setDescription('❌ Hubo un error al procesar el archivo o conectar con VirusTotal.').setColor(0xFF0000);
+            const errorEmbed = new EmbedBuilder().setDescription('❌ Hubo un error al procesar el archivo o conectar con VirusTotal.').setColor(Colors.ERROR);
             return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
     },

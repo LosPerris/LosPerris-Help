@@ -1,11 +1,9 @@
 import { ChannelType, PermissionFlagsBits, VoiceState, Client } from 'discord.js';
 import db from '../config/database';
+import config from '../config/config';
 import tempVoiceUI from '../utils/tempvoice/tempVoiceSystem';
 
-// Tracking de canales temporales activos
-const tempChannels = new Set<string>();
-
-// Protección Anti-Spam y Race Conditions
+// Protección Anti-Spam y Race Conditions (en memoria, se reinician en cada ejecución)
 const userJoinLocks = new Set<string>();
 const userCooldowns = new Set<string>();
 
@@ -30,8 +28,8 @@ export default {
                 userJoinLocks.add(userId);
                 userCooldowns.add(userId);
 
-                // Quitar cooldown después de 5 segundos
-                setTimeout(() => userCooldowns.delete(userId), 5000);
+                // Quitar cooldown después del tiempo configurado
+                setTimeout(() => userCooldowns.delete(userId), config.VOICE_COOLDOWN);
 
                 await createTempChannel(newState, client);
                 userJoinLocks.delete(userId);
@@ -46,15 +44,17 @@ export default {
             if (channel && channel.members.size === 0) {
                 const categoryId = await db.getGuildConfig(oldState.guild.id, 'temp_voice_category');
 
-                // Si está en nuestro registro (100% seguro)
-                if (tempChannels.has(channel.id)) {
-                    await channel.delete().catch(() => null);
-                    tempChannels.delete(channel.id);
+                // Verificar en BD si es un canal temporal (100% seguro incluso después de reinicio)
+                const isTempChannel = await db.isTempVoiceChannel(channel.id);
+                
+                if (isTempChannel) {
+                    await channel.delete().catch((e) => console.error('Error deleting temp channel:', e));
+                    await db.removeTempVoiceChannel(channel.id);
                 } 
                 // Fallback seguro: Si el bot se reinició y perdió el registro en RAM, 
                 // pero el canal pertenece a la categoría correcta y su nombre encaja.
                 else if (categoryId && channel.parentId === categoryId && channel.name.startsWith('🔊 Sala de')) {
-                    await channel.delete().catch(() => null);
+                    await channel.delete().catch((e) => console.error('Error deleting orphan channel:', e));
                 }
             }
         }
@@ -88,8 +88,8 @@ async function createTempChannel(voiceState: VoiceState, client: Client) {
             ]
         });
 
-        // Registrar en caché
-        tempChannels.add(newChannel.id);
+        // Registrar en BD (persistente entre reinicios)
+        await db.addTempVoiceChannel(guild.id, newChannel.id, member.id);
 
         // Enviar panel UI
         await tempVoiceUI.sendPanel(newChannel, member);
@@ -111,10 +111,17 @@ async function createTempChannel(voiceState: VoiceState, client: Client) {
             const freshChannel = await guild.channels.fetch(newChannel.id).catch(() => null);
             if (freshChannel && freshChannel.isVoiceBased() && freshChannel.members.size === 0) {
                 await freshChannel.delete().catch(() => null);
-                tempChannels.delete(freshChannel.id);
+                await db.removeTempVoiceChannel(freshChannel.id);
             }
         } catch (e) {
-            // Silencioso
+            console.error('Error checking orphan channel:', e);
         }
     }
 }
+
+// Cleanup function para limpiar memoria
+export const stopVoiceSystem = () => {
+    userJoinLocks.clear();
+    userCooldowns.clear();
+    console.log('🔊 Sistema de voz temporal detenido');
+};

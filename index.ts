@@ -74,6 +74,11 @@ client.login(config.TOKEN).catch((error: any) => {
 // Handle process termination
 process.on('SIGINT', () => {
     console.log('\n👋 Shutting down bot...');
+    
+    // Cleanup anti-spam
+    const { clearAllSpamData } = require('./events/antiSpam');
+    clearAllSpamData();
+    
     client.destroy();
     process.exit(0);
 });

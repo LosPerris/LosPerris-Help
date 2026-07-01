@@ -59,6 +59,7 @@ export async function createTicket(interaction: any, ticketConfig: any, asunto: 
             name: channelName, parent: category.id, type: ChannelType.GuildText, permissionOverwrites: overwrites
         });
     } catch (e) {
+        console.error('Error creating ticket channel:', e);
         return interaction.reply({
             embeds: [UI.createErrorEmbed('No se pudo crear el canal de ticket.')],
             flags: MessageFlags.Ephemeral
@@ -132,10 +133,12 @@ export async function claimTicket(interaction: ButtonInteraction, ticketConfig: 
             const ticketOwner = await guild.members.fetch(ticketData.user_id).catch(() => null);
             if (ticketOwner) {
                 const dmEmbed = UI.getTicketClaimedDM(guild, guildMember);
-                await ticketOwner.send({ embeds: [dmEmbed] }).catch(() => { });
+                await ticketOwner.send({ embeds: [dmEmbed] }).catch((e) => console.error('Error sending claim DM:', e));
             }
         }
-    } catch (error) { }
+    } catch (error) {
+        console.error('Error fetching ticket data for claim DM:', error);
+    }
 }
 
 /**
@@ -198,6 +201,7 @@ async function _createVoiceInternal(interaction: any, guild: Guild, category: Ca
             name: voiceName, type: ChannelType.GuildVoice, parent: category.id, permissionOverwrites: overwrites
         });
     } catch (e) {
+        console.error('Error creating voice channel:', e);
         if (interaction.isRepliable()) await interaction.followUp({ embeds: [UI.createErrorEmbed('Hubo un error al crear el canal de voz.')], flags: MessageFlags.Ephemeral });
         return;
     }
@@ -215,13 +219,15 @@ async function _createVoiceInternal(interaction: any, guild: Guild, category: Ca
             const msg = { embeds: [UI.createSuccessEmbed(`✅ Canal de voz habilitado: ${voiceChannel}`)], flags: MessageFlags.Ephemeral };
             if (interaction.deferred || interaction.replied) await interaction.followUp(msg);
             else await interaction.reply(msg);
-        } catch (e) { }
+        } catch (e) {
+            console.error('Error sending voice channel confirmation:', e);
+        }
     }
 
     if (targetMember) {
         await targetMember.send({
             embeds: [UI.getVoiceSuccessDM(guild, voiceChannel)]
-        }).catch(() => { });
+        }).catch((e) => console.error('Error sending voice DM to target:', e));
     }
 }
 
@@ -241,15 +247,19 @@ export async function rejectVoiceChannel(interaction: ButtonInteraction) {
 
     try {
         const targetMember = await interaction.guild?.members.fetch(targetUserId).catch(() => null);
-        if (targetMember && interaction.guild) await targetMember.send({ embeds: [UI.createErrorEmbed(`❌ Tu solicitud de canal de voz en **${interaction.guild.name}** no fue aprobada.`)] }).catch(() => null);
-    } catch { }
+        if (targetMember && interaction.guild) {
+            await targetMember.send({ embeds: [UI.createErrorEmbed(`❌ Tu solicitud de canal de voz en **${interaction.guild.name}** no fue aprobada.`)] }).catch((e: any) => console.error('Error sending rejection DM:', e));
+        }
+    } catch (error) {
+        console.error('Error rejecting voice channel:', error);
+    }
 }
 
 export async function closeVoiceChannel(interaction: ButtonInteraction) {
     const voiceChannelId = interaction.customId.replace('ticket_voice_close_', '');
     const voiceChannel = interaction.guild?.channels.cache.get(voiceChannelId) as VoiceChannel;
     if (!voiceChannel) return interaction.reply({ embeds: [UI.createErrorEmbed('El canal ya no existe o fue borrado.')], flags: MessageFlags.Ephemeral });
-    await voiceChannel.delete().catch(() => { });
+    await voiceChannel.delete().catch((e) => console.error('Error deleting voice channel:', e));
 }
 
 export async function togglePauseTicket(interaction: ButtonInteraction, ticketConfig: any) {
@@ -352,7 +362,10 @@ export async function closeTicket(interaction: ButtonInteraction, ticketConfig: 
                 embeds: confirmView.embeds,
                 components: confirmView.components as any
             });
-        } catch (e) { return; }
+        } catch (e) {
+            console.error('Error updating close confirmation:', e);
+            return;
+        }
 
         const confirmCollector = reasonMsg.resource?.message?.createMessageComponentCollector({
             componentType: ComponentType.Button,
@@ -378,7 +391,7 @@ export async function closeTicket(interaction: ButtonInteraction, ticketConfig: 
                     const owner = await guild.members.fetch(ticketData.user_id).catch(() => null);
                     let voiceName = owner ? `🔊┃${owner.user.username}` : `🔊┃ticket-voz`;
                     const voicePart = category.children.cache.find((c: any) => c.name === voiceName && c.type === ChannelType.GuildVoice);
-                    if (voicePart) await voicePart.delete().catch(() => { });
+                    if (voicePart) await voicePart.delete().catch((e) => console.error('Error deleting voice channel on close:', e));
                 }
             }
 
@@ -433,7 +446,7 @@ export async function closeTicket(interaction: ButtonInteraction, ticketConfig: 
 
             if (ticketConfig.canal_logs) {
                 const logChannel = guild.channels.cache.get(ticketConfig.canal_logs) as TextChannel;
-                if (logChannel) await logChannel.send({ embeds: [logEmbed], components: comps, files }).catch(() => { });
+                if (logChannel) await logChannel.send({ embeds: [logEmbed], components: comps, files }).catch((e) => console.error('Error sending log to channel:', e));
             }
 
             if (ticketOwner) {
@@ -442,26 +455,26 @@ export async function closeTicket(interaction: ButtonInteraction, ticketConfig: 
                     embeds: [logEmbed],
                     components: comps,
                     files: files
-                }).catch(() => null);
+                }).catch((e) => console.error('Error sending close DM:', e));
 
                 if (dmMessage && ticketConfig.pedir_valoracion) {
                     const ratingUI = UI.getRatingMenu(guild, ticketConfig.canal_logs);
                     await ticketOwner.send({
                         embeds: ratingUI.embeds,
                         components: ratingUI.components as any
-                    }).catch(() => null);
+                    }).catch((e) => console.error('Error sending rating menu:', e));
                 }
             }
 
             if (ticketData) await db.closeTicket(ticketData.ticket_id);
 
             setTimeout(async () => {
-                await textChannel.delete().catch(() => { });
+                await textChannel.delete().catch((e) => console.error('Error deleting ticket channel:', e));
                 
                 await db.deleteGuildConfig(guild.id, `ticket_chan_${textChannel.id}`);
                 await db.deleteGuildConfig(guild.id, `ticket_config_${textChannel.id}`);
 
-                if (category && category.children.cache.size === 0) await category.delete().catch(() => { });
+                if (category && category.children.cache.size === 0) await category.delete().catch((e) => console.error('Error deleting empty category:', e));
             }, 15000);
         });
     });
@@ -476,6 +489,7 @@ async function getTicketConfig(guildId: string, id: string) {
     try {
         return JSON.parse(configStr);
     } catch (e) {
+        console.error('Error parsing ticket config JSON:', e);
         return null;
     }
 }
@@ -498,7 +512,9 @@ export async function handleInteraction(interaction: any) {
                 if (logChannel) {
                     await logChannel.send({ embeds: [UI.getRatingLogEmbed(targetGuild, interaction.user, rating)] });
                 }
-            } catch(e) {}
+            } catch(e) {
+                console.error('Error sending rating log:', e);
+            }
         }
         return;
     }

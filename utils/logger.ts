@@ -1,5 +1,6 @@
 import { Client, EmbedBuilder, PermissionFlagsBits, TextChannel } from 'discord.js';
 import db from '../config/database';
+import config from '../config/config';
 
 // Mapas para almacenar las colas y los temporizadores por servidor
 const logQueues = new Map<string, EmbedBuilder[]>();
@@ -20,7 +21,7 @@ export const sendModLog = async (client: Client, guildId: string, embed: EmbedBu
         if (!processingTimers.has(guildId)) {
             const timer = setTimeout(() => {
                 processQueue(client, guildId, logsChannelId);
-            }, 3000); // Acumula logs durante 3 segundos
+            }, config.LOG_BATCH_DELAY);
             processingTimers.set(guildId, timer);
         }
     } catch (error) {
@@ -40,7 +41,7 @@ async function processQueue(client: Client, guildId: string, logsChannelId: stri
     if (queue.length > 0) {
         const timer = setTimeout(() => {
             processQueue(client, guildId, logsChannelId);
-        }, 3000);
+        }, config.LOG_BATCH_DELAY);
         processingTimers.set(guildId, timer);
     } else {
         logQueues.delete(guildId);
@@ -66,3 +67,12 @@ async function processQueue(client: Client, guildId: string, logsChannelId: stri
         console.error('Error procesando lote de logs:', error);
     }
 }
+
+// Cleanup function para detener timers
+export const stopLogger = () => {
+    for (const timer of processingTimers.values()) {
+        clearTimeout(timer);
+    }
+    processingTimers.clear();
+    logQueues.clear();
+};

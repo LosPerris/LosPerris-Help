@@ -1,14 +1,13 @@
 import { SlashCommandBuilder, EmbedBuilder, MessageFlags  } from 'discord.js';
 import axios from 'axios';
 import config from '../../config/config';
+import { Colors } from '../../utils/colors';
 
 export default {
-    // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('gato')
         .setDescription('😺 Muestra una foto aleatoria de un gato'),
 
-    // Ejecución unificada (Slash y Prefijo)
     async execute(interactionOrMessage: any, ...args: any[]) {
         let user;
 
@@ -16,45 +15,35 @@ export default {
             const response = await axios.get('https://api.thecatapi.com/v1/images/search');
             const imagenUrl = response.data[0].url;
 
-            // Verificar si es un Comando Slash
             if (interactionOrMessage.isChatInputCommand?.()) {
-                const interaction = interactionOrMessage;
-                user = interaction.user;
-
                 const embed = new EmbedBuilder()
                     .setTitle('🐱 Miau')
                     .setImage(imagenUrl)
                     .setColor(config.COLOR_GENERAL)
                     .setFooter({
-                        text: `Solicitado por ${user.tag}`,
-                        iconURL: user.displayAvatarURL()
+                        text: `Solicitado por ${interactionOrMessage.user.tag}`,
+                        iconURL: interactionOrMessage.user.displayAvatarURL()
                     });
 
-                return interaction.reply({ embeds: [embed] });
-            }
-
-            // Comando de Prefijo
-            else {
-                const message = interactionOrMessage;
-                user = message.author;
-
+                return interactionOrMessage.reply({ embeds: [embed] });
+            } else {
                 const embed = new EmbedBuilder()
                     .setTitle('🐱 Miau')
                     .setImage(imagenUrl)
                     .setColor(config.COLOR_GENERAL)
                     .setFooter({
-                        text: `Solicitado por ${user.tag}`,
-                        iconURL: user.displayAvatarURL()
+                        text: `Solicitado por ${interactionOrMessage.author.tag}`,
+                        iconURL: interactionOrMessage.author.displayAvatarURL()
                     });
 
-                return message.reply({ embeds: [embed] });
+                return interactionOrMessage.reply({ embeds: [embed] });
             }
 
         } catch (error: any) {
             console.error('Error fetching cat image:', error);
             const errorEmbed = new EmbedBuilder()
                 .setDescription('❌ No se pudo obtener un gato en este momento 🐾')
-                .setColor(0xFF0000);
+                .setColor(Colors.ERROR);
             
             if (interactionOrMessage.isChatInputCommand?.()) {
                 return interactionOrMessage.reply({
@@ -67,7 +56,6 @@ export default {
         }
     },
 
-    // Metadatos del comando de prefijo
     name: 'gato',
     category: '🎉 Diversión'
 };

@@ -24,6 +24,9 @@ interface CaptchaSession {
 
 const captchaSessions = new Collection<string, CaptchaSession>();
 
+// Interval para cleanup
+let verificationInterval: NodeJS.Timeout | null = null;
+
 async function createSession(provider = 'cloudflare') {
     try {
         const color = config.COLOR_THEME.replace('#', '%23');
@@ -227,14 +230,13 @@ export async function handleInteraction(interaction: any) {
 // Garbage Collector: Borra sesiones de captcha que llevan +15 minutos sin resolverse
 export function initVerificationSystem() {
     console.log('🛡️ Sistema de Verificación Inicializado');
-    setInterval(() => {
+    verificationInterval = setInterval(() => {
         const now = Date.now();
-        const FIFTEEN_MINUTES = 15 * 60 * 1000;
         let deleted = 0;
 
         for (const [userId, session] of captchaSessions.entries()) {
-            if (now - session.createdAt > FIFTEEN_MINUTES) {
-                deleteSession(session.captchaId).catch(() => null);
+            if (now - session.createdAt > config.CAPTCHA_SESSION_TTL) {
+                deleteSession(session.captchaId).catch((e) => console.error('Error limpiando sesión:', e));
                 captchaSessions.delete(userId);
                 deleted++;
             }
@@ -243,7 +245,17 @@ export function initVerificationSystem() {
         if (deleted > 0) {
             console.log(`🧹 [Verificación] Limpiadas ${deleted} sesiones expiradas de la memoria.`);
         }
-    }, 5 * 60 * 1000); // Check every 5 mins
+    }, config.VERIFICATION_CLEANUP_INTERVAL);
 }
 
-export default { setupVerification, handleInteraction, initVerificationSystem };
+// Cleanup function para detener interval
+export const stopVerificationSystem = () => {
+    if (verificationInterval) {
+        clearInterval(verificationInterval);
+        verificationInterval = null;
+    }
+    captchaSessions.clear();
+    console.log('🛡️ Sistema de Verificación detenido');
+};
+
+export default { setupVerification, handleInteraction, initVerificationSystem, stopVerificationSystem };

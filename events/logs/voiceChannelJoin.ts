@@ -1,5 +1,6 @@
 import { EmbedBuilder } from 'discord.js';
 import { sendLog } from '../../utils/logs/logSystem';
+import { Colors } from '../../utils/colors';
 
 export default {
     name: 'voiceChannelJoin',
@@ -9,7 +10,7 @@ export default {
         const embed = new EmbedBuilder()
             .setTitle('🎤 Unión a Canal de Voz')
             .setDescription(`**${member.user.tag}** se ha unido al canal de voz ${channel}`)
-            .setColor(0x3498db) // Azul
+            .setColor(Colors.INFO)
             .setThumbnail(member.user.displayAvatarURL())
             .setFooter({ text: `ID Usuario: ${member.id}` });
 

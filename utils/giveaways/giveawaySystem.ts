@@ -1,9 +1,14 @@
 import db from '../../config/database';
 import UI from './giveawayUI';
+import config from '../../config/config';
 import { MessageFlags, EmbedBuilder, Client, CommandInteraction, ButtonInteraction, TextChannel, Message } from 'discord.js';
 
 // Helper to wait
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
+
+// Intervals para cleanup
+let giveawayInterval: NodeJS.Timeout | null = null;
+let cleanupInterval: NodeJS.Timeout | null = null;
 
 export async function startGiveaway(interaction: CommandInteraction, durationMs: number, winnersCount: number, prize: string, requiredRoleId?: string) {
     const endTime = Date.now() + durationMs;
@@ -182,7 +187,7 @@ export async function endGiveaway(client: Client, messageId: string, reroll = fa
             await message.reply({ content: winnerMentions, embeds: [winEmbed] });
 
         } catch (e) {
-            console.error(e);
+            console.error('Error en reroll:', e);
             // Fallback: Just reply
             await message.reply({ content: winnerMentions, embeds: [winEmbed] });
         }
@@ -198,26 +203,45 @@ export function initGiveawaySystem(client: Client) {
     console.log('🎰 Sistema de Sorteos Inicializado');
 
     // Check Active Giveaways (Fast Loop)
-    setInterval(async () => {
-        const activeGiveaways = await db.getActiveGiveaways();
-        if (!activeGiveaways) return;
+    giveawayInterval = setInterval(async () => {
+        try {
+            const activeGiveaways = await db.getActiveGiveaways();
+            if (!activeGiveaways) return;
 
-        const now = Date.now();
-        for (const gw of activeGiveaways) {
-            if (gw.end_time <= now) {
-                await endGiveaway(client, gw.message_id);
+            const now = Date.now();
+            for (const gw of activeGiveaways) {
+                if (gw.end_time <= now) {
+                    await endGiveaway(client, gw.message_id);
+                }
             }
+        } catch (error) {
+            console.error('Error en giveaway check loop:', error);
         }
-    }, 10000); // Check every 10 seconds
+    }, config.GIVEAWAY_CHECK_INTERVAL);
 
     // Cleanup Old Giveaways (Slow Loop - Every 1 Hour)
-    setInterval(async () => {
-        console.log('🧹 Ejecutando limpieza de sorteos...');
-        // Delete giveaways ended more than 48 hours ago
-        const twoDaysAgo = Date.now() - (48 * 60 * 60 * 1000);
-        await db.deleteOldGiveaways(twoDaysAgo);
+    cleanupInterval = setInterval(async () => {
+        try {
+            console.log('🧹 Ejecutando limpieza de sorteos...');
+            await db.deleteOldGiveaways(config.OLD_DATA_RETENTION);
+        } catch (error) {
+            console.error('Error en cleanup de sorteos:', error);
+        }
     }, 60 * 60 * 1000);
 }
+
+// Cleanup function para detener intervals
+export const stopGiveawaySystem = () => {
+    if (giveawayInterval) {
+        clearInterval(giveawayInterval);
+        giveawayInterval = null;
+    }
+    if (cleanupInterval) {
+        clearInterval(cleanupInterval);
+        cleanupInterval = null;
+    }
+    console.log('🎰 Sistema de Sorteos detenido');
+};
 
 // Manually Close and Delete
 export async function deleteAndCloseGiveaway(client: Client, messageId: string) {
@@ -349,4 +373,4 @@ export async function handleInteraction(client: Client, interaction: ButtonInter
     }
 }
 
-export default { startGiveaway, joinGiveaway, endGiveaway, initGiveawaySystem, deleteAndCloseGiveaway, startSelfDestruct, handleInteraction };
+export default { startGiveaway, joinGiveaway, endGiveaway, initGiveawaySystem, stopGiveawaySystem, deleteAndCloseGiveaway, startSelfDestruct, handleInteraction };

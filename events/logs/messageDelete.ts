@@ -1,5 +1,6 @@
 import { EmbedBuilder, Message } from 'discord.js';
 import { sendLog } from '../../utils/logs/logSystem';
+import { Colors } from '../../utils/colors';
 
 export default {
     name: 'messageDelete',
@@ -9,7 +10,7 @@ export default {
         const embed = new EmbedBuilder()
             .setTitle('🗑️ Mensaje Eliminado')
             .setDescription(`Un mensaje de **${message.author.tag}** fue eliminado en ${message.channel}`)
-            .setColor(0xff0000) // Rojo puro
+            .setColor(Colors.ERROR)
             .setThumbnail(message.author.displayAvatarURL())
             .setFooter({ text: `ID Mensaje: ${message.id}` });
 

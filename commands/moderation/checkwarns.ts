@@ -1,9 +1,9 @@
 import { SlashCommandBuilder, EmbedBuilder, MessageFlags  } from 'discord.js';
 import db from '../../config/database';
 import config from '../../config/config';
+import { Colors } from '../../utils/colors';
 
 export default {
-    // Datos del comando Slash
     data: new SlashCommandBuilder()
         .setName('warn_check')
         .setDescription('📋 Revisa el historial de advertencias de un usuario')
@@ -12,18 +12,14 @@ export default {
                 .setDescription('Usuario para revisar las advertencias')
                 .setRequired(false)),
 
-    // Ejecución unificada (Slash y Prefijo)
     async execute(interactionOrMessage: any, ...args: any[]) {
         let usuario;
         let guild;
 
-        // Verificar si es un Comando Slash
         if (interactionOrMessage.isChatInputCommand?.()) {
-            const interaction = interactionOrMessage;
-            usuario = interaction.options.getMember('usuario') || interaction.member;
-            guild = interaction.guild;
+            usuario = interactionOrMessage.options.getMember('usuario') || interactionOrMessage.member;
+            guild = interactionOrMessage.guild;
 
-            // Slash Response Logic
             try {
                 const warnings = await db.getWarnings(usuario.id, guild.id);
                 const count = warnings.length;
@@ -52,27 +48,23 @@ export default {
                     embed.addFields({ name: 'Historial', value: lista, inline: false });
                 }
 
-                return interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
+                return interactionOrMessage.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
             } catch (error: any) {
                 console.error(error);
-                const errorEmbed = new EmbedBuilder().setDescription('❌ Error al obtener advertencias.').setColor(0xFF0000);
-                return interaction.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
+                const errorEmbed = new EmbedBuilder().setDescription('❌ Error al obtener advertencias.').setColor(Colors.ERROR);
+                return interactionOrMessage.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
             }
-        }
-
-        // Comando de Prefijo
-        else {
+        } else {
             const message = interactionOrMessage;
             usuario = message.mentions.members.first() || message.member;
             guild = message.guild;
 
-            // Prefix Response Logic
             try {
                 const warnings = await db.getWarnings(usuario.id, guild.id);
                 const count = warnings.length;
 
                 if (count === 0) {
-                    const embed = new EmbedBuilder().setDescription(`✅ ${usuario} no tiene advertencias.`).setColor(0x00FF00);
+                    const embed = new EmbedBuilder().setDescription(`✅ ${usuario} no tiene advertencias.`).setColor(Colors.SUCCESS);
                     return message.reply({ embeds: [embed] });
                 }
 
@@ -87,13 +79,12 @@ export default {
                 message.reply({ embeds: [finalEmbed] });
             } catch (error: any) {
                 console.error(error);
-                const errorEmbed = new EmbedBuilder().setDescription('❌ Error al obtener advertencias.').setColor(0xFF0000);
+                const errorEmbed = new EmbedBuilder().setDescription('❌ Error al obtener advertencias.').setColor(Colors.ERROR);
                 message.reply({ embeds: [errorEmbed] });
             }
         }
     },
 
-    // Metadatos del comando de prefijo
     name: 'warn_check',
     category: '🛡️ Moderación'
 };

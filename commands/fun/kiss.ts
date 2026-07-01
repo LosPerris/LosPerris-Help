@@ -1,5 +1,6 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder } from 'discord.js';
 import axios from 'axios';
+import { Colors } from '../../utils/colors';
 
 export default {
     category: '🎉 Diversión',
@@ -26,7 +27,6 @@ export default {
         }
 
         try {
-            // Usamos otakugifs.xyz, una API rápida y confiable
             const response = await axios.get('https://api.otakugifs.xyz/gif?reaction=kiss');
             const gifUrl = response.data.url;
 
@@ -40,7 +40,7 @@ export default {
             const mensajeAleatorio = mensajes[Math.floor(Math.random() * mensajes.length)];
 
             const embed = new EmbedBuilder()
-                .setColor('#FF69B4') // Pink
+                .setColor(Colors.AQUA)
                 .setDescription(mensajeAleatorio)
                 .setImage(gifUrl)
                 .setTimestamp();

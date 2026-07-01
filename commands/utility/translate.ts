@@ -1,5 +1,6 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder, MessageFlags } from 'discord.js';
 import axios from 'axios';
+import { Colors } from '../../utils/colors';
 
 export default {
     category: '🛠️ Utilidad',
@@ -24,17 +25,15 @@ export default {
         const idioma = interaction.options.getString('idioma', true).toLowerCase();
 
         try {
-            // Usar la API gratuita y sin key de Google Translate
             const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${idioma}&dt=t&q=${encodeURIComponent(texto)}`;
             
             const response = await axios.get(url);
             
-            // Google Translate devuelve un array complicado, la traducción está en la primera posición
             const traduccion = response.data[0].map((item: any) => item[0]).join('');
-            const idiomaOriginal = response.data[2]; // Autodetect language
+            const idiomaOriginal = response.data[2];
 
             const embed = new EmbedBuilder()
-                .setColor('#4285F4')
+                .setColor(Colors.INFO)
                 .setTitle('🌍 Traductor')
                 .addFields(
                     { name: `De (Auto: ${idiomaOriginal})`, value: texto },

@@ -1,9 +1,9 @@
-import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits  } from 'discord.js';
-import config from '../../config/config';
+import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags  } from 'discord.js';
 import db from '../../config/database';
+import { Permissions } from '../../utils/permissions';
+import { Colors } from '../../utils/colors';
 
 export default {
-    // Datos del comando Slash
     category: '🛡️ Moderación',
     data: new SlashCommandBuilder()
         .setName('ban_remove')
@@ -19,14 +19,11 @@ export default {
                 .setRequired(false))
         .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
 
-    // Autocomplete handler (no database usage here currently, fetches from Discord API)
     async autocomplete(interaction: any) {
         const focusedValue = interaction.options.getFocused();
 
         try {
             const bans = await interaction.guild.bans.fetch();
-            // Filter bans based on user tag or ID matches
-            // Limit to 25 choices max for Discord API
             const filtered = Array.from(bans.values())
                 .filter((ban: any) =>
                     ban.user.id.startsWith(focusedValue) ||
@@ -43,24 +40,24 @@ export default {
         }
     },
 
-    // Slash command execution
     async execute(interaction: any, client: any) {
+        const member = Permissions.checkMod(interaction);
+        if (!member) return;
+
         const userId = interaction.options.getString('userid');
         const razon = interaction.options.getString('razon') || 'No especificada';
 
-        await interaction.deferReply({ flags: 64 }); // 64 = Ephemeral
+        await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
         try {
             await interaction.guild.members.unban(userId, razon);
-            
-            // Record unban in database
             await db.addModAction('unban', interaction.guildId, userId, interaction.user.id, razon);
             
             const successEmbed = new EmbedBuilder()
                 .setTitle('✅ Usuario desbaneado')
                 .setDescription(`El usuario con ID \`${userId}\` ha sido desbaneado.`)
                 .addFields({ name: 'Razón', value: razon, inline: false })
-                .setColor(0x00FF00); // Green
+                .setColor(Colors.SUCCESS);
             
             await interaction.editReply({ embeds: [successEmbed] });
 
@@ -68,7 +65,7 @@ export default {
             console.error('Error in unban command:', error);
             const errorEmbed = new EmbedBuilder()
                 .setDescription('❌ No se pudo desbanear al usuario. Puede que el ID sea inválido o el usuario no esté baneado.')
-                .setColor(0xFF0000); // Red
+                .setColor(Colors.ERROR);
             
             await interaction.editReply({ embeds: [errorEmbed], content: null });
         }

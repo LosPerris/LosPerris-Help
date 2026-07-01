@@ -1,4 +1,5 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder } from 'discord.js';
+import { Colors } from '../../utils/colors';
 
 export default {
     category: '❓ Información',
@@ -7,7 +8,6 @@ export default {
         .setDescription('🏓 Comprueba mi latencia y conexión con Discord'),
 
     async execute(interaction: ChatInputCommandInteraction) {
-        // Enviar respuesta inicial para calcular la latencia de la API
         const sent = await interaction.reply({ content: 'Calculando ping...', fetchReply: true });
 
         const apiLatency = sent.createdTimestamp - interaction.createdTimestamp;
@@ -15,7 +15,7 @@ export default {
 
         const embed = new EmbedBuilder()
             .setTitle('🏓 Pong!')
-            .setColor('#3498DB')
+            .setColor(Colors.INFO)
             .addFields(
                 { name: '📡 Latencia de la API', value: `\`${apiLatency}ms\``, inline: true },
                 { name: '🔌 Latencia del WebSocket', value: `\`${wsLatency}ms\``, inline: true }

@@ -2,6 +2,9 @@ import { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlag
 import db from '../../config/database';
 import config from '../../config/config';
 
+// Interval para cleanup
+let pollInterval: NodeJS.Timeout | null = null;
+
 // Función de ayuda: Barra de progreso en texto
 function generateProgressBar(votes: number, totalVotes: number) {
     const totalBars = 12; // Slightly wider
@@ -215,10 +218,14 @@ async function processPollEnd(client: Client, poll: any, fetchedMessage?: any) {
 }
 
 export const checkExpiredPolls = async (client: Client) => {
-    const expiredPolls = await db.getExpiredActivePolls();
+    try {
+        const expiredPolls = await db.getExpiredActivePolls();
 
-    for (const poll of expiredPolls) {
-        await processPollEnd(client, poll);
+        for (const poll of expiredPolls) {
+            await processPollEnd(client, poll);
+        }
+    } catch (error) {
+        console.error('Error checking expired polls:', error);
     }
 };
 
@@ -226,22 +233,32 @@ let isProcessingPolls = false;
 export const initPollSystem = (client: Client) => {
     console.log('📊 Sistema de Encuestas Inicializado');
 
-    setInterval(async () => {
+    pollInterval = setInterval(async () => {
         if (isProcessingPolls) return;
         isProcessingPolls = true;
         try {
-            const twoDaysAgo = Date.now() - (48 * 60 * 60 * 1000);
-            const deletedCount = await db.deleteOldPolls(twoDaysAgo);
+            const deletedCount = await db.deleteOldPolls(config.OLD_DATA_RETENTION);
 
             if (deletedCount > 0) {
                 console.log(`🧹 ${deletedCount} encuestas antiguas eliminadas.`);
             }
 
             await checkExpiredPolls(client);
+        } catch (error) {
+            console.error('Error en poll check loop:', error);
         } finally {
             isProcessingPolls = false;
         }
-    }, 5 * 60 * 1000);
+    }, config.POLL_CHECK_INTERVAL);
 };
 
-export default { createPollCommand, handleInteraction, checkExpiredPolls, initPollSystem };
+// Cleanup function para detener interval
+export const stopPollSystem = () => {
+    if (pollInterval) {
+        clearInterval(pollInterval);
+        pollInterval = null;
+    }
+    console.log('📊 Sistema de Encuestas detenido');
+};
+
+export default { createPollCommand, handleInteraction, checkExpiredPolls, initPollSystem, stopPollSystem };

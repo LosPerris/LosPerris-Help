@@ -1,8 +1,8 @@
 import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags } from 'discord.js';
 import config from '../../config/config';
 import db from '../../config/database';
+import { Colors } from '../../utils/colors';
 
-// Reuse time parser (also used in timeout.ts)
 function parseTime(input: string): number | null {
     const regex = /^(\d+)(s|m|h|d)$/;
     const match = input.match(regex);
@@ -16,7 +16,7 @@ function parseTime(input: string): number | null {
     return null;
 }
 
-const MAX_DURATION_MS = 30 * 24 * 60 * 60 * 1000; // 30 días máximo
+const MAX_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
 
 export default {
     data: new SlashCommandBuilder()
@@ -40,23 +40,22 @@ export default {
         const durationInput = interaction.options.getString('duracion');
 
         if (!member) {
-            const errorEmbed = new EmbedBuilder().setDescription('❌ No se encontró al usuario en el servidor.').setColor(0xFF0000);
+            const errorEmbed = new EmbedBuilder().setDescription('❌ No se encontró al usuario en el servidor.').setColor(Colors.ERROR);
             return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
 
         const msDuration = parseTime(durationInput);
         if (!msDuration) {
-            const errorEmbed = new EmbedBuilder().setDescription('❌ Formato inválido. Usa formatos como: `10m`, `1h`, `7d`.').setColor(0xFF0000);
+            const errorEmbed = new EmbedBuilder().setDescription('❌ Formato inválido. Usa formatos como: `10m`, `1h`, `7d`.').setColor(Colors.ERROR);
             return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
         if (msDuration > MAX_DURATION_MS) {
-            const errorEmbed = new EmbedBuilder().setDescription('❌ La duración máxima es **30 días**.').setColor(0xFF0000);
+            const errorEmbed = new EmbedBuilder().setDescription('❌ La duración máxima es **30 días**.').setColor(Colors.ERROR);
             return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
 
-        // Check role hierarchy
         if (role.position >= interaction.guild.members.me.roles.highest.position) {
-            const errorEmbed = new EmbedBuilder().setDescription('❌ No puedo asignar ese rol porque está por encima del mío en la jerarquía.').setColor(0xFF0000);
+            const errorEmbed = new EmbedBuilder().setDescription('❌ No puedo asignar ese rol porque está por encima del mío en la jerarquía.').setColor(Colors.ERROR);
             return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
 
@@ -82,7 +81,7 @@ export default {
 
         } catch (error) {
             console.error('Error in temprole command:', error);
-            const errorEmbed = new EmbedBuilder().setDescription('❌ Hubo un error al asignar el rol. Revisa la jerarquía de permisos.').setColor(0xFF0000);
+            const errorEmbed = new EmbedBuilder().setDescription('❌ Hubo un error al asignar el rol. Revisa la jerarquía de permisos.').setColor(Colors.ERROR);
             await interaction.editReply({ embeds: [errorEmbed], content: null });
         }
     },

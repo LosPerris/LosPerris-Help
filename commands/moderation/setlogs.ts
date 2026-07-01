@@ -1,6 +1,8 @@
-import { SlashCommandBuilder, PermissionFlagsBits, EmbedBuilder, ChannelType } from 'discord.js';
+import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, ChannelType } from 'discord.js';
 import db from '../../config/database';
 import config from '../../config/config';
+import { Permissions } from '../../utils/permissions';
+import { Colors } from '../../utils/colors';
 
 export default {
     category: '🛡️ Moderación',
@@ -16,6 +18,9 @@ export default {
         ),
 
     async execute(interaction: any) {
+        const member = Permissions.checkAdmin(interaction);
+        if (!member) return;
+
         await interaction.deferReply({ ephemeral: true });
 
         const channel = interaction.options.getChannel('canal');
@@ -26,12 +31,13 @@ export default {
             const embed = new EmbedBuilder()
                 .setTitle('✅ Canal de Logs Configurado')
                 .setDescription(`Todos los reportes de auditoría (mensajes borrados, cambios de roles, uniones a canales de voz) se enviarán a partir de ahora al canal ${channel}.`)
-                .setColor(config.COLOR_GENERAL);
+                .setColor(Colors.SUCCESS);
 
             await interaction.editReply({ embeds: [embed] });
         } catch (error) {
             console.error('Error configurando logs:', error);
-            await interaction.editReply({ content: '❌ Hubo un error al guardar la configuración en la base de datos.' });
+            const errorEmbed = new EmbedBuilder().setDescription('❌ Hubo un error al guardar la configuración en la base de datos.').setColor(Colors.ERROR);
+            await interaction.editReply({ embeds: [errorEmbed], content: null });
         }
     }
 };

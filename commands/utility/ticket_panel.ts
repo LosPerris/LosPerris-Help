@@ -1,5 +1,6 @@
 import { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits, MessageFlags  } from 'discord.js';
 import db from '../../config/database';
+import { Colors } from '../../utils/colors';
 
 export default {
     category: '🎫 Tickets',
@@ -27,10 +28,9 @@ export default {
     async execute(interaction: any, client: any) {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
-        // Límite de paneles (solo contamos los que tienen prefijo 'ticket_panel_')
         const panelCount = await db.countGuildConfigsByPrefix(interaction.guild.id, 'ticket_panel_');
         if (panelCount >= 3) {
-            const errorEmbed = new EmbedBuilder().setDescription('❌ Has alcanzado el límite máximo de **3 paneles de tickets activos** en este servidor. Borra los mensajes de paneles viejos usando `/ticket_list` para liberar espacio.').setColor(0xFF0000);
+            const errorEmbed = new EmbedBuilder().setDescription('❌ Has alcanzado el límite máximo de **3 paneles de tickets activos** en este servidor. Borra los mensajes de paneles viejos usando `/ticket_list` para liberar espacio.').setColor(Colors.ERROR);
             return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
 
@@ -42,7 +42,7 @@ export default {
 
         const hexRegex = /^#([0-9A-F]{3}){1,2}$/i;
         if (!hexRegex.test(color_embed)) {
-            const errorEmbed = new EmbedBuilder().setDescription('❌ Color inválido. Usa formato HEX (ej: #2ecc71).').setColor(0xFF0000);
+            const errorEmbed = new EmbedBuilder().setDescription('❌ Color inválido. Usa formato HEX (ej: #2ecc71).').setColor(Colors.ERROR);
             return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
 
@@ -70,26 +70,23 @@ export default {
                     .setStyle(ButtonStyle.Success)
             );
 
-        // Enviar el mensaje primero
         let msg;
         try {
             msg = await interaction.channel.send({ embeds: [embed], components: [row] });
         } catch (error: any) {
             console.error(error);
-            const errorEmbed = new EmbedBuilder().setDescription('❌ No se pudo enviar el panel. Revisa mis permisos.').setColor(0xFF0000);
+            const errorEmbed = new EmbedBuilder().setDescription('❌ No se pudo enviar el panel. Revisa mis permisos.').setColor(Colors.ERROR);
             return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
 
-        // Guardar configuración en Supabase
         try {
             await db.setGuildConfig(interaction.guild.id, `ticket_panel_${msg.id}`, JSON.stringify(config));
-            const successEmbed = new EmbedBuilder().setDescription('✅ Panel de tickets enviado correctamente.').setColor(0x00FF00);
+            const successEmbed = new EmbedBuilder().setDescription('✅ Panel de tickets enviado correctamente.').setColor(Colors.SUCCESS);
             await interaction.editReply({ embeds: [successEmbed], content: null });
         } catch (error: any) {
             console.error('Database Error:', error);
-            // Rollback: delete the message if DB save fails
             await msg.delete().catch(() => { });
-            const errorEmbed = new EmbedBuilder().setDescription('❌ Error de base de datos. El panel fue eliminado por seguridad.').setColor(0xFF0000);
+            const errorEmbed = new EmbedBuilder().setDescription('❌ Error de base de datos. El panel fue eliminado por seguridad.').setColor(Colors.ERROR);
             await interaction.editReply({ embeds: [errorEmbed], content: null });
         }
     }

@@ -1,7 +1,7 @@
 import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags  } from 'discord.js';
 import giveawaySystem from '../../utils/giveaways/giveawaySystem';
+import { Colors } from '../../utils/colors';
 
-// Función conversora de tiempo since we might not have 'ms' package installed
 function parseTime(input: any) {
     const regex = /^(\d+)(s|m|h|d)$/;
     const match = input.match(regex);
@@ -54,7 +54,7 @@ export default {
 
             const duration = parseTime(timeStr);
             if (!duration) {
-                const errorEmbed = new EmbedBuilder().setDescription('❌ Formato de tiempo inválido. Usa: 10s, 5m, 1h, 2d.').setColor(0xFF0000);
+                const errorEmbed = new EmbedBuilder().setDescription('❌ Formato de tiempo inválido. Usa: 10s, 5m, 1h, 2d.').setColor(Colors.ERROR);
                 return interaction.editReply({ embeds: [errorEmbed], content: null });
             }
 
@@ -64,14 +64,14 @@ export default {
             await interaction.deferReply({ flags: MessageFlags.Ephemeral });
             const msgId = interaction.options.getString('id');
             await giveawaySystem.endGiveaway(interaction.client, msgId);
-            const successEmbed = new EmbedBuilder().setDescription('✅ Proceso de finalización ejecutado.').setColor(0x00FF00);
+            const successEmbed = new EmbedBuilder().setDescription('✅ Proceso de finalización ejecutado.').setColor(Colors.SUCCESS);
             await interaction.editReply({ embeds: [successEmbed], content: null });
         }
         else if (subcommand === 'reroll') {
             await interaction.deferReply({ flags: MessageFlags.Ephemeral });
             const msgId = interaction.options.getString('id');
-            await giveawaySystem.endGiveaway(interaction.client, msgId, true); // true = reroll
-            const successEmbed = new EmbedBuilder().setDescription('✅ Reroll ejecutado.').setColor(0x00FF00);
+            await giveawaySystem.endGiveaway(interaction.client, msgId, true);
+            const successEmbed = new EmbedBuilder().setDescription('✅ Reroll ejecutado.').setColor(Colors.SUCCESS);
             await interaction.editReply({ embeds: [successEmbed], content: null });
         }
     }

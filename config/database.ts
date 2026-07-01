@@ -1,5 +1,6 @@
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import supabaseConfig from '../supabase/configSupabase';
+import config from './config';
 
 // Ensure Env Vars
 if (!supabaseConfig.isValid()) {
@@ -9,7 +10,6 @@ if (!supabaseConfig.isValid()) {
 class DatabaseManager {
     public supabase: SupabaseClient;
     private configCache: Map<string, { value: any, expires: number }> = new Map();
-    private readonly CACHE_TTL = 5 * 60 * 1000; // 5 minutos en memoria
 
     constructor() {
         this.supabase = createClient(supabaseConfig.url, supabaseConfig.key);
@@ -110,7 +110,7 @@ class DatabaseManager {
         if (error) {
             console.error('Error setting guild config:', error);
         } else {
-            this.configCache.set(`${guildId}_${key}`, { value, expires: Date.now() + this.CACHE_TTL });
+            this.configCache.set(`${guildId}_${key}`, { value, expires: Date.now() + config.CACHE_TTL });
         }
     }
 
@@ -132,7 +132,7 @@ class DatabaseManager {
         if (error) return null;
         
         const value = data ? data.config_value : null;
-        this.configCache.set(cacheKey, { value, expires: Date.now() + this.CACHE_TTL });
+        this.configCache.set(cacheKey, { value, expires: Date.now() + config.CACHE_TTL });
         return value;
     }
 
@@ -520,6 +520,41 @@ class DatabaseManager {
         const { data, error } = await query;
         if (error) { console.error('Error getting mod actions:', error); return []; }
         return data || [];
+    }
+
+    // --- Temp Voice Channels ---
+    async addTempVoiceChannel(guildId: string, channelId: string, ownerId: string) {
+        const { error } = await this.supabase
+            .from('temp_voice_channels')
+            .upsert({ guild_id: guildId, channel_id: channelId, owner_id: ownerId, created_at: Date.now() });
+        if (error) console.error('Error adding temp voice channel:', error);
+    }
+
+    async removeTempVoiceChannel(channelId: string) {
+        const { error } = await this.supabase
+            .from('temp_voice_channels')
+            .delete()
+            .eq('channel_id', channelId);
+        if (error) console.error('Error removing temp voice channel:', error);
+    }
+
+    async getTempVoiceChannels(guildId: string): Promise<any[]> {
+        const { data, error } = await this.supabase
+            .from('temp_voice_channels')
+            .select('*')
+            .eq('guild_id', guildId);
+        if (error) { console.error('Error getting temp voice channels:', error); return []; }
+        return data || [];
+    }
+
+    async isTempVoiceChannel(channelId: string): Promise<boolean> {
+        const { data, error } = await this.supabase
+            .from('temp_voice_channels')
+            .select('channel_id')
+            .eq('channel_id', channelId)
+            .single();
+        if (error) return false;
+        return !!data;
     }
 }
 
