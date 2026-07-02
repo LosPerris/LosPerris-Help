@@ -1,6 +1,8 @@
 import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags  } from 'discord.js';
 import config from '../../config/config';
 import { Permissions } from '../../utils/permissions';
+import { Colors } from '../../utils/colors';
+import { t } from '../../utils/i18n';
 
 export default {
     data: new SlashCommandBuilder()
@@ -19,8 +21,8 @@ export default {
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
 
     async execute(interactionOrMessage: any, ...args: any[]) {
-        // Verificación de permisos
-        const member = Permissions.checkMod(interactionOrMessage);
+        const guildId = interactionOrMessage.guildId || interactionOrMessage.guild?.id || 'es';
+        const member = await Permissions.checkMod(interactionOrMessage);
         if (!member) return;
 
         let cantidad;
@@ -51,9 +53,13 @@ export default {
                     deletedCount = deleted.size;
                 }
 
+                const targetStr = targetUser
+                    ? await t(guildId, 'commands.purge.successDescTarget', { target: targetUser.toString() })
+                    : '';
+
                 const embed = new EmbedBuilder()
-                    .setTitle('🧹 Mensajes eliminados')
-                    .setDescription(`Se eliminaron **${deletedCount} mensajes** ${targetUser ? `de ${targetUser} ` : ''}por ${user}.`)
+                    .setTitle(await t(guildId, 'commands.purge.successTitle'))
+                    .setDescription(await t(guildId, 'commands.purge.successDesc', { count: deletedCount, target: targetStr, user: user.toString() }))
                     .setColor(config.COLOR_GENERAL);
 
                 await interactionOrMessage.editReply({ embeds: [embed] });
@@ -61,9 +67,9 @@ export default {
             } catch (error: any) {
                 console.error('Error purging messages:', error);
                 const embed = new EmbedBuilder()
-                    .setTitle('❌ Error')
-                    .setDescription('No pude eliminar los mensajes. Puede que sean muy antiguos (más de 14 días).')
-                    .setColor(0xFF0000);
+                    .setTitle(await t(guildId, 'commands.purge.errTitle'))
+                    .setDescription(await t(guildId, 'commands.purge.errOldMessages'))
+                    .setColor(Colors.ERROR);
                 await interactionOrMessage.editReply({ embeds: [embed] });
             }
         } else {
@@ -74,7 +80,7 @@ export default {
             user = message.author;
 
             if (!cantidad || cantidad < 1 || cantidad > config.PURGE_LIMIT) {
-                return message.reply({ embeds: [Permissions.noPermissionEmbed(`Especifica un número entre 1 y ${config.PURGE_LIMIT}.`)] });
+                return message.reply({ embeds: [Permissions.noPermissionEmbed(await t(guildId, 'commands.purge.errInvalidAmount', { limit: config.PURGE_LIMIT }))] });
             }
 
             try {
@@ -95,16 +101,20 @@ export default {
                     const deleted = await message.channel.bulkDelete(cantidad, true);
                     deletedCount = deleted.size;
                 }
-                
+
+                const targetStr = targetUser
+                    ? await t(guildId, 'commands.purge.successShortTarget', { target: targetUser.toString() })
+                    : '';
+
                 const embed = new EmbedBuilder()
-                    .setDescription(`🧹 Se eliminaron ${deletedCount} mensajes${targetUser ? ` de ${targetUser}` : ''}.`)
+                    .setDescription(await t(guildId, 'commands.purge.successShort', { count: deletedCount, target: targetStr }))
                     .setColor(config.COLOR_GENERAL);
                 const reply = await message.channel.send({ embeds: [embed] });
 
                 setTimeout(() => reply.delete().catch(() => { }), 5000);
             } catch (error: any) {
                 console.error('Error purging messages:', error);
-                message.channel.send({ embeds: [Permissions.noPermissionEmbed('No pude eliminar los mensajes (¿Son mayores a 14 días?).')] });
+                message.channel.send({ embeds: [Permissions.noPermissionEmbed(await t(guildId, 'commands.purge.errPrefixOld'))] });
             }
         }
     },

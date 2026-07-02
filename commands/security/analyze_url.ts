@@ -2,6 +2,7 @@ import { SlashCommandBuilder, EmbedBuilder, MessageFlags } from 'discord.js';
 import config from '../../config/config';
 import axios from 'axios';
 import { Colors } from '../../utils/colors';
+import { t } from '../../utils/i18n';
 
 export default {
     data: new SlashCommandBuilder()
@@ -14,12 +15,13 @@ export default {
     cooldown: 10,
 
     async execute(interaction: any, client: any) {
+        const guildId = interaction.guildId;
         const url = interaction.options.getString('url');
 
         try {
             new URL(url);
         } catch (error: any) {
-            const errorEmbed = new EmbedBuilder().setDescription('❌ La URL proporcionada no es válida. Asegúrate de incluir http:// o https://').setColor(Colors.ERROR);
+            const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.analyze_url.errInvalidUrl')).setColor(Colors.ERROR);
             return interaction.reply({
                 embeds: [errorEmbed],
                 flags: MessageFlags.Ephemeral
@@ -29,7 +31,7 @@ export default {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
         if (!config.VIRUSTOTAL_KEY) {
-            const errorEmbed = new EmbedBuilder().setDescription('❌ La API Key de VirusTotal no está configurada.').setColor(Colors.ERROR);
+            const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.analyze_url.errNoApiKey')).setColor(Colors.ERROR);
             return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
 
@@ -50,7 +52,7 @@ export default {
                             'Content-Type': 'application/x-www-form-urlencoded'
                         }
                     });
-                    const infoEmbed = new EmbedBuilder().setDescription('⏳ Esta URL es nueva para VirusTotal y ha sido enviada a analizar. Por favor, intenta de nuevo en un minuto.').setColor(Colors.INFO);
+                    const infoEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.analyze_url.pending')).setColor(Colors.INFO);
                     return interaction.editReply({ embeds: [infoEmbed], content: null });
                 }
                 throw error;
@@ -61,30 +63,30 @@ export default {
             const maliciousCount = stats.malicious + stats.suspicious;
 
             const embed = new EmbedBuilder()
-                .setTitle('🔍 Análisis de VirusTotal')
+                .setTitle(await t(guildId, 'commands.analyze_url.title'))
                 .setURL(`https://www.virustotal.com/gui/url/${urlId}`)
-                .setDescription(`**URL:** ${url}`)
+                .setDescription(await t(guildId, 'commands.analyze_url.urlLabel', { url }))
                 .setColor(maliciousCount > 0 ? Colors.ERROR : Colors.SUCCESS)
                 .addFields(
-                    { name: '🚩 Detecciones', value: `**${maliciousCount}** / ${total} motores marcaron esto como peligroso`, inline: true },
-                    { name: '🛡️ Estado', value: maliciousCount > 0 ? '❌ Peligroso' : '✅ Seguro', inline: true },
+                    { name: await t(guildId, 'commands.analyze_url.detections'), value: await t(guildId, 'commands.analyze_url.detectionsValue', { count: maliciousCount, total }), inline: true },
+                    { name: await t(guildId, 'commands.analyze_url.status'), value: maliciousCount > 0 ? await t(guildId, 'commands.analyze_url.statusDanger') : await t(guildId, 'commands.analyze_url.statusSafe'), inline: true },
                     {
-                        name: '📊 Detalles', value: [
-                            `✅ Limpios: ${stats.harmless}`,
-                            `🚨 Maliciosos: ${stats.malicious}`,
-                            `⚠️ Sospechosos: ${stats.suspicious}`,
-                            `❓ No detectados: ${stats.undetected}`
+                        name: await t(guildId, 'commands.analyze_url.details'), value: [
+                            await t(guildId, 'commands.analyze_url.detailClean', { count: stats.harmless }),
+                            await t(guildId, 'commands.analyze_url.detailMalicious', { count: stats.malicious }),
+                            await t(guildId, 'commands.analyze_url.detailSuspicious', { count: stats.suspicious }),
+                            await t(guildId, 'commands.analyze_url.detailUndetected', { count: stats.undetected })
                         ].join('\n'), inline: false
                     }
                 )
-                .setFooter({ text: 'Análisis proporcionado por VirusTotal' })
+                .setFooter({ text: await t(guildId, 'commands.analyze_url.footer') })
                 .setTimestamp();
 
             return interaction.editReply({ embeds: [embed] });
 
         } catch (error: any) {
             console.error('VirusTotal URL Error:', error.response?.data || error.message);
-            const errorEmbed = new EmbedBuilder().setDescription('❌ Hubo un error al conectar con la API de VirusTotal.').setColor(Colors.ERROR);
+            const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.analyze_url.errGeneric')).setColor(Colors.ERROR);
             return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
     },

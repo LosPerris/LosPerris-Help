@@ -1,33 +1,28 @@
-import { Message, Client, Collection } from 'discord.js';
+import { Message, Collection } from 'discord.js';
 import config from '../config/config';
 import { handleAntiSpam } from './antiSpam';
+import { handleIncomingMessage } from '../utils/voice/ttsSystem';
+import { t } from '../utils/i18n';
 
 export default {
     name: 'messageCreate',
-    async execute(message: Message, client: any) {
-        // Ignorar bots
+    async execute(client: any, message: Message) {
         if (message.author.bot) return;
 
-        // --- Anti-Spam ---
         await handleAntiSpam(client, message);
 
-        // --- TTS Auto-Read Hook ---
-        const { handleIncomingMessage } = require('../utils/voice/ttsSystem');
         if (await handleIncomingMessage(message)) return;
 
-        // Verificar si el mensaje empieza con el prefijo
         if (!message.content.startsWith(config.PREFIX)) return;
 
-        // Extraer comando y argumentos
         const args = message.content.slice(config.PREFIX.length).trim().split(/ +/);
         const commandName = args.shift()?.toLowerCase();
         if (!commandName) return;
 
-        // Obtener comando
         const command = client.commands.get(commandName);
         if (!command) return;
 
-        // --- Cooldown Logic ---
+        const guildId = message.guild?.id || 'es';
         const { cooldowns } = client;
         if (!cooldowns.has(command.name)) {
             cooldowns.set(command.name, new Collection());
@@ -43,13 +38,12 @@ export default {
 
             if (now < expirationTime) {
                 const expiredTimestamp = Math.round(expirationTime / 1000);
-                return message.reply(`⏳ Por favor espera, estás en cooldown para el comando \`${command.name}\`. Podrás usarlo de nuevo <t:${expiredTimestamp}:R>.`).catch(() => null);
+                return message.reply(await t(guildId, 'errors.cooldownCommand', { command: command.name, timestamp: expiredTimestamp })).catch(() => null);
             }
         }
 
         timestamps.set(message.author.id, now);
         setTimeout(() => timestamps.delete(message.author.id), cooldownAmount);
-        // ---------------------
 
         try {
             await command.execute(message, args, client);
@@ -57,7 +51,7 @@ export default {
             console.error(`Error executing command ${commandName}:`, error);
 
             if (message.channel) {
-                message.reply('❌ Hubo un error al ejecutar ese comando.').catch(console.error);
+                message.reply(await t(guildId, 'errors.generic')).catch(console.error);
             }
         }
     }

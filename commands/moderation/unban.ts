@@ -2,6 +2,7 @@ import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags  }
 import db from '../../config/database';
 import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
+import { t } from '../../utils/i18n';
 
 export default {
     category: '🛡️ Moderación',
@@ -21,6 +22,7 @@ export default {
 
     async autocomplete(interaction: any) {
         const focusedValue = interaction.options.getFocused();
+        const guildId = interaction.guildId;
 
         try {
             const bans = await interaction.guild.bans.fetch();
@@ -32,7 +34,10 @@ export default {
                 .slice(0, 25);
 
             await interaction.respond(
-                filtered.map((ban: any) => ({ name: `${ban.user.tag} (Razon: ${ban.reason || 'N/A'})`, value: ban.user.id }))
+                await Promise.all(filtered.map(async (ban: any) => ({
+                    name: `${ban.user.tag} (${await t(guildId, 'commands.unban.autocompleteReason', { reason: ban.reason || 'N/A' })})`,
+                    value: ban.user.id
+                })))
             );
         } catch (error: any) {
             console.error('Error in unban autocomplete:', error);
@@ -41,11 +46,12 @@ export default {
     },
 
     async execute(interaction: any, client: any) {
-        const member = Permissions.checkMod(interaction);
+        const guildId = interaction.guildId;
+        const member = await Permissions.checkMod(interaction);
         if (!member) return;
 
         const userId = interaction.options.getString('userid');
-        const razon = interaction.options.getString('razon') || 'No especificada';
+        const razon = interaction.options.getString('razon') || await t(guildId, 'commands.unban.noReason');
 
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
@@ -54,9 +60,9 @@ export default {
             await db.addModAction('unban', interaction.guildId, userId, interaction.user.id, razon);
             
             const successEmbed = new EmbedBuilder()
-                .setTitle('✅ Usuario desbaneado')
-                .setDescription(`El usuario con ID \`${userId}\` ha sido desbaneado.`)
-                .addFields({ name: 'Razón', value: razon, inline: false })
+                .setTitle(await t(guildId, 'commands.unban.successTitle'))
+                .setDescription(await t(guildId, 'commands.unban.successDesc', { userId }))
+                .addFields({ name: await t(guildId, 'commands.unban.reasonLabel'), value: razon, inline: false })
                 .setColor(Colors.SUCCESS);
             
             await interaction.editReply({ embeds: [successEmbed] });
@@ -64,7 +70,7 @@ export default {
         } catch (error: any) {
             console.error('Error in unban command:', error);
             const errorEmbed = new EmbedBuilder()
-                .setDescription('❌ No se pudo desbanear al usuario. Puede que el ID sea inválido o el usuario no esté baneado.')
+                .setDescription(await t(guildId, 'commands.unban.errGeneric'))
                 .setColor(Colors.ERROR);
             
             await interaction.editReply({ embeds: [errorEmbed], content: null });

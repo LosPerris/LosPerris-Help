@@ -1,8 +1,8 @@
 import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags } from 'discord.js';
-import config from '../../config/config';
 import db from '../../config/database';
 import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
+import { t } from '../../utils/i18n';
 
 export default {
     data: new SlashCommandBuilder()
@@ -15,19 +15,22 @@ export default {
     async execute(interaction: any, client: any) {
         if (!interaction.isChatInputCommand?.()) return;
 
-        const member = Permissions.checkAdmin(interaction);
+        const guildId = interaction.guild.id;
+        const member = await Permissions.checkAdmin(interaction);
         if (!member) return;
 
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
         const targetUser = interaction.options.getUser('moderador');
-        const guildId = interaction.guild.id;
 
         try {
             const actions = await db.getModActions(guildId, targetUser?.id);
 
             if (actions.length === 0) {
-                const embed = new EmbedBuilder().setDescription('📊 No hay acciones de moderación registradas' + (targetUser ? ` para ${targetUser.tag}` : ' en este servidor') + '.').setColor(Colors.SUCCESS);
+                const target = targetUser
+                    ? await t(guildId, 'commands.modstats.emptyTarget', { user: targetUser.tag })
+                    : await t(guildId, 'commands.modstats.emptyServer');
+                const embed = new EmbedBuilder().setDescription(await t(guildId, 'commands.modstats.empty', { target })).setColor(Colors.SUCCESS);
                 return interaction.editReply({ embeds: [embed], content: null });
             }
 
@@ -41,15 +44,15 @@ export default {
                 .setTimestamp();
 
             if (targetUser) {
-                embed.setTitle(`📊 Estadísticas de ${targetUser.tag}`)
+                embed.setTitle(await t(guildId, 'commands.modstats.userTitle', { user: targetUser.tag }))
                     .setThumbnail(targetUser.displayAvatarURL())
-                    .setDescription(`Historial de acciones de moderación en **${interaction.guild.name}**`)
+                    .setDescription(await t(guildId, 'commands.modstats.userDesc', { guild: interaction.guild.name }))
                     .addFields(
-                        { name: '🔨 Baneos', value: (counts['ban'] || 0).toString(), inline: true },
-                        { name: '🚪 Kicks', value: (counts['kick'] || 0).toString(), inline: true },
-                        { name: '⚠️ Warns', value: (counts['warn'] || 0).toString(), inline: true },
-                        { name: '🔇 Timeouts', value: (counts['timeout'] || 0).toString(), inline: true },
-                        { name: '📋 Total de acciones', value: actions.length.toString(), inline: true }
+                        { name: await t(guildId, 'commands.modstats.bans'), value: (counts['ban'] || 0).toString(), inline: true },
+                        { name: await t(guildId, 'commands.modstats.kicks'), value: (counts['kick'] || 0).toString(), inline: true },
+                        { name: await t(guildId, 'commands.modstats.warns'), value: (counts['warn'] || 0).toString(), inline: true },
+                        { name: await t(guildId, 'commands.modstats.timeouts'), value: (counts['timeout'] || 0).toString(), inline: true },
+                        { name: await t(guildId, 'commands.modstats.totalActions'), value: actions.length.toString(), inline: true }
                     );
             } else {
                 const modCount: Record<string, number> = {};
@@ -61,19 +64,21 @@ export default {
                     .sort((a, b) => b[1] - a[1])
                     .slice(0, 5);
 
-                const topModsList = topMods
-                    .map(([id, count], i) => `${i + 1}. <@${id}> — **${count}** acciones`)
-                    .join('\n');
+                const topModsList = (await Promise.all(
+                    topMods.map(([id, count], i) =>
+                        t(guildId, 'commands.modstats.topModEntry', { index: i + 1, id, count })
+                    )
+                )).join('\n');
 
-                embed.setTitle(`📊 Estadísticas de Moderación — ${interaction.guild.name}`)
+                embed.setTitle(await t(guildId, 'commands.modstats.serverTitle', { guild: interaction.guild.name }))
                     .setThumbnail(interaction.guild.iconURL() || null)
                     .addFields(
-                        { name: '🔨 Baneos', value: (counts['ban'] || 0).toString(), inline: true },
-                        { name: '🚪 Kicks', value: (counts['kick'] || 0).toString(), inline: true },
-                        { name: '⚠️ Warns', value: (counts['warn'] || 0).toString(), inline: true },
-                        { name: '🔇 Timeouts', value: (counts['timeout'] || 0).toString(), inline: true },
-                        { name: '📋 Total de acciones', value: actions.length.toString(), inline: true },
-                        { name: '🏆 Top Moderadores', value: topModsList || 'Sin datos', inline: false }
+                        { name: await t(guildId, 'commands.modstats.bans'), value: (counts['ban'] || 0).toString(), inline: true },
+                        { name: await t(guildId, 'commands.modstats.kicks'), value: (counts['kick'] || 0).toString(), inline: true },
+                        { name: await t(guildId, 'commands.modstats.warns'), value: (counts['warn'] || 0).toString(), inline: true },
+                        { name: await t(guildId, 'commands.modstats.timeouts'), value: (counts['timeout'] || 0).toString(), inline: true },
+                        { name: await t(guildId, 'commands.modstats.totalActions'), value: actions.length.toString(), inline: true },
+                        { name: await t(guildId, 'commands.modstats.topMods'), value: topModsList || await t(guildId, 'commands.modstats.noData'), inline: false }
                     );
             }
 
@@ -81,7 +86,7 @@ export default {
 
         } catch (error) {
             console.error('Error in modstats command:', error);
-            const errorEmbed = new EmbedBuilder().setDescription('❌ Hubo un error al obtener las estadísticas.').setColor(Colors.ERROR);
+            const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.modstats.errGeneric')).setColor(Colors.ERROR);
             await interaction.editReply({ embeds: [errorEmbed], content: null });
         }
     },

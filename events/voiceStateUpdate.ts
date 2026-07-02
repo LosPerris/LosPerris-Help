@@ -9,7 +9,7 @@ const userCooldowns = new Set<string>();
 
 export default {
     name: 'voiceStateUpdate',
-    async execute(oldState: VoiceState, newState: VoiceState, client: Client) {
+    async execute(client: Client, oldState: VoiceState, newState: VoiceState) {
         // --- 1. USUARIO SE UNE A UN CANAL ---
         if (newState.channelId && newState.channelId !== oldState.channelId) {
             const guildId = newState.guild.id;
@@ -51,10 +51,13 @@ export default {
                     await channel.delete().catch((e) => console.error('Error deleting temp channel:', e));
                     await db.removeTempVoiceChannel(channel.id);
                 } 
-                // Fallback seguro: Si el bot se reinició y perdió el registro en RAM, 
+                // Fallback seguro: Si el bot se reinició y perdió el registro en BD/RAM,
                 // pero el canal pertenece a la categoría correcta y su nombre encaja.
                 else if (categoryId && channel.parentId === categoryId && channel.name.startsWith('🔊 Sala de')) {
-                    await channel.delete().catch((e) => console.error('Error deleting orphan channel:', e));
+                    const triggerChannelId = await db.getGuildConfig(oldState.guild.id, 'temp_voice_trigger');
+                    if (channel.id !== triggerChannelId) {
+                        await channel.delete().catch((e) => console.error('Error deleting orphan channel:', e));
+                    }
                 }
             }
         }

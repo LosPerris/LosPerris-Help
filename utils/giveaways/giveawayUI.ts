@@ -1,5 +1,7 @@
 import { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import config from '../../config/config';
+import { Colors } from '../colors';
+import { t } from '../i18n';
 
 export interface GiveawayData {
     prize: string;
@@ -8,102 +10,103 @@ export interface GiveawayData {
     winners_count: number;
     participants?: string[];
     required_role_id?: string;
+    guild_id?: string; // added this so UI knows the guild if passed inside data
 }
 
 export const giveawayUI = {
-    getGiveawayEmbed: (data: GiveawayData) => {
+    getGiveawayEmbed: async (guildId: string, data: GiveawayData) => {
         const endTimestamp = Math.floor(data.end_time / 1000);
         const participantCount = data.participants ? data.participants.length : 0;
-        const roleReqText = data.required_role_id ? `\nRequisito: <@&${data.required_role_id}>` : '';
+        const roleReqText = data.required_role_id ? await t(guildId, 'giveaways.reqRole', { role: data.required_role_id }) : '';
 
         return new EmbedBuilder()
-            .setTitle('🎉 ¡NUEVO SORTEO! 🎉')
-            .setDescription(`**Premio:** ${data.prize}\n\nTermina: <t:${endTimestamp}:R>\nAnfitrión: <@${data.host_id}>\nGanadores: **${data.winners_count}**${roleReqText}\n\n¡Reacciona con el botón para participar!`)
-            .addFields({ name: 'Participantes', value: `${participantCount}`, inline: true })
-            .setColor(config.COLOR_GENERAL as any || 'Red')
+            .setTitle(await t(guildId, 'giveaways.newTitle'))
+            .setDescription(await t(guildId, 'giveaways.newDesc', { prize: data.prize, end: endTimestamp, host: data.host_id, winners: data.winners_count, req: roleReqText }))
+            .addFields({ name: await t(guildId, 'giveaways.participants'), value: `${participantCount}`, inline: true })
+            .setColor(Colors.GENERAL)
             .setThumbnail('https://cdn-icons-png.flaticon.com/512/4213/4213958.png')
-            .setFooter({ text: 'LosPerris - Giveaway System' })
+            .setFooter({ text: await t(guildId, 'giveaways.footer') })
             .setTimestamp(data.end_time);
     },
 
-    getGiveawayEndedEmbed: (data: GiveawayData, winners: string[]) => {
-        const winnerMentions = winners.length > 0 ? winners.map(id => `<@${id}>`).join(', ') : 'Nadie (Sin participantes)';
+    getGiveawayEndedEmbed: async (guildId: string, data: GiveawayData, winners: string[]) => {
+        const winnerMentions = winners.length > 0 ? winners.map(id => `<@${id}>`).join(', ') : await t(guildId, 'giveaways.noWinners');
 
         return new EmbedBuilder()
-            .setTitle('🎉 ¡SORTEO FINALIZADO! 🎉')
-            .setDescription(`**Premio:** ${data.prize}\n\n**Ganadores:** ${winnerMentions}\n\nAnfitrión: <@${data.host_id}>`)
+            .setTitle(await t(guildId, 'giveaways.endedTitle'))
+            .setDescription(await t(guildId, 'giveaways.endedDesc', { prize: data.prize, winners: winnerMentions, host: data.host_id }))
             .setColor('Grey')
-            .setFooter({ text: 'LosPerris - Sorteo finalizado' })
+            .setFooter({ text: await t(guildId, 'giveaways.endedFooter') })
             .setTimestamp();
     },
 
-    getJoinButton() {
+    getJoinButton: async (guildId: string) => {
         const row = new ActionRowBuilder<ButtonBuilder>()
             .addComponents(
                 new ButtonBuilder()
                     .setCustomId('giveaway_join')
-                    .setLabel('Participar 🎉')
+                    .setLabel(await t(guildId, 'giveaways.btnJoin'))
                     .setStyle(ButtonStyle.Success)
             );
         return row;
     },
 
-    getActiveGiveawayComponents(messageId: string) {
+    getActiveGiveawayComponents: async (guildId: string, messageId: string) => {
         const row = new ActionRowBuilder<ButtonBuilder>()
             .addComponents(
                 new ButtonBuilder()
                     .setCustomId('giveaway_join')
-                    .setLabel('Participar / Salir')
+                    .setLabel(await t(guildId, 'giveaways.btnJoinLeave'))
                     .setStyle(ButtonStyle.Success),
                 new ButtonBuilder()
                     .setCustomId(`giveaway_list_${messageId}`)
-                    .setLabel('📜 Lista')
+                    .setLabel(await t(guildId, 'giveaways.btnList'))
                     .setStyle(ButtonStyle.Secondary),
                 new ButtonBuilder()
                     .setCustomId(`giveaway_force_end_${messageId}`)
-                    .setLabel('Finalizar 🛑')
+                    .setLabel(await t(guildId, 'giveaways.btnEnd'))
                     .setStyle(ButtonStyle.Danger)
             );
         return [row];
     },
 
-    getEndedGiveawayComponents(messageId: string) {
+    getEndedGiveawayComponents: async (guildId: string, messageId: string) => {
         const row = new ActionRowBuilder<ButtonBuilder>()
             .addComponents(
                 new ButtonBuilder()
                     .setCustomId(`giveaway_reroll_${messageId}`)
-                    .setLabel('Reroll 🎲')
+                    .setLabel(await t(guildId, 'giveaways.btnReroll'))
                     .setStyle(ButtonStyle.Primary),
                 new ButtonBuilder()
                     .setCustomId(`giveaway_close_panel_${messageId}`)
-                    .setLabel('Cerrar Sorteo 🔒')
+                    .setLabel(await t(guildId, 'giveaways.btnClose'))
                     .setStyle(ButtonStyle.Secondary)
             );
         return [row];
     },
 
-    getDisabledHostPanel: () => {
+    getDisabledHostPanel: async (guildId: string) => {
         const embed = new EmbedBuilder()
-            .setTitle('🛡️ Panel de Control (Cerrado)')
-            .setDescription('Este panel ha sido cerrado manualmente o ha expirado.\nYa no se pueden realizar acciones.')
+            .setTitle(await t(guildId, 'giveaways.panelClosedTitle'))
+            .setDescription(await t(guildId, 'giveaways.panelClosedDesc'))
             .setColor('Grey');
 
         const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
             new ButtonBuilder()
                 .setCustomId('disabled_1')
-                .setLabel('Finalizar')
+                .setLabel(await t(guildId, 'giveaways.btnEnd').then(l => l.replace(' 🛑',''))) // small hack for disabled btn
                 .setEmoji('🛑')
                 .setStyle(ButtonStyle.Danger)
                 .setDisabled(true),
             new ButtonBuilder()
                 .setCustomId('disabled_2')
-                .setLabel('Reroll')
+                .setLabel(await t(guildId, 'giveaways.btnReroll').then(l => l.replace(' 🎲','')))
                 .setEmoji('🎲')
                 .setStyle(ButtonStyle.Secondary)
                 .setDisabled(true),
             new ButtonBuilder()
                 .setCustomId('disabled_3')
-                .setLabel('Cerrado')
+                .setLabel(await t(guildId, 'giveaways.btnClosed'))
                 .setEmoji('🔒')
                 .setStyle(ButtonStyle.Secondary)
                 .setDisabled(true)

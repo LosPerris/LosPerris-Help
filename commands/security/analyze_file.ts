@@ -3,6 +3,7 @@ import config from '../../config/config';
 import axios from 'axios';
 import crypto from 'crypto';
 import { Colors } from '../../utils/colors';
+import { t } from '../../utils/i18n';
 
 export default {
     data: new SlashCommandBuilder()
@@ -14,17 +15,18 @@ export default {
                 .setRequired(true)),
 
     async execute(interaction: any, client: any) {
+        const guildId = interaction.guildId;
         const archivo = interaction.options.getAttachment('archivo');
 
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
         if (!config.VIRUSTOTAL_KEY) {
-            const errorEmbed = new EmbedBuilder().setDescription('❌ La API Key de VirusTotal no está configurada.').setColor(Colors.ERROR);
+            const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.analyze_file.errNoApiKey')).setColor(Colors.ERROR);
             return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
 
         if (archivo.size > 32 * 1024 * 1024) {
-            const errorEmbed = new EmbedBuilder().setDescription('❌ El archivo es demasiado grande (>32MB). VirusTotal solo acepta archivos más pequeños en su API pública.').setColor(Colors.ERROR);
+            const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.analyze_file.errTooLarge')).setColor(Colors.ERROR);
             return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
 
@@ -40,7 +42,7 @@ export default {
                 vtData = response.data.data.attributes;
             } catch (error: any) {
                 if (error.response?.status === 404) {
-                    const warnEmbed = new EmbedBuilder().setDescription('🛡️ El archivo no se encuentra en la base de datos de VirusTotal. Esto suele significar que es un archivo nuevo o muy poco común. ¡Ten precaución!').setColor(Colors.WARNING);
+                    const warnEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.analyze_file.notInDb')).setColor(Colors.WARNING);
                     return interaction.editReply({ embeds: [warnEmbed], content: null });
                 }
                 throw error;
@@ -49,32 +51,33 @@ export default {
             const stats = vtData.last_analysis_stats;
             const total = stats.harmless + stats.malicious + stats.suspicious + stats.undetected + stats.timeout;
             const maliciousCount = stats.malicious + stats.suspicious;
+            const unknown = await t(guildId, 'common.unknown');
 
             const embed = new EmbedBuilder()
-                .setTitle('🔍 Resultados de VirusTotal')
+                .setTitle(await t(guildId, 'commands.analyze_file.title'))
                 .setURL(`https://www.virustotal.com/gui/file/${hash}`)
-                .setDescription(`**Archivo:** ${archivo.name}`)
+                .setDescription(await t(guildId, 'commands.analyze_file.fileLabel', { name: archivo.name }))
                 .setColor(maliciousCount > 0 ? Colors.ERROR : Colors.SUCCESS)
                 .addFields(
-                    { name: '🚩 Detecciones', value: `**${maliciousCount}** / ${total} motores detectaron peligro`, inline: true },
-                    { name: '🛡️ Estado', value: maliciousCount > 0 ? '❌ Peligroso' : '✅ Seguro', inline: true },
+                    { name: await t(guildId, 'commands.analyze_file.detections'), value: await t(guildId, 'commands.analyze_file.detectionsValue', { count: maliciousCount, total }), inline: true },
+                    { name: await t(guildId, 'commands.analyze_file.status'), value: maliciousCount > 0 ? await t(guildId, 'commands.analyze_file.statusDanger') : await t(guildId, 'commands.analyze_file.statusSafe'), inline: true },
                     {
-                        name: '📊 Detalles', value: [
-                            `✅ Limpios: ${stats.harmless}`,
-                            `🚨 Maliciosos: ${stats.malicious}`,
-                            `⚠️ Sospechosos: ${stats.suspicious}`,
-                            `📦 Tipo: ${vtData.type_description || 'Desconocido'}`
+                        name: await t(guildId, 'commands.analyze_file.details'), value: [
+                            await t(guildId, 'commands.analyze_file.detailClean', { count: stats.harmless }),
+                            await t(guildId, 'commands.analyze_file.detailMalicious', { count: stats.malicious }),
+                            await t(guildId, 'commands.analyze_file.detailSuspicious', { count: stats.suspicious }),
+                            await t(guildId, 'commands.analyze_file.detailType', { type: vtData.type_description || unknown })
                         ].join('\n'), inline: false
                     }
                 )
-                .setFooter({ text: 'Hash SHA-256: ' + hash.substring(0, 16) + '...' })
+                .setFooter({ text: await t(guildId, 'commands.analyze_file.footer', { hash: hash.substring(0, 16) }) })
                 .setTimestamp();
 
             return interaction.editReply({ embeds: [embed] });
 
         } catch (error: any) {
             console.error('VirusTotal File Error:', error.response?.data || error.message);
-            const errorEmbed = new EmbedBuilder().setDescription('❌ Hubo un error al procesar el archivo o conectar con VirusTotal.').setColor(Colors.ERROR);
+            const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.analyze_file.errGeneric')).setColor(Colors.ERROR);
             return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
     },

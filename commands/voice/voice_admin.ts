@@ -1,6 +1,7 @@
 import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, ChannelType, MessageFlags } from 'discord.js';
 import db from '../../config/database';
-import config from '../../config/config';
+import { t } from '../../utils/i18n';
+import { Colors } from '../../utils/colors';
 
 export default {
     category: '🗣️ Voz',
@@ -32,8 +33,10 @@ export default {
         ),
 
     async execute(interaction: any) {
+        const guildId = interaction.guildId;
+
         if (!interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) {
-            return interaction.reply({ content: '❌ Necesitas ser Administrador para usar esto.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: await t(guildId, 'common.onlyAdmin'), flags: MessageFlags.Ephemeral });
         }
         await interaction.deferReply();
 
@@ -42,9 +45,9 @@ export default {
             await db.setGuildConfig(interaction.guildId, 'tts_text_channel', canalTexto.id);
 
             const embed = new EmbedBuilder()
-                .setTitle('⚙️ Canal de Texto Configurado')
-                .setDescription(`El bot ahora vigilará y leerá todos los mensajes enviados en ${canalTexto}.`)
-                .setColor(config.COLOR_GENERAL);
+                .setTitle(await t(guildId, 'commands.voice_admin.textChannelSet'))
+                .setDescription(await t(guildId, 'commands.voice_admin.textChannelConfigured', { channel: canalTexto.toString() }))
+                .setColor(Colors.SUCCESS);
             
             await interaction.editReply({ embeds: [embed] });
         } else if (interaction.options.getSubcommand() === 'canal_voz') {
@@ -52,9 +55,9 @@ export default {
             await db.setGuildConfig(interaction.guildId, 'tts_voice_channel', canalVoz.id);
 
             const embed = new EmbedBuilder()
-                .setTitle('⚙️ Canal de Voz Configurado')
-                .setDescription(`El bot ahora se conectará automáticamente a ${canalVoz} cuando se active el TTS.`)
-                .setColor(config.COLOR_GENERAL);
+                .setTitle(await t(guildId, 'commands.voice_admin.voiceChannelSet'))
+                .setDescription(await t(guildId, 'commands.voice_admin.voiceChannelConfigured', { channel: canalVoz.toString() }))
+                .setColor(Colors.SUCCESS);
             
             await interaction.editReply({ embeds: [embed] });
         }

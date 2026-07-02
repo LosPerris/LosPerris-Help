@@ -1,4 +1,4 @@
-import { REST, Routes, ActivityType, Events, Client } from 'discord.js';
+import { ActivityType, Events } from 'discord.js';
 import config from '../config/config';
 import db from '../config/database';
 import { initGiveawaySystem } from '../utils/giveaways/giveawaySystem';
@@ -25,7 +25,7 @@ export default {
 
         console.log(`\n📊 Estadísticas:`);
         console.log(`   Servidores: ${client.guilds.cache.size}`);
-        console.log(`   Usuarios: ${client.users.cache.size}`);
+        console.log(`   Usuarios: ${client.guilds.cache.reduce((acc: number, guild: any) => acc + guild.memberCount, 0)}`);
         console.log(`   Comandos prefix: ${client.commands.size}`);
         console.log(`   Comandos slash: ${client.slashCommands.size}`);
         console.log(`\n🤖 Bot listo para usar!\n`);

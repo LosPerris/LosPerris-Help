@@ -9,11 +9,14 @@ import {
     TextChannel,
     Role,
     CommandInteraction,
-    MessageActionRowComponentBuilder
+    MessageActionRowComponentBuilder,
+    ColorResolvable
 } from 'discord.js';
+import { Colors } from '../colors';
 import axios from 'axios';
 import config from '../../config/config';
 import db from '../../config/database';
+import { t } from '../i18n';
 
 interface CaptchaSession {
     captchaId: string;
@@ -69,26 +72,27 @@ async function deleteSession(captchaId: string) {
 
 export async function setupVerification(interaction: CommandInteraction, channel: TextChannel, role: Role, provider: string, removeRoleId?: string) {
     if (!interaction.guild) return;
+    const guildId = interaction.guildId || 'es';
 
     const embed = new EmbedBuilder()
-        .setTitle('🛡️ Verificación Requerida')
+        .setTitle(await t(guildId, 'verification.titleReq'))
         .setThumbnail(interaction.guild.iconURL({ forceStatic: false }))
-        .setDescription('Para acceder al servidor completo, por favor completa la verificación de seguridad haciendo clic en el botón de abajo.')
-        .setColor(config.COLOR_THEME as any)
-        .setFooter({ text: `Protección por ${provider === 'cloudflare' ? 'Cloudflare' : 'Google'}` });
+        .setDescription(await t(guildId, 'verification.descReq'))
+        .setColor(config.COLOR_THEME as ColorResolvable)
+        .setFooter({ text: await t(guildId, 'verification.footerReq', { provider: provider === 'cloudflare' ? 'Cloudflare' : 'Google' }) });
 
     const safeRemoveId = removeRoleId || 'none';
     const row = new ActionRowBuilder<MessageActionRowComponentBuilder>()
         .addComponents(
             new ButtonBuilder()
                 .setCustomId(`verify_start_${role.id}_${provider}_${safeRemoveId}`)
-                .setLabel('Verificarme')
+                .setLabel(await t(guildId, 'verification.btnVerify'))
                 .setEmoji('🔐')
                 .setStyle(ButtonStyle.Primary)
         );
 
     await channel.send({ embeds: [embed], components: [row] });
-    return interaction.editReply({ content: `✅ Panel de verificación enviado a ${channel}.` });
+    return interaction.editReply({ content: await t(guildId, 'verification.successSetup', { channel: channel.toString() }) });
 }
 
 async function handleVerifyStart(interaction: ButtonInteraction) {
@@ -96,10 +100,11 @@ async function handleVerifyStart(interaction: ButtonInteraction) {
     const roleId = args[2];
     const provider = args[3] || 'cloudflare';
     const removeRoleId = args[4] !== 'none' ? args[4] : undefined;
+    const guildId = interaction.guildId || 'es';
 
     const member = interaction.member as any;
     if (member && member.roles.cache.has(roleId)) {
-        return interaction.reply({ content: '✅ Ya estás verificado.', flags: MessageFlags.Ephemeral });
+        return interaction.reply({ content: await t(guildId, 'verification.alreadyVerified'), flags: MessageFlags.Ephemeral });
     }
 
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
@@ -111,7 +116,7 @@ async function handleVerifyStart(interaction: ButtonInteraction) {
 
     const session = await createSession(provider);
     if (!session || !session.success) {
-        return interaction.editReply({ content: '❌ Hubo un error al generar el enlace de verificación. Inténtalo más tarde.' });
+        return interaction.editReply({ content: await t(guildId, 'verification.errLinkGen') });
     }
 
     captchaSessions.set(interaction.user.id, {
@@ -122,20 +127,20 @@ async function handleVerifyStart(interaction: ButtonInteraction) {
     });
 
     const embed = new EmbedBuilder()
-        .setTitle('🔗 Paso de Verificación')
+        .setTitle(await t(guildId, 'verification.stepTitle'))
         .setThumbnail(interaction.guild?.iconURL({ forceStatic: false }) || null)
-        .setDescription('Haz clic en el botón "Ir a Verificación" para completar el captcha en tu navegador.\n\nUna vez completado, regresa aquí y pulsa el botón **"Ya me verifiqué"**.')
-        .setColor(config.COLOR_THEME as any);
+        .setDescription(await t(guildId, 'verification.stepDesc'))
+        .setColor(config.COLOR_THEME as ColorResolvable);
 
     const row = new ActionRowBuilder<MessageActionRowComponentBuilder>()
         .addComponents(
             new ButtonBuilder()
-                .setLabel('Ir a Verificación')
+                .setLabel(await t(guildId, 'verification.btnGo'))
                 .setURL(session.url)
                 .setStyle(ButtonStyle.Link),
             new ButtonBuilder()
                 .setCustomId('verify_check_btn')
-                .setLabel('Ya me verifiqué')
+                .setLabel(await t(guildId, 'verification.btnDone'))
                 .setStyle(ButtonStyle.Success)
         );
 
@@ -144,8 +149,9 @@ async function handleVerifyStart(interaction: ButtonInteraction) {
 
 async function handleVerifyCheck(interaction: ButtonInteraction) {
     const session = captchaSessions.get(interaction.user.id);
+    const guildId = interaction.guildId || 'es';
     if (!session) {
-        return interaction.reply({ content: '❌ No tienes una sesión activa. Pulsa "Verificarme" de nuevo.', flags: MessageFlags.Ephemeral });
+        return interaction.reply({ content: await t(guildId, 'verification.errNoSession'), flags: MessageFlags.Ephemeral });
     }
 
     await interaction.deferUpdate();
@@ -179,10 +185,10 @@ async function handleVerifyCheck(interaction: ButtonInteraction) {
                     const logChannel = interaction.guild!.channels.cache.get(logChannelId) as TextChannel;
                     if (logChannel) {
                         const logEmbed = new EmbedBuilder()
-                            .setTitle('🛡️ Nuevo Usuario Verificado')
-                            .setDescription(`El usuario ${interaction.user} (\`${interaction.user.id}\`) ha completado el CAPTCHA exitosamente.`)
-                            .addFields({ name: 'Rol Asignado', value: `<@&${role.id}>` })
-                            .setColor(0x00FF00)
+                            .setTitle(await t(guildId, 'verification.logTitle'))
+                            .setDescription(await t(guildId, 'verification.logDesc', { user: interaction.user.toString(), id: interaction.user.id }))
+                            .addFields({ name: await t(guildId, 'verification.logRole'), value: `<@&${role.id}>` })
+                            .setColor(Colors.SUCCESS)
                             .setTimestamp();
                         logChannel.send({ embeds: [logEmbed] }).catch(() => null);
                     }
@@ -190,29 +196,29 @@ async function handleVerifyCheck(interaction: ButtonInteraction) {
 
                 // DM Bienvenida
                 const dmEmbed = new EmbedBuilder()
-                    .setTitle(`¡Bienvenido a ${interaction.guild!.name}! 🎉`)
-                    .setDescription(`Has completado la verificación de seguridad exitosamente y ya tienes acceso al servidor. ¡Esperamos que disfrutes tu estancia!`)
-                    .setColor(config.COLOR_THEME as any)
+                    .setTitle(await t(guildId, 'verification.dmTitle', { guild: interaction.guild!.name }))
+                    .setDescription(await t(guildId, 'verification.dmDesc'))
+                    .setColor(config.COLOR_THEME as ColorResolvable)
                     .setThumbnail(interaction.guild!.iconURL({ forceStatic: false }) || null);
                 await interaction.user.send({ embeds: [dmEmbed] }).catch(() => null);
 
                 // UI Respuesta
                 const successEmbed = new EmbedBuilder()
-                    .setTitle('✅ Verificación Completada')
-                    .setDescription(`¡Has sido verificado con éxito! Ya tienes el rol **${role.name}**.\nYa puedes cerrar este mensaje.`)
+                    .setTitle(await t(guildId, 'verification.successTitle'))
+                    .setDescription(await t(guildId, 'verification.successDesc', { role: role.name }))
                     .setThumbnail(interaction.guild?.iconURL({ forceStatic: false }) || null)
-                    .setColor(config.COLOR_THEME as any);
+                    .setColor(config.COLOR_THEME as ColorResolvable);
 
                 return interaction.editReply({ embeds: [successEmbed], components: [] });
             } catch (err: any) {
                 console.error(`❌ [Discord] Error al asignar rol "${role.name}" a ${interaction.user.tag}:`, err.message);
-                return interaction.editReply({ content: '❌ Error al asignar el rol. Revisa mis permisos (jerarquía y permisos de Admin).', embeds: [], components: [] });
+                return interaction.editReply({ content: await t(guildId, 'verification.errAssign'), embeds: [], components: [] });
             }
         } else {
-            return interaction.editReply({ content: '❌ El rol configurado ya no existe.', embeds: [], components: [] });
+            return interaction.editReply({ content: await t(guildId, 'verification.errRoleGone'), embeds: [], components: [] });
         }
     } else {
-        return interaction.followUp({ content: '❌ Todavía no has completado la verificación o el captcha expiró. Inténtalo de nuevo.', flags: MessageFlags.Ephemeral });
+        return interaction.followUp({ content: await t(guildId, 'verification.errNotSolved'), flags: MessageFlags.Ephemeral });
     }
 }
 

@@ -1,201 +1,196 @@
 import { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, UserSelectMenuBuilder, User, Guild, GuildMember, TextChannel, VoiceChannel } from 'discord.js';
 import config from '../../config/config';
+import { Colors } from '../colors';
+import { t } from '../i18n';
 
 /**
  * UTILITY FUNCTIONS FOR EMBEDS
  */
-export const createErrorEmbed = (msg: string) => new EmbedBuilder().setColor('Red').setDescription(`❌ **Error:** ${msg}`);
-export const createSuccessEmbed = (msg: string) => new EmbedBuilder().setColor('Green').setDescription(`✅ ${msg}`);
+export const createErrorEmbed = (msg: string) => new EmbedBuilder().setColor(Colors.ERROR).setDescription(`❌ **Error:** ${msg}`);
+export const createSuccessEmbed = (msg: string) => new EmbedBuilder().setColor(Colors.SUCCESS).setDescription(`✅ ${msg}`);
 export const createInfoEmbed = (msg: string, color: any = config.COLOR_THEME) => new EmbedBuilder().setColor(color).setDescription(msg);
 
 /**
  * COMPONENT FACTORIES
  */
 export const ticketUI = {
-    // --- Ayudantes genéricos ---
     createErrorEmbed,
     createSuccessEmbed,
     createInfoEmbed,
 
-    // --- Creación de Ticket ---
-    getTicketWelcome: (user: User, guild: Guild, ticketConfig: any, asunto: string, descripcion: string) => {
+    getTicketWelcome: async (user: User, guild: Guild, ticketConfig: any, asunto: string, descripcion: string) => {
         const embed = new EmbedBuilder()
-            .setTitle(`🎫 Ticket: ${asunto}`)
-            .setDescription(`¡Hola ${user}! 👋\n\nGracias por contactar con nuestro equipo. Un miembro del **Staff** te atenderá en breve.\n\n📝 **Problema detallado:**\n\`\`\`\n${descripcion}\n\`\`\``)
+            .setTitle(await t(guild.id, 'tickets.welcomeTitle', { asunto }))
+            .setDescription(await t(guild.id, 'tickets.welcomeDesc', { user: user.toString(), descripcion }))
             .setColor(ticketConfig.color_embed || config.COLOR_THEME)
             .setThumbnail(guild.iconURL({ forceStatic: false }))
             .setTimestamp()
-            .setFooter({ text: `LosPerris - Ticket de ${user.username}`, iconURL: user.displayAvatarURL() });
+            .setFooter({ text: await t(guild.id, 'tickets.footerClaimed', { user: user.username }), iconURL: user.displayAvatarURL() });
 
         const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
-            new ButtonBuilder().setCustomId('ticket_claim').setLabel('Reclamar').setEmoji('🙋‍♂️').setStyle(ButtonStyle.Success),
-            new ButtonBuilder().setCustomId('ticket_invite').setLabel('Invitar').setEmoji('➕').setStyle(ButtonStyle.Secondary),
-            new ButtonBuilder().setCustomId('ticket_voice').setLabel('Voz').setEmoji('🔊').setStyle(ButtonStyle.Primary),
-            new ButtonBuilder().setCustomId('ticket_close').setLabel('Cerrar').setEmoji('🔒').setStyle(ButtonStyle.Danger)
+            new ButtonBuilder().setCustomId('ticket_claim').setLabel(await t(guild.id, 'tickets.btnClaim')).setEmoji('🙋‍♂️').setStyle(ButtonStyle.Success),
+            new ButtonBuilder().setCustomId('ticket_invite').setLabel(await t(guild.id, 'tickets.btnInvite')).setEmoji('➕').setStyle(ButtonStyle.Secondary),
+            new ButtonBuilder().setCustomId('ticket_voice').setLabel(await t(guild.id, 'tickets.btnVoice')).setEmoji('🔊').setStyle(ButtonStyle.Primary),
+            new ButtonBuilder().setCustomId('ticket_close').setLabel(await t(guild.id, 'tickets.btnClose')).setEmoji('🔒').setStyle(ButtonStyle.Danger)
         );
 
         return { embeds: [embed], components: [row] };
     },
 
-    getTicketCreatedReply: (channel: TextChannel, ticketConfig: any, user: User) => {
+    getTicketCreatedReply: async (channel: TextChannel, ticketConfig: any, user: User) => {
         return {
             embeds: [
                 new EmbedBuilder()
-                    .setTitle('🎫 Ticket Abierto')
-                    .setDescription(`Puedes ir a tu ticket aquí: ${channel}`)
+                    .setTitle(await t(channel.guild.id, 'tickets.createdTitle'))
+                    .setDescription(await t(channel.guild.id, 'tickets.createdDesc', { channel: channel.toString() }))
                     .setColor(ticketConfig.color_embed || config.COLOR_THEME)
             ],
             flags: 64 // MessageFlags.Ephemeral
         };
     },
 
-    getInviteMenu: () => {
+    getInviteMenu: async (guildId: string) => {
         const userSelect = new UserSelectMenuBuilder()
             .setCustomId('ticket_invite_select')
-            .setPlaceholder('Selecciona al usuario que deseas invitar...')
+            .setPlaceholder(await t(guildId, 'tickets.inviteSelect'))
             .setMaxValues(1);
         const row = new ActionRowBuilder<UserSelectMenuBuilder>().addComponents(userSelect);
-        return { content: 'Selecciona al usuario para invitarlo al ticket:', components: [row] };
+        return { content: await t(guildId, 'tickets.inviteContent'), components: [row] };
     },
 
-    getInviteApprovalRequest: (inviter: GuildMember, targetUser: User) => {
+    getInviteApprovalRequest: async (inviter: GuildMember, targetUser: User) => {
         const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
-            new ButtonBuilder().setCustomId(`ticket_invite_approve_${targetUser.id}`).setLabel('Aprobar').setEmoji('✅').setStyle(ButtonStyle.Success),
-            new ButtonBuilder().setCustomId(`ticket_invite_reject_${targetUser.id}`).setLabel('Rechazar').setEmoji('❌').setStyle(ButtonStyle.Danger)
+            new ButtonBuilder().setCustomId(`ticket_invite_approve_${targetUser.id}`).setLabel(await t(inviter.guild.id, 'tickets.btnApprove')).setEmoji('✅').setStyle(ButtonStyle.Success),
+            new ButtonBuilder().setCustomId(`ticket_invite_reject_${targetUser.id}`).setLabel(await t(inviter.guild.id, 'tickets.btnReject')).setEmoji('❌').setStyle(ButtonStyle.Danger)
         );
 
-        const embed = createInfoEmbed(`📢 ${inviter} quiere invitar a ${targetUser} al ticket.\n**Staff:** ¿Autorizan esta solicitud?`);
+        const embed = createInfoEmbed(await t(inviter.guild.id, 'tickets.inviteStaffReq', { inviter: inviter.toString(), target: targetUser.toString() }));
         return { embeds: [embed], components: [row] };
     },
 
-    // --- Reclamación de Ticket ---
-    getTicketClaimedChannel: (member: GuildMember, guild: Guild) => {
+    getTicketClaimedChannel: async (member: GuildMember, guild: Guild) => {
         return new EmbedBuilder()
-            .setTitle('🙋‍♂️ ¡Ticket Reclamado!')
-            .setDescription(`Este ticket será atendido personalmente por ${member}.`)
-            .addFields({ name: '🛡️ Estado', value: 'En proceso de atención', inline: true })
-            .setColor('Orange')
+            .setTitle(await t(guild.id, 'tickets.claimedTitle'))
+            .setDescription(await t(guild.id, 'tickets.claimedDesc', { member: member.toString() }))
+            .addFields({ name: await t(guild.id, 'tickets.status'), value: await t(guild.id, 'tickets.statusInProcess'), inline: true })
+            .setColor(Colors.WARNING)
             .setThumbnail(member.user.displayAvatarURL({ forceStatic: false }))
             .setTimestamp()
-            .setFooter({ text: `LosPerris - Atendido por ${member.user.username}`, iconURL: member.user.displayAvatarURL() });
+            .setFooter({ text: await t(guild.id, 'tickets.footerClaimed', { user: member.user.username }), iconURL: member.user.displayAvatarURL() });
     },
 
-    getTicketClaimedDM: (guild: Guild, member: GuildMember) => {
+    getTicketClaimedDM: async (guild: Guild, member: GuildMember) => {
         return new EmbedBuilder()
-            .setTitle('👨‍💻 Ticket Atendido')
-            .setDescription(`Tu ticket en **${guild.name}** ha sido asignado.`)
+            .setTitle(await t(guild.id, 'tickets.dmClaimedTitle'))
+            .setDescription(await t(guild.id, 'tickets.dmClaimedDesc', { guild: guild.name }))
             .addFields(
-                { name: '👤 Staff a cargo', value: `${member.user.tag}\n(${member})`, inline: false },
-                { name: '📝 Instrucciones', value: 'Por favor espera sus indicaciones en el canal del ticket.', inline: false }
+                { name: await t(guild.id, 'tickets.staffInCharge'), value: `${member.user.tag}\n(${member})`, inline: false },
+                { name: await t(guild.id, 'tickets.instructions'), value: await t(guild.id, 'tickets.instructionsDesc'), inline: false }
             )
-            .setColor('Orange')
+            .setColor(Colors.WARNING)
             .setThumbnail(member.user.displayAvatarURL({ forceStatic: false }))
             .setTimestamp();
     },
 
-    // --- Notificaciones de Pausa / Reanudación de Ticket ---
-    getPauseNotification: (staffMember: GuildMember) => {
+    getPauseNotification: async (staffMember: GuildMember) => {
         return new EmbedBuilder()
-            .setTitle('⏸️ Ticket Pausado')
-            .setDescription(`El staff ${staffMember} ha pausado temporalmente este ticket.\nEl creador del ticket no puede enviar mensajes hasta que se reanude.`)
-            .setColor('Grey');
+            .setTitle(await t(staffMember.guild.id, 'tickets.pauseTitle'))
+            .setDescription(await t(staffMember.guild.id, 'tickets.pauseDesc', { staff: staffMember.toString() }))
+            .setColor(Colors.INFO);
     },
 
-    getResumeNotification: (staffMember: GuildMember) => {
+    getResumeNotification: async (staffMember: GuildMember) => {
         return new EmbedBuilder()
-            .setTitle('▶️ Ticket Reanudado')
-            .setDescription(`El staff ${staffMember} ha reanudado este ticket.\nYa puedes volver a escribir.`)
-            .setColor('Green');
+            .setTitle(await t(staffMember.guild.id, 'tickets.resumeTitle'))
+            .setDescription(await t(staffMember.guild.id, 'tickets.resumeDesc', { staff: staffMember.toString() }))
+            .setColor(Colors.SUCCESS);
     },
 
-    // --- Canales de Voz ---
-    getVoiceApprovalRequest: (member: GuildMember) => {
+    getVoiceApprovalRequest: async (member: GuildMember) => {
         const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
-            new ButtonBuilder().setCustomId(`ticket_voice_approve_${member.id}`).setLabel('Aprobar').setEmoji('✅').setStyle(ButtonStyle.Success),
-            new ButtonBuilder().setCustomId(`ticket_voice_reject_${member.id}`).setLabel('Rechazar').setEmoji('❌').setStyle(ButtonStyle.Danger)
+            new ButtonBuilder().setCustomId(`ticket_voice_approve_${member.id}`).setLabel(await t(member.guild.id, 'tickets.btnApprove')).setEmoji('✅').setStyle(ButtonStyle.Success),
+            new ButtonBuilder().setCustomId(`ticket_voice_reject_${member.id}`).setLabel(await t(member.guild.id, 'tickets.btnReject')).setEmoji('❌').setStyle(ButtonStyle.Danger)
         );
 
-        const embed = createInfoEmbed(`📢 ${member} ha solicitado un canal de voz.\n**Staff:** ¿Autorizan esta solicitud?`);
+        const embed = createInfoEmbed(await t(member.guild.id, 'tickets.voiceStaffReq', { member: member.toString() }));
         return { embeds: [embed], components: [row] };
     },
 
-    getVoiceChannelRules: (guild: Guild, ticketConfig: any) => {
+    getVoiceChannelRules: async (guild: Guild, ticketConfig: any) => {
         const embed = new EmbedBuilder()
-            .setTitle('📢 Soporte por Voz')
-            .setDescription('**Normas de convivencia:**\n1️⃣ Respeta a los miembros del Staff.\n2️⃣ Mantén la calma y sé paciente.\n3️⃣ No grites ni satures el micrófono.\n\n*El canal se borrará al cerrar el ticket.*')
+            .setTitle(await t(guild.id, 'tickets.voiceRulesTitle'))
+            .setDescription(await t(guild.id, 'tickets.voiceRulesDesc'))
             .setColor(ticketConfig.color_embed || config.COLOR_THEME)
             .setThumbnail(guild.iconURL({ forceStatic: false }))
-            .setFooter({ text: 'LosPerris - Sistema de Voz', iconURL: guild.iconURL() || undefined });
+            .setFooter({ text: await t(guild.id, 'tickets.voiceFooter'), iconURL: guild.iconURL() || undefined });
 
         return embed;
     },
 
-    getVoiceSuccessDM: (guild: Guild, voiceChannel: VoiceChannel) => {
-        return createSuccessEmbed(`🔊 **Canal de Voz Habilitado**\nEntra aquí: ${voiceChannel}`);
+    getVoiceSuccessDM: async (guild: Guild, voiceChannel: VoiceChannel) => {
+        return createSuccessEmbed(await t(guild.id, 'tickets.voiceEnabled', { channel: voiceChannel.toString() }));
     },
 
-    // --- Sistema de Cierre ---
-    getCloseReasonMenu: (ticketConfig: any, reasons: string[]) => {
-        const buttons = reasons.map((r, i) =>
+    getCloseReasonMenu: async (guildId: string, ticketConfig: any, reasons: string[]) => {
+        const buttons = await Promise.all(reasons.map(async (r, i) =>
             new ButtonBuilder().setCustomId(`close_reason_${i}`).setLabel(r).setStyle(ButtonStyle.Secondary)
-        );
+        ));
         const row = new ActionRowBuilder<ButtonBuilder>().addComponents(buttons);
 
         const embed = new EmbedBuilder()
-            .setTitle('❓ Motivo de Cierre')
-            .setDescription('Selecciona la razón para cerrar este ticket.')
+            .setTitle(await t(guildId, 'tickets.closeReasonTitle'))
+            .setDescription(await t(guildId, 'tickets.closeReasonDesc'))
             .setColor(ticketConfig.color_embed || config.COLOR_THEME);
 
         return { embeds: [embed], components: [row] };
     },
 
-    getCloseConfirmation: (selectedReason: string) => {
+    getCloseConfirmation: async (guildId: string, selectedReason: string) => {
         const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
-            new ButtonBuilder().setCustomId('confirm_yes').setLabel('Sí, Cerrar Ticket').setEmoji('🔒').setStyle(ButtonStyle.Danger),
-            new ButtonBuilder().setCustomId('confirm_no').setLabel('Cancelar').setEmoji('↩️').setStyle(ButtonStyle.Secondary)
+            new ButtonBuilder().setCustomId('confirm_yes').setLabel(await t(guildId, 'tickets.btnConfirmClose')).setEmoji('🔒').setStyle(ButtonStyle.Danger),
+            new ButtonBuilder().setCustomId('confirm_no').setLabel(await t(guildId, 'tickets.btnCancel')).setEmoji('↩️').setStyle(ButtonStyle.Secondary)
         );
 
         const embed = new EmbedBuilder()
-            .setDescription(`🚨 **¿Estás seguro?**\nVas a cerrar el ticket por: **${selectedReason}**`)
-            .setColor('Yellow');
+            .setDescription(await t(guildId, 'tickets.closeConfirmDesc', { reason: selectedReason }))
+            .setColor(Colors.WARNING);
 
         return { embeds: [embed], components: [row] };
     },
 
-    getCloseNotificationBubble: (selectedReason: string) => {
+    getCloseNotificationBubble: async (guildId: string, selectedReason: string) => {
         return new EmbedBuilder()
-            .setTitle('🔒 Ticket Cerrado')
-            .setDescription(`El ticket se cerrará en **15 segundos**.\n\n🗂️ **Motivo:** ${selectedReason}`)
-            .setColor('Red')
+            .setTitle(await t(guildId, 'tickets.closeBubbleTitle'))
+            .setDescription(await t(guildId, 'tickets.closeBubbleDesc', { reason: selectedReason }))
+            .setColor(Colors.ERROR)
             .setTimestamp();
     },
 
-    getLogEmbed: (channel: TextChannel, ticketOwner: GuildMember | null, member: GuildMember, selectedReason: string, openTime: number, closeTime: number, guild: Guild) => {
+    getLogEmbed: async (channel: TextChannel, ticketOwner: GuildMember | null, member: GuildMember, selectedReason: string, openTime: number, closeTime: number, guild: Guild) => {
         return new EmbedBuilder()
-            .setTitle('📕 Registro de Ticket Cerrado')
+            .setTitle(await t(guild.id, 'tickets.logTitle'))
             .addFields(
-                { name: '👤 Propietario', value: ticketOwner ? `${ticketOwner.user.tag}\n(${ticketOwner.id})` : 'Desconocido', inline: true },
-                { name: '🛡️ Cerrado por', value: `${member.user.tag}\n(${member.id})`, inline: true },
-                { name: '📝 Razón de Cierre', value: `\`${selectedReason}\``, inline: false },
-                { name: '📅 Fecha Apertura', value: `<t:${Math.floor(openTime / 1000)}:F>`, inline: true },
-                { name: '🔒 Fecha Cierre', value: `<t:${Math.floor(closeTime / 1000)}:F>`, inline: true }
+                { name: await t(guild.id, 'tickets.owner'), value: ticketOwner ? `${ticketOwner.user.tag}\n(${ticketOwner.id})` : 'Desconocido', inline: true },
+                { name: await t(guild.id, 'tickets.closedBy'), value: `${member.user.tag}\n(${member.id})`, inline: true },
+                { name: await t(guild.id, 'tickets.closeReason'), value: `\`${selectedReason}\``, inline: false },
+                { name: await t(guild.id, 'tickets.openDate'), value: `<t:${Math.floor(openTime / 1000)}:F>`, inline: true },
+                { name: await t(guild.id, 'tickets.closeDate'), value: `<t:${Math.floor(closeTime / 1000)}:F>`, inline: true }
             )
             .setThumbnail(guild.iconURL({ forceStatic: false }))
-            .setColor('Red')
+            .setColor(Colors.ERROR)
             .setFooter({ text: `LosPerris - ID: ${channel.id}` })
             .setTimestamp();
     },
 
-    getTranscriptComponents: (url: string) => {
+    getTranscriptComponents: async (guildId: string, url: string) => {
         const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
-            new ButtonBuilder().setLabel('Ver Transcripción').setEmoji('📄').setStyle(ButtonStyle.Link).setURL(url),
-            new ButtonBuilder().setLabel('Descargar').setEmoji('⬇️').setStyle(ButtonStyle.Link).setURL(`${url}/download`)
+            new ButtonBuilder().setLabel(await t(guildId, 'tickets.btnTranscript')).setEmoji('📄').setStyle(ButtonStyle.Link).setURL(url),
+            new ButtonBuilder().setLabel(await t(guildId, 'tickets.btnDownload')).setEmoji('⬇️').setStyle(ButtonStyle.Link).setURL(`${url}/download`)
         );
         return [row];
     },
 
-    // --- Sistema de Valoraciones ---
-    getRatingMenu: (guild: Guild, logChannelId: string | null) => {
+    getRatingMenu: async (guild: Guild, logChannelId: string | null) => {
         const gId = guild.id;
         const lcId = logChannelId || 'none';
 
@@ -208,22 +203,22 @@ export const ticketUI = {
         );
 
         const embed = new EmbedBuilder()
-            .setTitle('🌟 ¡Tu opinión nos importa!')
-            .setDescription(`Tu ticket en **${guild.name}** ha finalizado.\nPor favor, califica la atención recibida por nuestro Staff.`)
-            .setColor('Purple');
+            .setTitle(await t(guild.id, 'tickets.rateTitle'))
+            .setDescription(await t(guild.id, 'tickets.rateDesc', { guild: guild.name }))
+            .setColor(Colors.GENERAL);
         
         return { embeds: [embed], components: [row] };
     },
 
-    getRatingReceivedEmbed: (rating: number) => {
-        return createSuccessEmbed(`¡Gracias por tu valoración de **${rating} estrellas**!`);
+    getRatingReceivedEmbed: async (guildId: string, rating: number) => {
+        return createSuccessEmbed(await t(guildId, 'tickets.rateSuccess', { rating }));
     },
 
-    getRatingLogEmbed: (guild: Guild, user: User, rating: number, logMsgId?: string) => {
+    getRatingLogEmbed: async (guild: Guild, user: User, rating: number) => {
         return new EmbedBuilder()
-            .setTitle('🌟 Nueva Valoración de Ticket')
-            .setDescription(`El usuario **${user.tag}** ha calificado el soporte con **${rating} / 5 estrellas**.`)
-            .setColor('Purple')
+            .setTitle(await t(guild.id, 'tickets.rateLogTitle'))
+            .setDescription(await t(guild.id, 'tickets.rateLogDesc', { user: user.tag, rating }))
+            .setColor(Colors.GENERAL)
             .setTimestamp();
     }
 };

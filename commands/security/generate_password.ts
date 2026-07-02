@@ -1,6 +1,8 @@
 import { SlashCommandBuilder, EmbedBuilder, MessageFlags  } from 'discord.js';
 import config from '../../config/config';
 import { Colors } from '../../utils/colors';
+import { randomInt } from 'crypto';
+import { t } from '../../utils/i18n';
 
 export default {
     data: new SlashCommandBuilder()
@@ -20,9 +22,8 @@ export default {
                 )),
 
     async execute(interaction: any, client: any) {
+        const guildId = interaction.guildId || 'es';
         const longitud = interaction.options.getInteger('longitud') || 16;
-
-        const { randomInt } = require('crypto');
         
         const uppers = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
         const lowers = 'abcdefghijklmnopqrstuvwxyz';
@@ -49,21 +50,21 @@ export default {
         const password = passwordArray.join('');
 
         try {
-            let nivel = '🔴 Débil';
-            if (longitud >= 16) nivel = '🛡️ Muy Segura';
-            else if (longitud >= 12) nivel = '🟢 Segura';
-            else if (longitud >= 8) nivel = '🟡 Moderada';
+            let nivel = await t(guildId, 'commands.generate_password.levelWeak');
+            if (longitud >= 16) nivel = await t(guildId, 'commands.generate_password.levelVerySecure');
+            else if (longitud >= 12) nivel = await t(guildId, 'commands.generate_password.levelSecure');
+            else if (longitud >= 8) nivel = await t(guildId, 'commands.generate_password.levelModerate');
 
             const embedDM = new EmbedBuilder()
-                .setTitle('🔐 Tu nueva contraseña segura')
-                .setDescription(`Se ha generado exitosamente una contraseña de **${longitud} caracteres**.\n\n**Nivel de Seguridad:** ${nivel}\n\n||\`\`\`${password}\`\`\`||\n\n💡 *Tip: Para copiarla más fácil desde un celular, toca la caja negra para revelarla y luego mantén presionado el texto.*`)
+                .setTitle(await t(guildId, 'commands.generate_password.dmTitle'))
+                .setDescription(await t(guildId, 'commands.generate_password.dmDesc', { length: longitud, level: nivel, password }))
                 .setColor(config.COLOR_GENERAL)
-                .setFooter({ text: 'Mantén esta contraseña en un lugar seguro y privado.' });
+                .setFooter({ text: await t(guildId, 'commands.generate_password.dmFooter') });
 
             await interaction.user.send({ embeds: [embedDM] });
 
             const embedConfirm = new EmbedBuilder()
-                .setDescription('📩 Te envié la contraseña por mensaje directo.')
+                .setDescription(await t(guildId, 'commands.generate_password.success'))
                 .setColor(config.COLOR_GENERAL);
 
             return interaction.reply({ embeds: [embedConfirm], flags: MessageFlags.Ephemeral });
@@ -72,8 +73,8 @@ export default {
             console.error('Error sending password DM:', error);
 
             const embed = new EmbedBuilder()
-                .setTitle('❌ Error')
-                .setDescription('No pude enviarte un mensaje directo. Asegúrate de tener los DMs habilitados.')
+                .setTitle(await t(guildId, 'commands.generate_password.errTitle'))
+                .setDescription(await t(guildId, 'commands.generate_password.errDm'))
                 .setColor(Colors.ERROR);
 
             return interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });

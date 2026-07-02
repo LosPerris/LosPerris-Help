@@ -1,6 +1,6 @@
-import { SlashCommandBuilder, EmbedBuilder, MessageFlags  } from 'discord.js';
+import { SlashCommandBuilder, EmbedBuilder, MessageFlags } from 'discord.js';
 import axios from 'axios';
-import config from '../../config/config';
+import { t } from '../../utils/i18n';
 import { Colors } from '../../utils/colors';
 
 export default {
@@ -9,40 +9,31 @@ export default {
         .setDescription('😺 Muestra una foto aleatoria de un gato'),
 
     async execute(interactionOrMessage: any, ...args: any[]) {
-        let user;
+        const guildId = interactionOrMessage.guildId || 'es';
 
         try {
             const response = await axios.get('https://api.thecatapi.com/v1/images/search');
             const imagenUrl = response.data[0].url;
 
-            if (interactionOrMessage.isChatInputCommand?.()) {
-                const embed = new EmbedBuilder()
-                    .setTitle('🐱 Miau')
-                    .setImage(imagenUrl)
-                    .setColor(config.COLOR_GENERAL)
-                    .setFooter({
-                        text: `Solicitado por ${interactionOrMessage.user.tag}`,
-                        iconURL: interactionOrMessage.user.displayAvatarURL()
-                    });
+            const embed = new EmbedBuilder()
+                .setTitle(await t(guildId, 'commands.cat.title'))
+                .setImage(imagenUrl)
+                .setColor(Colors.GENERAL)
+                .setFooter({
+                    text: `Solicitado por ${interactionOrMessage.user?.tag || interactionOrMessage.author?.tag}`,
+                    iconURL: interactionOrMessage.user?.displayAvatarURL() || interactionOrMessage.author?.displayAvatarURL()
+                });
 
+            if (interactionOrMessage.isChatInputCommand?.()) {
                 return interactionOrMessage.reply({ embeds: [embed] });
             } else {
-                const embed = new EmbedBuilder()
-                    .setTitle('🐱 Miau')
-                    .setImage(imagenUrl)
-                    .setColor(config.COLOR_GENERAL)
-                    .setFooter({
-                        text: `Solicitado por ${interactionOrMessage.author.tag}`,
-                        iconURL: interactionOrMessage.author.displayAvatarURL()
-                    });
-
                 return interactionOrMessage.reply({ embeds: [embed] });
             }
 
         } catch (error: any) {
             console.error('Error fetching cat image:', error);
             const errorEmbed = new EmbedBuilder()
-                .setDescription('❌ No se pudo obtener un gato en este momento 🐾')
+                .setDescription(await t(guildId, 'commands.cat.error'))
                 .setColor(Colors.ERROR);
             
             if (interactionOrMessage.isChatInputCommand?.()) {

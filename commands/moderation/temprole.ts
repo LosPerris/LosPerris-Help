@@ -2,6 +2,7 @@ import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags } 
 import config from '../../config/config';
 import db from '../../config/database';
 import { Colors } from '../../utils/colors';
+import { t } from '../../utils/i18n';
 
 function parseTime(input: string): number | null {
     const regex = /^(\d+)(s|m|h|d)$/;
@@ -33,6 +34,7 @@ export default {
     async execute(interaction: any, client: any) {
         if (!interaction.isChatInputCommand?.()) return;
 
+        const guildId = interaction.guildId;
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
         const member = interaction.options.getMember('usuario');
@@ -40,22 +42,22 @@ export default {
         const durationInput = interaction.options.getString('duracion');
 
         if (!member) {
-            const errorEmbed = new EmbedBuilder().setDescription('❌ No se encontró al usuario en el servidor.').setColor(Colors.ERROR);
+            const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.temprole.errUserNotFound')).setColor(Colors.ERROR);
             return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
 
         const msDuration = parseTime(durationInput);
         if (!msDuration) {
-            const errorEmbed = new EmbedBuilder().setDescription('❌ Formato inválido. Usa formatos como: `10m`, `1h`, `7d`.').setColor(Colors.ERROR);
+            const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.temprole.errInvalidDuration')).setColor(Colors.ERROR);
             return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
         if (msDuration > MAX_DURATION_MS) {
-            const errorEmbed = new EmbedBuilder().setDescription('❌ La duración máxima es **30 días**.').setColor(Colors.ERROR);
+            const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.temprole.errMaxDuration')).setColor(Colors.ERROR);
             return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
 
         if (role.position >= interaction.guild.members.me.roles.highest.position) {
-            const errorEmbed = new EmbedBuilder().setDescription('❌ No puedo asignar ese rol porque está por encima del mío en la jerarquía.').setColor(Colors.ERROR);
+            const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.temprole.errHierarchy')).setColor(Colors.ERROR);
             return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
 
@@ -67,21 +69,21 @@ export default {
             const expiresTimestamp = Math.floor(expiresAt / 1000);
 
             const embed = new EmbedBuilder()
-                .setTitle('🎭 Rol Temporal Asignado')
+                .setTitle(await t(guildId, 'commands.temprole.successTitle'))
                 .setColor(config.COLOR_GENERAL)
                 .addFields(
-                    { name: 'Usuario', value: `${member.user.tag} (<@${member.id}>)`, inline: true },
-                    { name: 'Rol', value: `${role}`, inline: true },
-                    { name: 'Expira', value: `<t:${expiresTimestamp}:R> (<t:${expiresTimestamp}:f>)`, inline: false }
+                    { name: await t(guildId, 'commands.temprole.userLabel'), value: `${member.user.tag} (<@${member.id}>)`, inline: true },
+                    { name: await t(guildId, 'commands.temprole.roleLabel'), value: `${role}`, inline: true },
+                    { name: await t(guildId, 'commands.temprole.expiresLabel'), value: `<t:${expiresTimestamp}:R> (<t:${expiresTimestamp}:f>)`, inline: false }
                 )
-                .setFooter({ text: `Asignado por ${interaction.user.tag}` })
+                .setFooter({ text: await t(guildId, 'commands.temprole.footer', { user: interaction.user.tag }) })
                 .setTimestamp();
 
             await interaction.editReply({ embeds: [embed] });
 
         } catch (error) {
             console.error('Error in temprole command:', error);
-            const errorEmbed = new EmbedBuilder().setDescription('❌ Hubo un error al asignar el rol. Revisa la jerarquía de permisos.').setColor(Colors.ERROR);
+            const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.temprole.errGeneric')).setColor(Colors.ERROR);
             await interaction.editReply({ embeds: [errorEmbed], content: null });
         }
     },

@@ -1,5 +1,6 @@
 import { SlashCommandBuilder, EmbedBuilder  } from 'discord.js';
 import config from '../../config/config';
+import { t } from '../../utils/i18n';
 
 export default {
     // Datos del comando Slash
@@ -9,6 +10,8 @@ export default {
 
     // Ejecución unificada (Slash y Prefijo)
     async execute(interactionOrMessage: any, ...args: any[]) {
+        const guildId = interactionOrMessage.guildId || 'es';
+
         // Verificar si es un Comando Slash
         if (interactionOrMessage.isChatInputCommand?.()) {
             const interaction = interactionOrMessage;
@@ -16,24 +19,24 @@ export default {
             const owner = await guild.fetchOwner();
 
             const embed = new EmbedBuilder()
-                .setTitle(`🏠 Información del servidor: ${guild.name}`)
+                .setTitle(await t(guildId, 'commands.serverinfo.title', { guild: guild.name }))
                 .setColor(config.COLOR_GENERAL);
 
             const iconUrl = guild.iconURL({ size: 256 });
             if (iconUrl) embed.setThumbnail(iconUrl);
 
             embed.addFields(
-                    { name: '🆔 ID', value: guild.id, inline: true },
-                    { name: '👑 Dueño', value: owner.toString(), inline: true },
-                    { name: '🌍 Región', value: guild.preferredLocale.toUpperCase(), inline: true },
-                    { name: '📅 Creado el', value: `<t:${Math.floor(guild.createdTimestamp / 1000)}:D>`, inline: true },
-                    { name: '👥 Miembros', value: guild.memberCount.toString(), inline: true },
-                    { name: '💬 Canales', value: guild.channels.cache.size.toString(), inline: true },
-                    { name: '🔒 Roles', value: guild.roles.cache.size.toString(), inline: true },
-                    { name: '😀 Emojis', value: guild.emojis.cache.size.toString(), inline: true },
-                    { name: '🔰 Nivel de verificación', value: guild.verificationLevel.toString(), inline: true }
+                    { name: await t(guildId, 'commands.serverinfo.id'), value: guild.id, inline: true },
+                    { name: await t(guildId, 'commands.serverinfo.owner'), value: owner.toString(), inline: true },
+                    { name: await t(guildId, 'commands.serverinfo.region'), value: guild.preferredLocale.toUpperCase(), inline: true },
+                    { name: await t(guildId, 'commands.serverinfo.created'), value: `<t:${Math.floor(guild.createdTimestamp / 1000)}:D>`, inline: true },
+                    { name: await t(guildId, 'commands.serverinfo.members'), value: guild.memberCount.toString(), inline: true },
+                    { name: await t(guildId, 'commands.serverinfo.channels'), value: guild.channels.cache.size.toString(), inline: true },
+                    { name: await t(guildId, 'commands.serverinfo.roles'), value: guild.roles.cache.size.toString(), inline: true },
+                    { name: await t(guildId, 'commands.serverinfo.emojis'), value: guild.emojis.cache.size.toString(), inline: true },
+                    { name: await t(guildId, 'commands.serverinfo.verification'), value: guild.verificationLevel.toString(), inline: true }
                 )
-                .setFooter({ text: `Solicitado por ${interaction.user.tag}`, iconURL: interaction.user.displayAvatarURL() })
+                .setFooter({ text: await t(guildId, 'commands.serverinfo.footer', { user: interaction.user.tag }), iconURL: interaction.user.displayAvatarURL() })
                 .setTimestamp();
 
             return interaction.reply({ embeds: [embed] });
@@ -46,21 +49,21 @@ export default {
             const owner = await guild.fetchOwner();
 
             const embed = new EmbedBuilder()
-                .setTitle(`🏠 Información del servidor: ${guild.name}`)
+                .setTitle(await t(guildId, 'commands.serverinfo.title', { guild: guild.name }))
                 .setColor(config.COLOR_GENERAL);
 
             const iconUrl = guild.iconURL({ size: 256 });
             if (iconUrl) embed.setThumbnail(iconUrl);
 
             embed.addFields(
-                    { name: '🆔 ID', value: guild.id, inline: true },
-                    { name: '👑 Dueño', value: owner.toString(), inline: true },
-                    { name: '📅 Creado el', value: `<t:${Math.floor(guild.createdTimestamp / 1000)}:D>`, inline: true },
-                    { name: '👥 Miembros', value: guild.memberCount.toString(), inline: true },
-                    { name: '💬 Canales', value: guild.channels.cache.size.toString(), inline: true },
-                    { name: '🔒 Roles', value: guild.roles.cache.size.toString(), inline: true }
+                    { name: await t(guildId, 'commands.serverinfo.id'), value: guild.id, inline: true },
+                    { name: await t(guildId, 'commands.serverinfo.owner'), value: owner.toString(), inline: true },
+                    { name: await t(guildId, 'commands.serverinfo.created'), value: `<t:${Math.floor(guild.createdTimestamp / 1000)}:D>`, inline: true },
+                    { name: await t(guildId, 'commands.serverinfo.members'), value: guild.memberCount.toString(), inline: true },
+                    { name: await t(guildId, 'commands.serverinfo.channels'), value: guild.channels.cache.size.toString(), inline: true },
+                    { name: await t(guildId, 'commands.serverinfo.roles'), value: guild.roles.cache.size.toString(), inline: true }
                 )
-                .setFooter({ text: `Solicitado por ${message.author.tag}`, iconURL: message.author.displayAvatarURL() })
+                .setFooter({ text: await t(guildId, 'commands.serverinfo.footer', { user: message.author.tag }), iconURL: message.author.displayAvatarURL() })
                 .setTimestamp();
 
             return message.reply({ embeds: [embed] });

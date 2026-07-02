@@ -3,6 +3,8 @@ import db from '../../config/database';
 import config from '../../config/config';
 import { sendModLog } from '../../utils/logger';
 import { Permissions } from '../../utils/permissions';
+import { Colors } from '../../utils/colors';
+import { t } from '../../utils/i18n';
 
 export default {
     data: new SlashCommandBuilder()
@@ -19,8 +21,8 @@ export default {
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
 
     async execute(interactionOrMessage: any, ...args: any[]) {
-        // Verificación de permisos
-        const member = Permissions.checkMod(interactionOrMessage);
+        const guildId = interactionOrMessage.guildId || interactionOrMessage.guild?.id || 'es';
+        const member = await Permissions.checkMod(interactionOrMessage);
         if (!member) return;
 
         let usuario;
@@ -30,7 +32,7 @@ export default {
 
         if (interactionOrMessage.isChatInputCommand?.()) {
             usuario = interactionOrMessage.options.getMember('usuario');
-            motivo = interactionOrMessage.options.getString('motivo') || 'Sin motivo';
+            motivo = interactionOrMessage.options.getString('motivo') || await t(guildId, 'commands.warn.noReason');
             author = interactionOrMessage.user;
             guild = interactionOrMessage.guild;
         } else {
@@ -38,22 +40,20 @@ export default {
             const prefixArgs = args[0];
             usuario = message.mentions.members.first();
             if (!usuario) {
-                return message.reply({ embeds: [Permissions.noPermissionEmbed('Debes mencionar a un usuario para advertir.')] });
+                return message.reply({ embeds: [Permissions.noPermissionEmbed(await t(guildId, 'commands.warn.errNoUser'))] });
             }
-            motivo = prefixArgs.slice(1).join(' ') || 'Sin motivo';
+            motivo = prefixArgs.slice(1).join(' ') || await t(guildId, 'commands.warn.noReason');
             author = message.author;
             guild = message.guild;
         }
 
-        // No advertirse a sí mismo
         if (usuario.id === author.id) {
             return interactionOrMessage.isChatInputCommand?.() 
-                ? interactionOrMessage.reply({ embeds: [Permissions.noPermissionEmbed('No puedes advertirte a ti mismo.')], flags: MessageFlags.Ephemeral })
-                : interactionOrMessage.reply({ embeds: [Permissions.noPermissionEmbed('No puedes advertirte a ti mismo.')] });
+                ? interactionOrMessage.reply({ embeds: [Permissions.noPermissionEmbed(await t(guildId, 'commands.warn.errWarnSelf'))], flags: MessageFlags.Ephemeral })
+                : interactionOrMessage.reply({ embeds: [Permissions.noPermissionEmbed(await t(guildId, 'commands.warn.errWarnSelf'))] });
         }
 
-        // Jerarquía
-        if (!Permissions.checkHierarchy(interactionOrMessage, usuario, guild)) return;
+        if (!(await Permissions.checkHierarchy(interactionOrMessage, usuario, guild))) return;
 
         try {
             await db.addWarning(usuario.id, guild.id, author.id, motivo);
@@ -61,11 +61,11 @@ export default {
             const count = warnings.length;
 
             const embedPublico = new EmbedBuilder()
-                .setTitle('⚠️ Advertencia emitida')
-                .setDescription(`${usuario} ha sido advertido.\nMotivo: \`${motivo}\`\nTotal de warns: \`${count}\``)
+                .setTitle(await t(guildId, 'commands.warn.issuedTitle'))
+                .setDescription(await t(guildId, 'commands.warn.issuedDesc', { user: usuario.toString(), reason: motivo, count }))
                 .setThumbnail(usuario.displayAvatarURL())
-                .setFooter({ text: `Moderador: ${author.tag}`, iconURL: author.displayAvatarURL() })
-                .setColor(0xFFA500);
+                .setFooter({ text: await t(guildId, 'commands.kick.moderatorFooter', { mod: author.tag }), iconURL: author.displayAvatarURL() })
+                .setColor(Colors.WARNING);
 
             if (interactionOrMessage.isChatInputCommand?.()) {
                 await interactionOrMessage.reply({ embeds: [embedPublico], flags: MessageFlags.Ephemeral });
@@ -73,17 +73,16 @@ export default {
                 interactionOrMessage.reply({ embeds: [embedPublico] });
             }
 
-            // DM privado
             const embedPrivado = new EmbedBuilder()
-                .setTitle('⚠️ Has sido averti')
-                .setDescription(`Has recibido una advertencia en **${guild.name}**.`)
+                .setTitle(await t(guildId, 'commands.warn.dmTitle'))
+                .setDescription(await t(guildId, 'commands.warn.dmDesc', { guild: guild.name }))
                 .setThumbnail(guild.iconURL())
                 .addFields(
-                    { name: 'Motivo', value: motivo, inline: false },
-                    { name: 'Total de advertencias', value: count.toString(), inline: false }
+                    { name: await t(guildId, 'commands.warn.reason'), value: motivo, inline: false },
+                    { name: await t(guildId, 'commands.warn.totalWarningsLabel'), value: count.toString(), inline: false }
                 )
-                .setFooter({ text: 'Evita seguir incumpliendo las normas.' })
-                .setColor(0xFFA500);
+                .setFooter({ text: await t(guildId, 'commands.warn.dmFooter') })
+                .setColor(Colors.WARNING);
 
             try {
                 await usuario.send({ embeds: [embedPrivado] });
@@ -91,13 +90,12 @@ export default {
                 console.error('Error enviando DM al usuario:', error);
             }
 
-            // Auto-ban
             if (count >= config.AUTO_BAN_THRESHOLD) {
                 const embedBan = new EmbedBuilder()
-                    .setTitle('🚫 Has sido baneado')
-                    .setDescription(`Fuiste baneado de **${guild.name}** por acumular ${config.AUTO_BAN_THRESHOLD} advertencias.`)
+                    .setTitle(await t(guildId, 'commands.warn.autoBanDmTitle'))
+                    .setDescription(await t(guildId, 'commands.warn.autoBanDmDesc', { guild: guild.name, threshold: config.AUTO_BAN_THRESHOLD }))
                     .setThumbnail(guild.iconURL())
-                    .setColor(0xFF0000);
+                    .setColor(Colors.ERROR);
 
                 try {
                     await usuario.send({ embeds: [embedBan] });
@@ -105,11 +103,11 @@ export default {
                     console.error('Error enviando DM de ban:', error);
                 }
 
-                await guild.members.ban(usuario, { reason: `${config.AUTO_BAN_THRESHOLD} advertencias acumuladas` });
+                await guild.members.ban(usuario, { reason: await t(guildId, 'commands.warn.autoBanReason', { threshold: config.AUTO_BAN_THRESHOLD }) });
 
                 const banEmbed = new EmbedBuilder()
-                    .setDescription(`🚫 ${usuario} ha sido baneado por ${config.AUTO_BAN_THRESHOLD} warns.`)
-                    .setColor(0xFF0000);
+                    .setDescription(await t(guildId, 'commands.warn.autoBanPublic', { user: usuario.toString(), threshold: config.AUTO_BAN_THRESHOLD }))
+                    .setColor(Colors.ERROR);
 
                 if (interactionOrMessage.isChatInputCommand?.()) {
                     await interactionOrMessage.followUp({ embeds: [banEmbed] });
@@ -118,23 +116,22 @@ export default {
                 }
             }
 
-            // Log
             const client = interactionOrMessage.client;
             const logEmbed = new EmbedBuilder()
-                .setTitle('⚠️ Advertencia (Warn)')
-                .setColor(0xFFA500)
+                .setTitle(await t(guildId, 'commands.warn.logTitle'))
+                .setColor(Colors.WARNING)
                 .addFields(
-                    { name: 'Usuario', value: `${usuario.user?.tag || usuario.tag} (<@${usuario.id}>)`, inline: true },
-                    { name: 'Moderador', value: `${author.tag} (<@${author.id}>)`, inline: true },
-                    { name: 'Advertencias Totales', value: count.toString(), inline: true },
-                    { name: 'Motivo', value: motivo, inline: false }
+                    { name: await t(guildId, 'commands.warn.logUserLabel'), value: `${usuario.user?.tag || usuario.tag} (<@${usuario.id}>)`, inline: true },
+                    { name: await t(guildId, 'commands.warn.logModLabel'), value: `${author.tag} (<@${author.id}>)`, inline: true },
+                    { name: await t(guildId, 'commands.warn.logTotalLabel'), value: count.toString(), inline: true },
+                    { name: await t(guildId, 'commands.warn.logReasonLabel'), value: motivo, inline: false }
                 )
                 .setTimestamp();
             await sendModLog(client, guild.id, logEmbed);
 
         } catch (error: any) {
             console.error('Error warning user:', error);
-            const errorEmbed = new EmbedBuilder().setDescription('❌ Hubo un error interno al intentar advertir al usuario.').setColor(0xFF0000);
+            const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.warn.errGeneric')).setColor(Colors.ERROR);
             
             if (interactionOrMessage.isChatInputCommand?.()) {
                 if (interactionOrMessage.replied || interactionOrMessage.deferred) {

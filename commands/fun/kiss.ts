@@ -1,5 +1,6 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder } from 'discord.js';
 import axios from 'axios';
+import { t } from '../../utils/i18n';
 import { Colors } from '../../utils/colors';
 
 export default {
@@ -16,28 +17,23 @@ export default {
     async execute(interaction: ChatInputCommandInteraction) {
         await interaction.deferReply();
 
+        const guildId = interaction.guildId || 'es';
         const targetUser = interaction.options.getUser('usuario', true);
 
         if (targetUser.id === interaction.user.id) {
-            return interaction.editReply({ content: 'No puedes besarte a ti mismo... Bueno, supongo que sí, pero es un poco triste.' });
+            return interaction.editReply({ content: await t(guildId, 'commands.kiss.selfKiss') });
         }
 
         if (targetUser.id === interaction.client.user!.id) {
-            return interaction.editReply({ content: '¡O-oye! Yo solo soy un bot... 😳' });
+            return interaction.editReply({ content: await t(guildId, 'commands.kiss.botKiss') });
         }
 
         try {
             const response = await axios.get('https://api.otakugifs.xyz/gif?reaction=kiss');
             const gifUrl = response.data.url;
 
-            const mensajes = [
-                `💖 **${interaction.user}** le dio un tierno beso a **${targetUser}**`,
-                `💋 **${interaction.user}** besó apasionadamente a **${targetUser}**`,
-                `💕 **${interaction.user}** le plantó un beso enorme a **${targetUser}**`,
-                `✨ **${interaction.user}** le dio un besito a **${targetUser}**`
-            ];
-            
-            const mensajeAleatorio = mensajes[Math.floor(Math.random() * mensajes.length)];
+            const randomIndex = Math.floor(Math.random() * 4);
+            const mensajeAleatorio = await t(guildId, `commands.kiss.messages.${randomIndex}`, { user: interaction.user.toString(), target: targetUser.toString() });
 
             const embed = new EmbedBuilder()
                 .setColor(Colors.AQUA)
@@ -48,7 +44,7 @@ export default {
             await interaction.editReply({ content: `${targetUser}`, embeds: [embed] });
         } catch (error) {
             console.error('Error al obtener gif de beso:', error);
-            await interaction.editReply({ content: '❌ Hubo un error al intentar obtener el GIF. Inténtalo más tarde.' });
+            await interaction.editReply({ content: await t(guildId, 'commands.kiss.error') });
         }
     }
 };

@@ -1,6 +1,7 @@
 import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits  } from 'discord.js';
 import verificationSystem from '../../utils/verification/verificationSystem';
 import { Colors } from '../../utils/colors';
+import { t } from '../../utils/i18n';
 
 export default {
     data: new SlashCommandBuilder()
@@ -29,6 +30,7 @@ export default {
                 .setRequired(false)),
 
     async execute(interaction: any, client: any) {
+        const guildId = interaction.guildId;
         await interaction.deferReply({ ephemeral: true });
 
         const channel = interaction.options.getChannel('canal');
@@ -37,7 +39,7 @@ export default {
         const roleToRemove = interaction.options.getRole('rol_remover');
 
         if (!channel.isTextBased()) {
-            const errorEmbed = new EmbedBuilder().setDescription('❌ El canal debe ser de texto.').setColor(Colors.ERROR);
+            const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.setup_verification.errTextChannel')).setColor(Colors.ERROR);
             return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
 
@@ -45,7 +47,7 @@ export default {
             await verificationSystem.setupVerification(interaction, channel, role, provider, roleToRemove?.id);
         } catch (error: any) {
             console.error(error);
-            const errorEmbed = new EmbedBuilder().setDescription('❌ Error al enviar el panel.').setColor(Colors.ERROR);
+            const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.setup_verification.errSendPanel')).setColor(Colors.ERROR);
             await interaction.editReply({ embeds: [errorEmbed], content: null });
         }
     },

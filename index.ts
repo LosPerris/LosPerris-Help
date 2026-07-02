@@ -59,8 +59,10 @@ import commandHandler from './handlers/commandHandler';
 import eventHandler from './handlers/eventHandler';
 
 // Initialize discord-logs
+// Initialize discord-logs
 import logs from 'discord-logs';
 logs(client);
+import { clearAllSpamData } from './events/antiSpam';
 
 commandHandler(client);
 eventHandler(client);
@@ -76,7 +78,6 @@ process.on('SIGINT', () => {
     console.log('\n👋 Shutting down bot...');
     
     // Cleanup anti-spam
-    const { clearAllSpamData } = require('./events/antiSpam');
     clearAllSpamData();
     
     client.destroy();

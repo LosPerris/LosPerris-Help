@@ -1,8 +1,8 @@
 import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags  } from 'discord.js';
 import db from '../../config/database';
-import config from '../../config/config';
 import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
+import { t } from '../../utils/i18n';
 
 export default {
     data: new SlashCommandBuilder()
@@ -20,7 +20,8 @@ export default {
         .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
 
     async execute(interactionOrMessage: any, ...args: any[]) {
-        const member = Permissions.checkMod(interactionOrMessage);
+        const guildId = interactionOrMessage.guildId || interactionOrMessage.guild?.id || 'es';
+        const member = await Permissions.checkMod(interactionOrMessage);
         if (!member) return;
 
         let usuario;
@@ -36,7 +37,7 @@ export default {
             const prefixArgs = args[0];
             usuario = message.mentions.members.first();
             if (!usuario) {
-                return message.reply({ embeds: [Permissions.noPermissionEmbed('Debes mencionar a un usuario.')] });
+                return message.reply({ embeds: [Permissions.noPermissionEmbed(await t(guildId, 'commands.unwarn.errNoUser'))] });
             }
             cantidad = parseInt(prefixArgs[1]) || 1;
             guild = message.guild;
@@ -47,8 +48,8 @@ export default {
 
             if (warnings.length === 0) {
                 const embed = new EmbedBuilder()
-                    .setTitle('✅ Sin advertencias')
-                    .setDescription(`${usuario} no tiene advertencias registradas en este servidor.`)
+                    .setTitle(await t(guildId, 'commands.unwarn.noWarningsTitle'))
+                    .setDescription(await t(guildId, 'commands.unwarn.noWarningsDesc', { user: usuario.toString() }))
                     .setColor(Colors.SUCCESS);
                 return interactionOrMessage.isChatInputCommand?.()
                     ? interactionOrMessage.reply({ embeds: [embed], flags: MessageFlags.Ephemeral })
@@ -61,8 +62,8 @@ export default {
             }
 
             const embed = new EmbedBuilder()
-                .setTitle('🔧 Advertencias eliminadas')
-                .setDescription(`Se han quitado **${toRemove}** advertencia(s) a ${usuario}.`)
+                .setTitle(await t(guildId, 'commands.unwarn.successTitle'))
+                .setDescription(await t(guildId, 'commands.unwarn.successDesc', { count: toRemove, user: usuario.toString() }))
                 .setThumbnail(usuario.displayAvatarURL())
                 .setColor(Colors.SUCCESS);
 
@@ -74,8 +75,8 @@ export default {
 
             try {
                 const embedDM = new EmbedBuilder()
-                    .setTitle('✅ Te han quitado advertencias')
-                    .setDescription(`Un moderador te ha quitado **${toRemove}** advertencia(s) en **${guild.name}**.`)
+                    .setTitle(await t(guildId, 'commands.unwarn.dmTitle'))
+                    .setDescription(await t(guildId, 'commands.unwarn.dmDesc', { count: toRemove, guild: guild.name }))
                     .setThumbnail(guild.iconURL())
                     .setColor(Colors.SUCCESS);
 
@@ -86,7 +87,7 @@ export default {
 
         } catch (error: any) {
             console.error('Error removing warnings:', error);
-            const errorEmbed = new EmbedBuilder().setDescription('❌ Hubo un error al quitar las advertencias.').setColor(Colors.ERROR);
+            const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.unwarn.errGeneric')).setColor(Colors.ERROR);
             if (interactionOrMessage.isChatInputCommand?.()) {
                 return interactionOrMessage.reply({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral });
             } else {

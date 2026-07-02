@@ -1,8 +1,8 @@
 import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, ChannelType } from 'discord.js';
 import db from '../../config/database';
-import config from '../../config/config';
 import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
+import { t } from '../../utils/i18n';
 
 export default {
     category: '🛡️ Moderación',
@@ -18,7 +18,8 @@ export default {
         ),
 
     async execute(interaction: any) {
-        const member = Permissions.checkAdmin(interaction);
+        const guildId = interaction.guildId;
+        const member = await Permissions.checkAdmin(interaction);
         if (!member) return;
 
         await interaction.deferReply({ ephemeral: true });
@@ -29,14 +30,14 @@ export default {
             await db.setGuildConfig(interaction.guildId, 'logs_channel', channel.id);
 
             const embed = new EmbedBuilder()
-                .setTitle('✅ Canal de Logs Configurado')
-                .setDescription(`Todos los reportes de auditoría (mensajes borrados, cambios de roles, uniones a canales de voz) se enviarán a partir de ahora al canal ${channel}.`)
+                .setTitle(await t(guildId, 'commands.setlogs.successTitle'))
+                .setDescription(await t(guildId, 'commands.setlogs.successDesc', { channel: channel.toString() }))
                 .setColor(Colors.SUCCESS);
 
             await interaction.editReply({ embeds: [embed] });
         } catch (error) {
             console.error('Error configurando logs:', error);
-            const errorEmbed = new EmbedBuilder().setDescription('❌ Hubo un error al guardar la configuración en la base de datos.').setColor(Colors.ERROR);
+            const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.setlogs.errGeneric')).setColor(Colors.ERROR);
             await interaction.editReply({ embeds: [errorEmbed], content: null });
         }
     }

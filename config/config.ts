@@ -1,8 +1,5 @@
 import dotenv from 'dotenv';
-
-if (process.env.DISCORD_TOKEN && process.env.DISCORD_TOKEN.startsWith('TU_TO')) {
-    delete process.env.DISCORD_TOKEN;
-}
+import { Colors } from '../utils/colors';
 
 dotenv.config();
 
@@ -20,20 +17,24 @@ for (const envVar of requiredEnvVars) {
     }
 }
 
+// Alias de colores para compatibilidad
+export const COLOR_GENERAL = Colors.GENERAL;
+export const COLOR_THEME = '#b1443f';
+
 export const config = {
     // Bot Configuration
     TOKEN: process.env.DISCORD_TOKEN as string,
     PREFIX: process.env.PREFIX || '%',
     OWNER_ID: process.env.OWNER_ID || '704153706500980746',
+    BOT_NAME: process.env.BOT_NAME || 'LosPerris Help',
 
-    // Colores
-    COLOR_THEME: process.env.COLOR_THEME || '#b1443f',
-    COLOR_GENERAL: parseInt((process.env.COLOR_THEME || 'b1443f').replace('#', ''), 16),
+    // Colores (alias para compatibilidad)
+    COLOR_GENERAL: Colors.GENERAL,
+    COLOR_THEME: '#b1443f', // Hex string para APIs que lo necesiten
 
     // External APIs
     API_COOKIE: process.env.API_COOKIE,
     VIRUSTOTAL_KEY: process.env.VIRUSTOTAL_KEY,
-    CAT_API_KEY: process.env.CAT_API_KEY,
 
     // Azure TTS
     AZURE_SPEECH_KEY: process.env.AZURE_SPEECH_KEY,

@@ -1,44 +1,41 @@
-import { Client, Message, EmbedBuilder, TextChannel, GuildMember } from 'discord.js';
+import { Client, Message, EmbedBuilder, TextChannel } from 'discord.js';
 import config from '../config/config';
 import db from '../config/database';
+import { t } from '../utils/i18n';
 
-// Cola de mensajes por usuario: { userId: [timestamps] }
 const messageTracker = new Map<string, number[]>();
-// Contador de warns por usuario: { userId: count }
 const spamWarns = new Map<string, number>();
 
 export async function handleAntiSpam(client: Client, message: Message) {
-    // Ignorar bots y DMs
     if (message.author.bot || !message.guild) return;
     
-    // Ignorar si está deshabilitado
     if (!config.ANTISPAM_ENABLED) return;
 
     const userId = message.author.id;
     const guildId = message.guild.id;
     const now = Date.now();
 
-    // Obtener historial de mensajes del usuario
     let timestamps = messageTracker.get(userId) || [];
     
-    // Filtrar mensajes dentro de la ventana de tiempo
     timestamps = timestamps.filter(ts => now - ts < config.ANTISPAM_WINDOW_MS);
     timestamps.push(now);
     messageTracker.set(userId, timestamps);
 
-    // Verificar si supera el límite
     if (timestamps.length > config.ANTISPAM_MSG_LIMIT) {
-        // Obtener warns actuales
         let warns = spamWarns.get(userId) || 0;
         warns++;
         spamWarns.set(userId, warns);
 
-        // Intentar obtener el miembro
         const member = message.guild.members.cache.get(userId);
         
-        // Advertir al usuario
         const warnEmbed = new EmbedBuilder()
-            .setDescription(`⚠️ **${message.author},** has enviado ${timestamps.length} mensajes en ${config.ANTISPAM_WINDOW_MS / 1000} segundos. Esto es spam.\n\n**Advertencia ${warns}/${config.ANTISPAM_WARN_THRESHOLD}**`)
+            .setDescription(await t(guildId, 'antispam.warn', {
+                user: message.author.toString(),
+                count: timestamps.length,
+                seconds: config.ANTISPAM_WINDOW_MS / 1000,
+                current: warns,
+                threshold: config.ANTISPAM_WARN_THRESHOLD
+            }))
             .setColor(0xFFA500);
 
         try {
@@ -51,34 +48,35 @@ export async function handleAntiSpam(client: Client, message: Message) {
             console.error('Error enviando warn de spam:', e);
         }
 
-        // Si supera el umbral, aplicar mute
         if (warns >= config.ANTISPAM_WARN_THRESHOLD) {
             spamWarns.delete(userId);
 
             if (member && member.moderatable) {
                 try {
-                    await member.timeout(config.ANTISPAM_MUTE_DURATION, 'Spam detectado automáticamente');
+                    await member.timeout(config.ANTISPAM_MUTE_DURATION, await t(guildId, 'antispam.muteReason'));
                     
                     const muteEmbed = new EmbedBuilder()
-                        .setDescription(`🔇 **${message.author}** ha sido muteado por **${config.ANTISPAM_MUTE_DURATION / 60000} minutos** por spam.`)
+                        .setDescription(await t(guildId, 'antispam.muted', {
+                            user: message.author.toString(),
+                            minutes: config.ANTISPAM_MUTE_DURATION / 60000
+                        }))
                         .setColor(0xFF0000);
                     
                     if (message.channel.isTextBased()) {
                         await (message.channel as TextChannel).send({ embeds: [muteEmbed] });
                     }
 
-                    // Log
                     const logsChannelId = await db.getGuildConfig(guildId, 'logs_channel');
                     if (logsChannelId) {
                         const logChannel = message.guild.channels.cache.get(logsChannelId) as TextChannel;
                         if (logChannel) {
                             const logEmbed = new EmbedBuilder()
-                                .setTitle('🔇 Auto-Mute por Spam')
+                                .setTitle(await t(guildId, 'antispam.logTitle'))
                                 .setColor(0xFF0000)
                                 .addFields(
-                                    { name: 'Usuario', value: `${message.author.tag} (<@${userId}>)`, inline: true },
-                                    { name: 'Canal', value: `${message.channel}`, inline: true },
-                                    { name: 'Duración', value: `${config.ANTISPAM_MUTE_DURATION / 60000} minutos`, inline: true }
+                                    { name: await t(guildId, 'antispam.logUser'), value: `${message.author.tag} (<@${userId}>)`, inline: true },
+                                    { name: await t(guildId, 'antispam.logChannel'), value: `${message.channel}`, inline: true },
+                                    { name: await t(guildId, 'antispam.logDuration'), value: await t(guildId, 'antispam.logDurationValue', { minutes: config.ANTISPAM_MUTE_DURATION / 60000 }), inline: true }
                                 )
                                 .setTimestamp();
                             await logChannel.send({ embeds: [logEmbed] });
@@ -90,7 +88,6 @@ export async function handleAntiSpam(client: Client, message: Message) {
             }
         }
 
-        // Limpiar después de un rato
         setTimeout(() => {
             const current = messageTracker.get(userId);
             if (current) {
@@ -105,13 +102,11 @@ export async function handleAntiSpam(client: Client, message: Message) {
     }
 }
 
-// Limpiar tracker de un usuario (para cuando sale del servidor)
 export function clearUserFromTracker(userId: string) {
     messageTracker.delete(userId);
     spamWarns.delete(userId);
 }
 
-// Limpiar todo al apagar
 export function clearAllSpamData() {
     messageTracker.clear();
     spamWarns.clear();

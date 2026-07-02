@@ -1,18 +1,6 @@
 import { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, StringSelectMenuBuilder, ComponentType, MessageFlags } from 'discord.js';
-import config from '../../config/config';
+import { t, getBotName } from '../../utils/i18n';
 import { Colors } from '../../utils/colors';
-
-const CATEGORY_DESCRIPTIONS: Record<string, string> = {
-    '🎉 Diversión': '¡Diviértete e interactúa con otros usuarios del servidor!',
-    '🗣️ Voz': 'Sistema automático de Texto a Voz (TTS). El bot leerá los mensajes del chat oficial.',
-    '❓ Información': 'Consulta información útil sobre usuarios, servidor o métricas.',
-    '🛡️ Moderación': 'Herramientas administrativas para mantener el orden y auditar el servidor.',
-    '🔐 Seguridad': 'Analiza enlaces/archivos sospechosos y configura anti-raids.',
-    '🛠️ Utilidad': 'Herramientas prácticas como traductor, recordatorios y encuestas.',
-    '🎁 Sorteos': 'Crea, administra y finaliza sorteos interactivos.',
-    '🔊 Canales de Voz': 'Sistema "Join to Create" para salas de voz temporales automáticas.',
-    '🎫 Tickets': 'Paneles de soporte para que los usuarios creen tickets privados.'
-};
 
 export default {
     data: new SlashCommandBuilder()
@@ -23,6 +11,8 @@ export default {
         const isSlash = interactionOrMessage.isChatInputCommand?.();
         const client = isSlash ? args[0] : args[1];
         const user = isSlash ? interactionOrMessage.user : interactionOrMessage.author;
+        const guildId = interactionOrMessage.guildId || 'es';
+        const noDesc = await t(guildId, 'commands.help.cmdOptionDesc');
 
         const commandList = isSlash ? client.slashCommands : client.commands;
         const categories: { [key: string]: string[] } = {};
@@ -38,12 +28,12 @@ export default {
                 if (commandJSON.options) {
                     commandJSON.options.forEach((opt: any) => {
                         if (opt.type === 1) {
-                            categories[category].push(`**` + commandJSON.name + ` ${opt.name}** - ${opt.description || 'Sin descripción'}`);
+                            categories[category].push(`**` + commandJSON.name + ` ${opt.name}** - ${opt.description || noDesc}`);
                             hasSubcommands = true;
                         } else if (opt.type === 2) {
                             opt.options?.forEach((subOpt: any) => {
                                 if (subOpt.type === 1) {
-                                    categories[category].push(`**` + commandJSON.name + ` ${opt.name} ${subOpt.name}** - ${subOpt.description || 'Sin descripción'}`);
+                                    categories[category].push(`**` + commandJSON.name + ` ${opt.name} ${subOpt.name}** - ${subOpt.description || noDesc}`);
                                     hasSubcommands = true;
                                 }
                             });
@@ -52,45 +42,57 @@ export default {
                 }
                 
                 if (!hasSubcommands) {
-                    categories[category].push(`**` + commandJSON.name + `** - ${commandJSON.description || 'Sin descripción'}`);
+                    categories[category].push(`**` + commandJSON.name + `** - ${commandJSON.description || noDesc}`);
                 }
             } else {
-                const prefix = isSlash ? '/' : config.PREFIX;
+                const prefix = isSlash ? '/' : '/';
                 const name = isSlash ? (cmd.data?.name || cmd.name) : cmd.name;
-                const description = isSlash ? (cmd.data?.description || 'Sin descripción') : (cmd.description || 'Sin descripción');
+                const description = isSlash ? (cmd.data?.description || noDesc) : (cmd.description || noDesc);
                 categories[category].push(`**` + prefix + name + `** - ${description}`);
             }
         });
 
-        const options = Object.keys(categories).sort().map(category => {
+        // Resolve options with async inside map? Better a standard for loop since we need to await t()
+        const sortedCategoryKeys = Object.keys(categories).sort();
+        const options: any[] = [];
+
+        for (const category of sortedCategoryKeys) {
             const emojiMatch = category.match(/^(\p{Emoji_Presentation}|\p{Extended_Pictographic})/u);
             const emoji = emojiMatch ? emojiMatch[0] : undefined;
             const cleanLabel = emoji ? category.replace(emoji, '').trim() : category;
             const count = categories[category].length;
-            const desc = CATEGORY_DESCRIPTIONS[category] || 'Comandos de esta categoría';
+            
+            // Wait, t() returns a string or the whole object depending on the key.
+            // But we have `commands.help.categories['🎉 Diversión']`.
+            // The JSON key has the emoji in it. Let's make sure it matches.
+            let desc = await t(guildId, `commands.help.categories.${category}`);
+            if (desc === `commands.help.categories.${category}` || !desc) {
+                desc = await t(guildId, 'commands.help.catFallbackDesc');
+            }
 
-            return {
+            options.push({
                 label: cleanLabel.substring(0, 100),
-                description: `${desc.substring(0, 80)} (${count} comandos)`.substring(0, 100),
+                description: `${desc.substring(0, 80)} ${await t(guildId, 'commands.help.optionCmdCount', { count })}`.substring(0, 100),
                 value: category.substring(0, 100),
                 emoji: emoji
-            };
-        });
+            });
+        }
 
         const selectMenu = new StringSelectMenuBuilder()
             .setCustomId('help_category_select')
-            .setPlaceholder('Selecciona una categoría...')
+            .setPlaceholder(await t(guildId, 'commands.help.selectPlaceholder'))
             .addOptions(options);
 
         const row = new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(selectMenu);
 
         const totalCommands = Object.values(categories).reduce((sum, cmds) => sum + cmds.length, 0);
+        const botName = await getBotName(guildId);
 
         const initialEmbed = new EmbedBuilder()
-            .setTitle('📖 Menú de Ayuda')
-            .setDescription(`Tengo **${totalCommands} comandos** organizados en **${Object.keys(categories).length} categorías**.\n\n👇 Selecciona una categoría para ver sus comandos.`)
-            .setColor(Colors.INFO)
-            .setFooter({ text: `Solicitado por ${user.tag}`, iconURL: user.displayAvatarURL() });
+            .setTitle(`📖 ${await t(guildId, 'commands.help.title')} - ${botName}`)
+            .setDescription(await t(guildId, 'commands.help.desc', { botName, total: totalCommands, categories: Object.keys(categories).length }))
+            .setColor(Colors.GENERAL)
+            .setFooter({ text: await t(guildId, 'commands.help.footer', { user: user.tag }), iconURL: user.displayAvatarURL() });
 
         let responseMessage: any;
 
@@ -104,26 +106,27 @@ export default {
 
         collector.on('collect', async (i: any) => {
             if (i.user.id !== user.id) {
-                return i.reply({ content: '❌ Solo quien pidió ayuda puede usar este menú.', ephemeral: true });
+                return i.reply({ content: await t(guildId, 'commands.help.errNotAuthor'), ephemeral: true });
             }
 
             const selectedCategory = i.values[0];
             const commands = categories[selectedCategory];
-            const categoryDesc = CATEGORY_DESCRIPTIONS[selectedCategory] || '';
+            let categoryDesc = await t(guildId, `commands.help.categories.${selectedCategory}`);
+            if (categoryDesc === `commands.help.categories.${selectedCategory}`) categoryDesc = '';
 
             const updatedEmbed = new EmbedBuilder()
-                .setTitle(`${selectedCategory}`)
-                .setDescription((categoryDesc ? `*${categoryDesc}*\n\n` : '') + commands.join('\n'))
-                .setColor(Colors.INFO)
-                .setFooter({ text: `${commands.length} comando(s) en esta categoría`, iconURL: user.displayAvatarURL() });
+                .setTitle(await t(guildId, 'commands.help.catTitle', { category: selectedCategory }))
+                .setDescription(await t(guildId, 'commands.help.catDesc', { desc: categoryDesc, commands: commands.join('\n') }))
+                .setColor(Colors.GENERAL)
+                .setFooter({ text: await t(guildId, 'commands.help.catFooter', { count: commands.length, botName }), iconURL: user.displayAvatarURL() });
 
             await i.update({ embeds: [updatedEmbed] });
         });
 
-        collector.on('end', () => {
+        collector.on('end', async () => {
             const disabledMenu = new StringSelectMenuBuilder()
                 .setCustomId('help_category_select')
-                .setPlaceholder('Tiempo agotado...')
+                .setPlaceholder(await t(guildId, 'commands.help.timeout'))
                 .setDisabled(true)
                 .addOptions(options);
             

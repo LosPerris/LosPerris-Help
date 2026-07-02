@@ -27,9 +27,9 @@ export default (client: any) => {
                     const eventName = event.name || file.name.split('.')[0];
 
                     if (event.once) {
-                        client.once(eventName, (...args: any[]) => event.execute(...args, client));
+                        client.once(eventName, (...args: any[]) => event.execute(client, ...args));
                     } else {
-                        client.on(eventName, (...args: any[]) => event.execute(...args, client));
+                        client.on(eventName, (...args: any[]) => event.execute(client, ...args));
                     }
 
                     console.log(`✅ Evento cargado: ${eventName}`);

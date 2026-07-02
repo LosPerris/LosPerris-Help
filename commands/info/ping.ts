@@ -1,4 +1,5 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder } from 'discord.js';
+import { t } from '../../utils/i18n';
 import { Colors } from '../../utils/colors';
 
 export default {
@@ -8,19 +9,20 @@ export default {
         .setDescription('🏓 Comprueba mi latencia y conexión con Discord'),
 
     async execute(interaction: ChatInputCommandInteraction) {
-        const sent = await interaction.reply({ content: 'Calculando ping...', fetchReply: true });
+        const guildId = interaction.guildId || 'es';
+        const sent = await interaction.reply({ content: await t(guildId, 'commands.ping.calculating'), fetchReply: true });
 
         const apiLatency = sent.createdTimestamp - interaction.createdTimestamp;
         const wsLatency = interaction.client.ws.ping;
 
         const embed = new EmbedBuilder()
-            .setTitle('🏓 Pong!')
+            .setTitle(await t(guildId, 'commands.ping.title'))
             .setColor(Colors.INFO)
             .addFields(
-                { name: '📡 Latencia de la API', value: `\`${apiLatency}ms\``, inline: true },
-                { name: '🔌 Latencia del WebSocket', value: `\`${wsLatency}ms\``, inline: true }
+                { name: await t(guildId, 'commands.ping.apiLatency'), value: `\`${apiLatency}ms\``, inline: true },
+                { name: await t(guildId, 'commands.ping.wsLatency'), value: `\`${wsLatency}ms\``, inline: true }
             )
-            .setFooter({ text: `Solicitado por ${interaction.user.tag}`, iconURL: interaction.user.displayAvatarURL() })
+            .setFooter({ text: await t(guildId, 'commands.ping.footer', { user: interaction.user.tag }), iconURL: interaction.user.displayAvatarURL() })
             .setTimestamp();
 
         await interaction.editReply({ content: null, embeds: [embed] });

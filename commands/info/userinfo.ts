@@ -1,5 +1,6 @@
 import { SlashCommandBuilder, EmbedBuilder  } from 'discord.js';
 import config from '../../config/config';
+import { t } from '../../utils/i18n';
 
 export default {
     // Datos del comando Slash
@@ -16,6 +17,7 @@ export default {
         let usuario: any;
         let user: any;
         let guild: any;
+        const guildId = interactionOrMessage.guildId || 'es';
 
         // Verificar si es un Comando Slash
         if (interactionOrMessage.isChatInputCommand?.()) {
@@ -32,19 +34,19 @@ export default {
                 .slice(0, 10);
 
             const embed = new EmbedBuilder()
-                .setTitle(`👤 Información de ${usuario.user.tag}`)
+                .setTitle(await t(guildId, 'commands.userinfo.title', { user: usuario.user.tag }))
                 .setThumbnail(usuario.displayAvatarURL({ size: 256 }))
                 .setColor(usuario.displayHexColor || config.COLOR_GENERAL)
                 .addFields(
-                    { name: '🆔 ID', value: usuario.id, inline: true },
-                    { name: '📛 Apodo', value: usuario.nickname || 'Sin apodo', inline: true },
-                    { name: '🤖 Bot', value: usuario.user.bot ? 'Sí' : 'No', inline: true },
-                    { name: '📅 Cuenta creada', value: `<t:${Math.floor(usuario.user.createdTimestamp / 1000)}:D>`, inline: true },
-                    { name: '📥 Se unió al servidor', value: `<t:${Math.floor(usuario.joinedTimestamp / 1000)}:D>`, inline: true },
-                    { name: '🎨 Color de rol', value: usuario.displayHexColor || 'Sin color', inline: true },
-                    { name: `🔰 Roles [${usuario.roles.cache.size - 1}]`, value: roles.length > 0 ? roles.join(', ') : 'Sin roles', inline: false }
+                    { name: await t(guildId, 'commands.userinfo.id'), value: usuario.id, inline: true },
+                    { name: await t(guildId, 'commands.userinfo.nickname'), value: usuario.nickname || await t(guildId, 'commands.userinfo.noNickname'), inline: true },
+                    { name: await t(guildId, 'commands.userinfo.bot'), value: usuario.user.bot ? await t(guildId, 'commands.userinfo.yes') : await t(guildId, 'commands.userinfo.no'), inline: true },
+                    { name: await t(guildId, 'commands.userinfo.created'), value: `<t:${Math.floor(usuario.user.createdTimestamp / 1000)}:D>`, inline: true },
+                    { name: await t(guildId, 'commands.userinfo.joined'), value: `<t:${Math.floor(usuario.joinedTimestamp / 1000)}:D>`, inline: true },
+                    { name: await t(guildId, 'commands.userinfo.roleColor'), value: usuario.displayHexColor || await t(guildId, 'commands.userinfo.noColor'), inline: true },
+                    { name: await t(guildId, 'commands.userinfo.roles', { count: usuario.roles.cache.size - 1 }), value: roles.length > 0 ? roles.join(', ') : await t(guildId, 'commands.userinfo.noRoles'), inline: false }
                 )
-                .setFooter({ text: `Solicitado por ${user.tag}`, iconURL: user.displayAvatarURL() })
+                .setFooter({ text: await t(guildId, 'commands.userinfo.footer', { user: user.tag }), iconURL: user.displayAvatarURL() })
                 .setTimestamp();
 
             return interaction.reply({ embeds: [embed] });
@@ -65,17 +67,17 @@ export default {
                 .slice(0, 10);
 
             const embed = new EmbedBuilder()
-                .setTitle(`👤 Información de ${usuario.user.tag}`)
+                .setTitle(await t(guildId, 'commands.userinfo.title', { user: usuario.user.tag }))
                 .setThumbnail(usuario.displayAvatarURL({ size: 256 }))
                 .setColor(usuario.displayHexColor || config.COLOR_GENERAL)
                 .addFields(
-                    { name: '🆔 ID', value: usuario.id, inline: true },
-                    { name: '📛 Apodo', value: usuario.nickname || 'Sin apodo', inline: true },
-                    { name: '📅 Cuenta creada', value: `<t:${Math.floor(usuario.user.createdTimestamp / 1000)}:D>`, inline: true },
-                    { name: '📥 Se unió', value: `<t:${Math.floor(usuario.joinedTimestamp / 1000)}:D>`, inline: true },
-                    { name: `🔰 Roles [${usuario.roles.cache.size - 1}]`, value: roles.length > 0 ? roles.join(', ') : 'Sin roles', inline: false }
+                    { name: await t(guildId, 'commands.userinfo.id'), value: usuario.id, inline: true },
+                    { name: await t(guildId, 'commands.userinfo.nickname'), value: usuario.nickname || await t(guildId, 'commands.userinfo.noNickname'), inline: true },
+                    { name: await t(guildId, 'commands.userinfo.created'), value: `<t:${Math.floor(usuario.user.createdTimestamp / 1000)}:D>`, inline: true },
+                    { name: await t(guildId, 'commands.userinfo.joined'), value: `<t:${Math.floor(usuario.joinedTimestamp / 1000)}:D>`, inline: true },
+                    { name: await t(guildId, 'commands.userinfo.roles', { count: usuario.roles.cache.size - 1 }), value: roles.length > 0 ? roles.join(', ') : await t(guildId, 'commands.userinfo.noRoles'), inline: false }
                 )
-                .setFooter({ text: `Solicitado por ${user.tag}`, iconURL: user.displayAvatarURL() })
+                .setFooter({ text: await t(guildId, 'commands.userinfo.footer', { user: user.tag }), iconURL: user.displayAvatarURL() })
                 .setTimestamp();
 
             return message.reply({ embeds: [embed] });

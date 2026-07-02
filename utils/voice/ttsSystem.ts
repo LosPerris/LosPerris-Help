@@ -9,10 +9,12 @@ import {
     VoiceConnection,
     entersState
 } from '@discordjs/voice';
-import { Message, VoiceBasedChannel, Guild } from 'discord.js';
+import { Message, VoiceBasedChannel, Guild, TextChannel, EmbedBuilder } from 'discord.js';
 import axios from 'axios';
 import config from '../../config/config';
 import db from '../../config/database';
+import { Colors } from '../colors';
+import { t } from '../i18n';
 
 interface QueueItem {
     text: string;
@@ -22,6 +24,7 @@ interface QueueItem {
 interface GuildTTSState {
     voiceChannelId: string;
     textChannelId: string;
+    textChannel: TextChannel;
     queue: QueueItem[];
     isPlaying: boolean;
     player: AudioPlayer;
@@ -51,7 +54,15 @@ export function isBound(guildId: string): boolean {
 
 function resetIdleTimeout(guildId: string, state: GuildTTSState) {
     if (state.idleTimeout) clearTimeout(state.idleTimeout);
-    state.idleTimeout = setTimeout(() => {
+    state.idleTimeout = setTimeout(async () => {
+        if (state.textChannel) {
+            const embed = new EmbedBuilder()
+                .setTitle(await t(guildId, 'tts.inactivityTitle'))
+                .setDescription(await t(guildId, 'tts.inactivityDesc'))
+                .setColor(Colors.INFO);
+            
+            state.textChannel.send({ embeds: [embed] }).catch(() => null);
+        }
         unbindTTS(guildId);
     }, IDLE_TIMEOUT_MS);
 }
@@ -59,19 +70,24 @@ function resetIdleTimeout(guildId: string, state: GuildTTSState) {
 // Conectar mediante comando /entrar
 export async function bindTTS(guild: Guild): Promise<{success: boolean, message: string}> {
     if (activeTTS.has(guild.id)) {
-        return { success: false, message: 'El bot ya está conectado y leyendo mensajes.' };
+        return { success: false, message: await t(guild.id, 'tts.alreadyConnected') };
     }
 
     const configuredVoiceChannelId = await db.getGuildConfig(guild.id, 'tts_voice_channel');
     const configuredTextChannelId = await db.getGuildConfig(guild.id, 'tts_text_channel');
     if (!configuredVoiceChannelId || !configuredTextChannelId) {
-        return { success: false, message: 'Falta configurar el canal de voz o de texto. Un administrador debe usar `/voz set_canal_voz` y `/voz set_canal_texto`.' };
+        return { success: false, message: await t(guild.id, 'tts.missingConfig') };
     }
 
     try {
         const voiceChannel = await guild.channels.fetch(configuredVoiceChannelId).catch(() => null);
         if (!voiceChannel || !voiceChannel.isVoiceBased()) {
-             return { success: false, message: 'El canal de voz configurado ya no existe o es inválido.' };
+             return { success: false, message: await t(guild.id, 'tts.invalidVoiceChannel') };
+        }
+
+        const textChannel = await guild.channels.fetch(configuredTextChannelId).catch(() => null) as TextChannel;
+        if (!textChannel || !textChannel.isTextBased()) {
+             return { success: false, message: await t(guild.id, 'tts.invalidTextChannel') };
         }
 
         const connection = joinVoiceChannel({
@@ -85,7 +101,7 @@ export async function bindTTS(guild: Guild): Promise<{success: boolean, message:
             await entersState(connection, VoiceConnectionStatus.Ready, 10_000);
         } catch (error) {
             connection.destroy();
-            return { success: false, message: 'No pude conectarme al canal de voz. Por favor revisa mis permisos (Conectar / Hablar) o si el canal está lleno.' };
+            return { success: false, message: await t(guild.id, 'tts.connectionFailed') };
         }
 
         const player = createAudioPlayer();
@@ -94,6 +110,7 @@ export async function bindTTS(guild: Guild): Promise<{success: boolean, message:
         const state: GuildTTSState = {
             voiceChannelId: voiceChannel.id,
             textChannelId: configuredTextChannelId,
+            textChannel: textChannel,
             queue: [],
             isPlaying: false,
             player: player,
@@ -132,10 +149,10 @@ export async function bindTTS(guild: Guild): Promise<{success: boolean, message:
         });
 
         activeTTS.set(guild.id, state);
-        return { success: true, message: `Conectado exitosamente a <#${voiceChannel.id}>.` };
+        return { success: true, message: await t(guild.id, 'tts.connectedSuccess', { channelId: voiceChannel.id }) };
     } catch (e) {
         console.error('Error conectando TTS:', e);
-        return { success: false, message: 'Ocurrió un error interno al intentar conectar la voz.' };
+        return { success: false, message: await t(guild.id, 'tts.internalError') };
     }
 }
 
@@ -166,7 +183,7 @@ export async function handleIncomingMessage(message: Message): Promise<boolean> 
     cleanText = cleanText.substring(0, 250); 
     if (cleanText.trim() === '') {
         if (message.attachments.size > 0) {
-            cleanText = 'ha enviado un archivo adjunto';
+            cleanText = await t(message.guild.id, 'tts.attachmentSent');
         } else {
             return false;
         }
@@ -178,7 +195,7 @@ export async function handleIncomingMessage(message: Message): Promise<boolean> 
     const isTimeExpired = state.lastSpeakTime ? (now - state.lastSpeakTime > 60000) : true;
 
     if (isNewSpeaker || isTimeExpired) {
-        cleanText = `${nameToRead} dice, ${cleanText}`;
+        cleanText = await t(message.guild.id, 'tts.says', { name: nameToRead, text: cleanText });
     }
 
     // Actualizar estado del locutor
@@ -233,7 +250,7 @@ async function processQueue(guildId: string) {
         </voice>
     </speak>`;
 
-    console.log(`[TTS DEBUG] Voz: ${item.voiceName} | Lang: ${lang} | Texto: ${item.text}`);
+    // console.log(`[TTS DEBUG] Voz: ${item.voiceName} | Lang: ${lang} | Texto: ${item.text}`);
 
     try {
         const response = await axios.post(url, ssml, {

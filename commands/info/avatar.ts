@@ -1,5 +1,6 @@
 import { SlashCommandBuilder, EmbedBuilder } from 'discord.js';
 import config from '../../config/config';
+import { t } from '../../utils/i18n';
 
 export default {
     // Datos del comando Slash
@@ -15,6 +16,7 @@ export default {
     async execute(interactionOrMessage: any, ...args: any[]) {
         let miembro;
         let user;
+        const guildId = interactionOrMessage.guildId || 'es';
 
         // Verificar si es un Comando Slash
         if (interactionOrMessage.isChatInputCommand?.()) {
@@ -25,11 +27,11 @@ export default {
             const avatarUrl = miembro.displayAvatarURL({ size: 1024, dynamic: true });
 
             const embed = new EmbedBuilder()
-                .setTitle(`Avatar de ${miembro.tag}`)
+                .setTitle(await t(guildId, 'commands.avatar.title', { user: miembro.tag }))
                 .setImage(avatarUrl)
                 .setColor(config.COLOR_GENERAL)
                 .setFooter({
-                    text: `Solicitado por ${user.tag}`,
+                    text: await t(guildId, 'commands.avatar.footer', { user: user.tag }),
                     iconURL: user.displayAvatarURL()
                 });
 
@@ -45,11 +47,11 @@ export default {
             const avatarUrl = miembro.displayAvatarURL({ size: 1024, dynamic: true });
 
             const embed = new EmbedBuilder()
-                .setTitle(`Avatar de ${miembro.tag}`)
+                .setTitle(await t(guildId, 'commands.avatar.title', { user: miembro.tag }))
                 .setImage(avatarUrl)
                 .setColor(config.COLOR_GENERAL)
                 .setFooter({
-                    text: `Solicitado por ${user.tag}`,
+                    text: await t(guildId, 'commands.avatar.footer', { user: user.tag }),
                     iconURL: user.displayAvatarURL()
                 });
 

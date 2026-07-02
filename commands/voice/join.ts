@@ -2,6 +2,7 @@ import { SlashCommandBuilder, EmbedBuilder } from 'discord.js';
 import { bindTTS } from '../../utils/voice/ttsSystem';
 import config from '../../config/config';
 import db from '../../config/database';
+import { t } from '../../utils/i18n';
 
 export default {
     category: '🗣️ Voz',
@@ -10,21 +11,22 @@ export default {
         .setDescription('📥 Conéctame a voz para leer el chat (TTS)'),
 
     async execute(interaction: any) {
+        const guildId = interaction.guildId;
         await interaction.deferReply();
 
-        const configuredTextChannel = await db.getGuildConfig(interaction.guildId, 'tts_text_channel');
-        const configuredVoiceChannel = await db.getGuildConfig(interaction.guildId, 'tts_voice_channel');
+        const configuredTextChannel = await db.getGuildConfig(guildId, 'tts_text_channel');
+        const configuredVoiceChannel = await db.getGuildConfig(guildId, 'tts_voice_channel');
 
         if (!configuredTextChannel || !configuredVoiceChannel) {
-            return interaction.editReply('❌ **Falta configurar los canales.** Un Administrador debe usar `/voz set_canal_texto` y `/voz set_canal_voz` primero.');
+            return interaction.editReply(await t(guildId, 'commands.voice_join.errMissingConfig'));
         }
 
         const result = await bindTTS(interaction.guild);
 
         if (result.success) {
             const embed = new EmbedBuilder()
-                .setTitle('🎙️ Conectado y Escuchando')
-                .setDescription(`${result.message}\n\nEl bot leerá en voz alta todos los mensajes enviados en <#${configuredTextChannel}>.\n\nPara detener esto, usa el comando \`/voz_salir\`.`)
+                .setTitle(await t(guildId, 'commands.voice_join.successTitle'))
+                .setDescription(await t(guildId, 'commands.voice_join.successDesc', { message: result.message, textChannel: configuredTextChannel }))
                 .setColor(config.COLOR_GENERAL);
             
             await interaction.editReply({ embeds: [embed] });

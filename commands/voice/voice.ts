@@ -1,6 +1,7 @@
 import { SlashCommandBuilder, EmbedBuilder, MessageFlags } from 'discord.js';
 import db from '../../config/database';
-import config from '../../config/config';
+import { t } from '../../utils/i18n';
+import { Colors } from '../../utils/colors';
 
 export default {
     category: '🗣️ Voz',
@@ -38,6 +39,8 @@ export default {
         ),
 
     async execute(interaction: any) {
+        const guildId = interaction.guildId;
+
         if (interaction.options.getSubcommand() === 'locutor') {
             await interaction.deferReply({ flags: MessageFlags.Ephemeral });
             const voz = interaction.options.getString('voz');
@@ -45,9 +48,9 @@ export default {
             await db.setUserData(interaction.user.id, interaction.guildId, 'tts_voice', voz);
 
             const embed = new EmbedBuilder()
-                .setTitle('🗣️ Voz Guardada')
-                .setDescription(`Tu voz personal ha sido configurada a \`${voz}\`.\nAhora el bot usará esta voz cada vez que lea tus mensajes.`)
-                .setColor(config.COLOR_GENERAL);
+                .setTitle(await t(guildId, 'commands.voice.voiceSet'))
+                .setDescription(await t(guildId, 'commands.voice.voiceSetDesc', { voice: voz }))
+                .setColor(Colors.SUCCESS);
             
             await interaction.editReply({ embeds: [embed] });
         } else if (interaction.options.getSubcommand() === 'apodo') {
@@ -58,18 +61,18 @@ export default {
                 await db.setUserData(interaction.user.id, interaction.guildId, 'tts_alias', apodo);
 
                 const embed = new EmbedBuilder()
-                    .setTitle('🏷️ Apodo Guardado')
-                    .setDescription(`Tu apodo para el bot de voz ha sido guardado.\nAhora, cuando hables, el bot dirá:\n🗣️ **"${apodo} dice, ..."**`)
-                    .setColor(config.COLOR_GENERAL);
+                    .setTitle(await t(guildId, 'commands.voice.nicknameSet'))
+                    .setDescription(await t(guildId, 'commands.voice.nicknameSetDesc', { nickname: apodo }))
+                    .setColor(Colors.SUCCESS);
                 
                 await interaction.editReply({ embeds: [embed] });
             } else {
                 await db.setUserData(interaction.user.id, interaction.guildId, 'tts_alias', '');
 
                 const embed = new EmbedBuilder()
-                    .setTitle('🗑️ Apodo Eliminado')
-                    .setDescription('Tu apodo personalizado ha sido eliminado.\nEl bot volverá a llamarte por tu nombre de Discord.')
-                    .setColor(config.COLOR_GENERAL);
+                    .setTitle(await t(guildId, 'commands.voice.nicknameRemoved'))
+                    .setDescription(await t(guildId, 'commands.voice.nicknameRemovedDesc'))
+                    .setColor(Colors.WARNING);
                 
                 await interaction.editReply({ embeds: [embed] });
             }

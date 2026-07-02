@@ -2,6 +2,7 @@ import { SlashCommandBuilder, EmbedBuilder, MessageFlags } from 'discord.js';
 import db from '../../config/database';
 import config from '../../config/config';
 import { Colors } from '../../utils/colors';
+import { t } from '../../utils/i18n';
 
 function parseTime(input: string): number | null {
     const regex = /^(\d+)(s|m|h|d)$/;
@@ -30,19 +31,20 @@ export default {
     async execute(interaction: any, client: any) {
         if (!interaction.isChatInputCommand?.()) return;
 
+        const guildId = interaction.guildId;
         const durationInput = interaction.options.getString('duracion');
         const message = interaction.options.getString('mensaje');
 
         const msDuration = parseTime(durationInput);
         if (!msDuration) {
-            const errorEmbed = new EmbedBuilder().setDescription('❌ Formato inválido. Usa: `30m`, `2h`, `1d`.').setColor(Colors.ERROR);
+            const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.remind.errInvalidFormat')).setColor(Colors.ERROR);
             return interaction.reply({
                 embeds: [errorEmbed],
                 flags: MessageFlags.Ephemeral
             });
         }
         if (msDuration > MAX_DURATION_MS) {
-            const errorEmbed = new EmbedBuilder().setDescription('❌ La duración máxima para un recordatorio es **7 días**.').setColor(Colors.ERROR);
+            const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.remind.errMaxDuration')).setColor(Colors.ERROR);
             return interaction.reply({
                 embeds: [errorEmbed],
                 flags: MessageFlags.Ephemeral
@@ -61,13 +63,13 @@ export default {
         const remindTimestamp = Math.floor(remindAt / 1000);
 
         const embed = new EmbedBuilder()
-            .setTitle('✅ Recordatorio programado')
-            .setDescription(`Te recordaré: **"${message}"**`)
+            .setTitle(await t(guildId, 'commands.remind.successTitle'))
+            .setDescription(await t(guildId, 'commands.remind.successDesc', { message }))
             .setColor(config.COLOR_GENERAL)
             .addFields(
-                { name: '⏰ Cuándo', value: `<t:${remindTimestamp}:R> (<t:${remindTimestamp}:f>)`, inline: false }
+                { name: await t(guildId, 'commands.remind.whenLabel'), value: `<t:${remindTimestamp}:R> (<t:${remindTimestamp}:f>)`, inline: false }
             )
-            .setFooter({ text: 'Te avisaré por DM. Si tienes los DMs cerrados, te mencionaré en este canal.' })
+            .setFooter({ text: await t(guildId, 'commands.remind.footer') })
             .setTimestamp();
 
         return interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });

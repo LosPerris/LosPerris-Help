@@ -2,6 +2,9 @@
  * Paleta de colores centralizada para el bot
  */
 export const Colors = {
+    // Color principal del bot (configurable desde .env)
+    GENERAL: 0xb1443f,
+
     // Estados principales
     ERROR: 0xFF0000,      // Rojo - errores, acciones negativas
     SUCCESS: 0x00FF00,    // Verde - éxito, confirmaciones
@@ -21,7 +24,8 @@ export const Colors = {
     BLUE: 0x3498db,
     YELLOW: 0xF1C40F,
     PURPLE: 0x9B59B6,
-    AQUA: 0x1ABC9C      // Turquesa - interacciones sociales
+    AQUA: 0x1ABC9C,      // Turquesa - interacciones sociales
+    GOLD: 0xFFD700       // Dorado - ganadores, trofeos
 };
 
 export default Colors;

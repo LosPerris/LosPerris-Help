@@ -1,6 +1,8 @@
-import { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, ChatInputCommandInteraction, ButtonInteraction, Client, MessageActionRowComponentBuilder } from 'discord.js';
+import { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, ChatInputCommandInteraction, ButtonInteraction, Client, MessageActionRowComponentBuilder, ColorResolvable } from 'discord.js';
+import { Colors } from '../colors';
 import db from '../../config/database';
 import config from '../../config/config';
+import { t } from '../i18n';
 
 // Interval para cleanup
 let pollInterval: NodeJS.Timeout | null = null;
@@ -25,8 +27,10 @@ export const createPollCommand = async (interaction: ChatInputCommandInteraction
     const duration = interaction.options.getInteger('duracion');
     const rawOptions = optionsInput.split(',').map(s => s.trim()).filter(s => s.length > 0);
 
+    const guildId = interaction.guildId || 'es';
+
     if (rawOptions.length < 2 || rawOptions.length > 5) {
-        return interaction.reply({ content: '❌ Por favor, proporciona entre 2 y 5 opciones separadas por comas.', flags: MessageFlags.Ephemeral });
+        return interaction.reply({ content: await t(guildId, 'polls.errOptionsLimit'), flags: MessageFlags.Ephemeral });
     }
 
     // Formatear opciones para BD e Interfaz
@@ -36,14 +40,19 @@ export const createPollCommand = async (interaction: ChatInputCommandInteraction
         votes: 0
     }));
 
+    // Construir pie de página dinámico
+    let footerText = await t(guildId, 'polls.footerInitial');
+    if (duration) footerText += await t(guildId, 'polls.footerEndsIn', { duration });
+    footerText += await t(guildId, 'polls.footerAuthor', { author: interaction.user.username });
+
     // Crear Interfaz de Usuario
     const embed = new EmbedBuilder()
-        .setTitle('📊 Encuesta Pública')
-        .setDescription(`### ${question}\n\n*Selecciona una opción abajo para votar.*`)
-        .setColor(config.COLOR_THEME as any) // Azul Vibrante
+        .setTitle(await t(guildId, 'polls.title'))
+        .setDescription(await t(guildId, 'polls.desc', { question }))
+        .setColor(config.COLOR_THEME as ColorResolvable) // Azul Vibrante
         .setTimestamp()
         // Avatar del cliente para el pie de página
-        .setFooter({ text: `LosPerris - Votos Totales: 0${duration ? ` • Termina en ${duration} min` : ''} • Autor: ${interaction.user.username}`, iconURL: interaction.client.user?.displayAvatarURL() });
+        .setFooter({ text: footerText, iconURL: interaction.client.user?.displayAvatarURL() });
 
     // Añadir campos para las opciones
     pollOptions.forEach((opt, idx) => {
@@ -62,12 +71,14 @@ export const createPollCommand = async (interaction: ChatInputCommandInteraction
         );
     });
 
+    const btnEndLabel = await t(guildId, 'polls.btnEnd');
+
     if (pollOptions.length < 5) {
         // Añadir botón de finalizar en la misma fila si hay espacio
         mainRow.addComponents(
             new ButtonBuilder()
                 .setCustomId('poll_end_btn')
-                .setLabel('Finalizar 🛑')
+                .setLabel(btnEndLabel)
                 .setStyle(ButtonStyle.Danger)
         );
         components.push(mainRow);
@@ -77,13 +88,13 @@ export const createPollCommand = async (interaction: ChatInputCommandInteraction
             .addComponents(
                 new ButtonBuilder()
                     .setCustomId('poll_end_btn')
-                    .setLabel('Finalizar 🛑')
+                    .setLabel(btnEndLabel)
                     .setStyle(ButtonStyle.Danger)
             );
         components.push(mainRow, endRow);
     }
 
-    await interaction.reply({ content: '✅ Encuesta enviada.', ephemeral: true });
+    await interaction.reply({ content: await t(guildId, 'polls.successSent'), ephemeral: true });
     
     const channel: any = interaction.channel;
     const message = await channel.send({ embeds: [embed], components });
@@ -104,17 +115,18 @@ export const createPollCommand = async (interaction: ChatInputCommandInteraction
 
 export const handleInteraction = async (client: Client, interaction: ButtonInteraction) => {
     const { customId, message, member } = interaction;
+    const guildId = interaction.guildId || 'es';
     
     // --- Lógica del Botón Finalizar ---
     if (customId === 'poll_end_btn') {
         const hasAdmin = (member?.permissions as any)?.has('ManageMessages') || false;
         const authorText = message.embeds[0]?.footer?.text || '';
         
-        // Comprobar si es el autor original
-        const isAuthor = authorText.includes(`Autor: ${interaction.user.username}`);
+        // Comprobar si es el autor original (usar author como substring since translated)
+        const isAuthor = authorText.includes(interaction.user.username);
         
         if (!hasAdmin && !isAuthor) {
-            return interaction.reply({ content: '❌ Solo el creador de la encuesta o un Moderador puede finalizarla.', ephemeral: true });
+            return interaction.reply({ content: await t(guildId, 'polls.errNotAdmin'), ephemeral: true });
         }
 
         // Deferir interacción para evitar que Discord marque "Interacción fallida"
@@ -151,24 +163,30 @@ export const handleInteraction = async (client: Client, interaction: ButtonInter
     const oldEmbed = message.embeds[0];
     const newEmbed = EmbedBuilder.from(oldEmbed);
 
-    newEmbed.setColor(config.COLOR_THEME as any);
+    newEmbed.setColor(config.COLOR_THEME as ColorResolvable);
     newEmbed.setFields([]); // Limpiar campos antiguos
 
     const oldFooterText = oldEmbed.footer?.text || '';
-    newEmbed.setFooter({ text: `LosPerris - Votos Totales: ${totalVotes} • Autor: ${oldFooterText.split('• Autor: ')[1] || 'Unknown'}`, iconURL: client.user?.displayAvatarURL() });
+    // Intentar extraer el autor
+    const authorMatches = oldFooterText.match(/Autor: (.*)|Author: (.*)/);
+    const authorMatch = authorMatches ? (authorMatches[1] || authorMatches[2]) : 'Unknown';
 
-    newOptions.forEach((opt: any, idx: number) => {
+    newEmbed.setFooter({ text: await t(guildId, 'polls.footerTotal', { votes: totalVotes, author: authorMatch }), iconURL: client.user?.displayAvatarURL() });
+
+    for (let idx = 0; idx < newOptions.length; idx++) {
+        const opt = newOptions[idx];
+        const votesCountText = await t(guildId, 'polls.votesCount', { votes: opt.votes });
         newEmbed.addFields({
             name: `${idx + 1}️⃣ ${opt.label}`,
-            value: `${generateProgressBar(opt.votes, totalVotes)} (${opt.votes} votos)`,
+            value: `${generateProgressBar(opt.votes, totalVotes)} ${votesCountText}`,
             inline: false
         });
-    });
+    }
 
     // Enviar feedback efímero según la acción
-    let feedback = '✅ Votaste exitosamente.';
-    if (result.action === 'removed') feedback = '🗑️ Has retirado tu voto de la encuesta.';
-    if (result.action === 'changed') feedback = '🔄 Has cambiado tu voto a otra opción.';
+    let feedback = await t(guildId, 'polls.voteSuccess');
+    if (result.action === 'removed') feedback = await t(guildId, 'polls.voteRemoved');
+    if (result.action === 'changed') feedback = await t(guildId, 'polls.voteChanged');
 
     // Actualizar el mensaje original de forma invisible
     await message.edit({ embeds: [newEmbed] });
@@ -188,6 +206,8 @@ async function processPollEnd(client: Client, poll: any, fetchedMessage?: any) {
         }
         if (!message) return;
 
+        const guildId = poll.guild_id || 'es';
+
         const options = poll.options || [];
         const totalVotes = options.reduce((acc: number, curr: any) => acc + curr.votes, 0);
 
@@ -197,17 +217,17 @@ async function processPollEnd(client: Client, poll: any, fetchedMessage?: any) {
 
         const oldEmbed = message.embeds[0];
         const newEmbed = EmbedBuilder.from(oldEmbed);
-        newEmbed.setColor('Gold'); 
+        newEmbed.setColor(Colors.WARNING);
 
         if (totalVotes === 0) {
-            newEmbed.setDescription(`### 📊 Encuesta Finalizada\n\n❌ **Nadie votó en esta encuesta.**`);
+            newEmbed.setDescription(await t(guildId, 'polls.endNoVotes'));
         } else if (tie) {
-            newEmbed.setDescription(`### 📊 Encuesta Finalizada\n\n🤝 **¡Es un Empate!**`);
+            newEmbed.setDescription(await t(guildId, 'polls.endTie'));
         } else {
-            newEmbed.setDescription(`### 📊 Encuesta Finalizada\n\n🏆 **Ganador:** ${winner.label} (${winner.votes} votos)`);
+            newEmbed.setDescription(await t(guildId, 'polls.endWinner', { label: winner.label, votes: winner.votes }));
         }
 
-        newEmbed.setFooter({ text: `LosPerris - Encuesta Finalizada • Total: ${totalVotes}`, iconURL: client.user?.displayAvatarURL() });
+        newEmbed.setFooter({ text: await t(guildId, 'polls.footerEnded', { votes: totalVotes }), iconURL: client.user?.displayAvatarURL() });
 
         await message.edit({ embeds: [newEmbed], components: [] });
         await db.endPoll(poll.message_id);

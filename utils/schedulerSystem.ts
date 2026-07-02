@@ -1,6 +1,7 @@
 import { Client, EmbedBuilder } from 'discord.js';
 import db from '../config/database';
 import config from '../config/config';
+import { t } from './i18n';
 
 const SCHEDULER_INTERVAL_MS = 30_000; // Se ejecuta cada 30 segundos
 
@@ -31,10 +32,10 @@ async function processReminders(client: Client) {
             const user = await client.users.fetch(record.user_id).catch(() => null);
             if (user) {
                 const embed = new EmbedBuilder()
-                    .setTitle('⏰ ¡Recordatorio!')
+                    .setTitle(await t(record.guild_id, 'commands.remind.notifyTitle'))
                     .setDescription(record.message)
                     .setColor(config.COLOR_GENERAL)
-                    .setFooter({ text: 'Recordatorio programado por ti' })
+                    .setFooter({ text: await t(record.guild_id, 'commands.remind.notifyFooter') })
                     .setTimestamp();
 
                 await user.send({ embeds: [embed] }).catch(() => {

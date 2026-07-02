@@ -1,6 +1,7 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder, MessageFlags } from 'discord.js';
 import axios from 'axios';
 import { Colors } from '../../utils/colors';
+import { t } from '../../utils/i18n';
 
 export default {
     category: '🛠️ Utilidad',
@@ -19,6 +20,7 @@ export default {
         ),
 
     async execute(interaction: ChatInputCommandInteraction) {
+        const guildId = interaction.guildId || 'es';
         await interaction.deferReply();
 
         const texto = interaction.options.getString('texto', true);
@@ -34,18 +36,18 @@ export default {
 
             const embed = new EmbedBuilder()
                 .setColor(Colors.INFO)
-                .setTitle('🌍 Traductor')
+                .setTitle(await t(guildId, 'commands.translate.title'))
                 .addFields(
-                    { name: `De (Auto: ${idiomaOriginal})`, value: texto },
-                    { name: `A (${idioma})`, value: traduccion }
+                    { name: await t(guildId, 'commands.translate.fromLabel', { lang: idiomaOriginal }), value: texto },
+                    { name: await t(guildId, 'commands.translate.toLabel', { lang: idioma }), value: traduccion }
                 )
-                .setFooter({ text: 'Powered by Google Translate' })
+                .setFooter({ text: await t(guildId, 'commands.translate.footer') })
                 .setTimestamp();
 
             await interaction.editReply({ embeds: [embed] });
         } catch (error) {
             console.error('Error en el comando de traductor:', error);
-            await interaction.editReply({ content: '❌ Ocurrió un error al intentar traducir el texto. Asegúrate de poner un código de idioma válido (ej: `en`, `es`, `fr`).' });
+            await interaction.editReply({ content: await t(guildId, 'commands.translate.errGeneric') });
         }
     }
 };

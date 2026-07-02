@@ -1,25 +1,33 @@
 import { EmbedBuilder, Message } from 'discord.js';
 import { sendLog } from '../../utils/logs/logSystem';
 import { Colors } from '../../utils/colors';
+import { t } from '../../utils/i18n';
 
 export default {
     name: 'messageDelete',
-    async execute(message: Message, client: any) {
+    async execute(client: any, message: Message) {
         if (!message.guild || !message.author || message.author.bot) return;
 
+        const guildId = message.guild.id;
         const embed = new EmbedBuilder()
-            .setTitle('🗑️ Mensaje Eliminado')
-            .setDescription(`Un mensaje de **${message.author.tag}** fue eliminado en ${message.channel}`)
+            .setTitle(await t(guildId, 'events.logs.messageDeleted.title'))
+            .setDescription(await t(guildId, 'events.logs.messageDeleted.desc', { author: message.author.tag, channel: message.channel.toString() }))
             .setColor(Colors.ERROR)
             .setThumbnail(message.author.displayAvatarURL())
-            .setFooter({ text: `ID Mensaje: ${message.id}` });
+            .setFooter({ text: await t(guildId, 'events.logs.messageDeleted.footer', { id: message.id }) });
 
         if (message.content) {
-            embed.addFields({ name: 'Contenido Original', value: message.content.substring(0, 1024) });
+            embed.addFields({ name: await t(guildId, 'events.logs.messageDeleted.originalContent'), value: message.content.substring(0, 1024) });
         } else if (message.attachments.size > 0) {
-            embed.addFields({ name: 'Archivos', value: 'El mensaje contenía imágenes/archivos que no pueden ser recuperados.' });
+            embed.addFields({
+                name: await t(guildId, 'events.logs.messageDeleted.attachments'),
+                value: await t(guildId, 'events.logs.messageDeleted.attachmentsValue')
+            });
         } else {
-            embed.addFields({ name: 'Contenido', value: '*El mensaje estaba vacío o solo contenía un Embed.*' });
+            embed.addFields({
+                name: await t(guildId, 'events.logs.messageDeleted.emptyContent'),
+                value: await t(guildId, 'events.logs.messageDeleted.emptyValue')
+            });
         }
 
         await sendLog(message.guild, embed);

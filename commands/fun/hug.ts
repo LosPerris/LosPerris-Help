@@ -1,5 +1,6 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder } from 'discord.js';
 import axios from 'axios';
+import { t } from '../../utils/i18n';
 import { Colors } from '../../utils/colors';
 
 export default {
@@ -16,28 +17,30 @@ export default {
     async execute(interaction: ChatInputCommandInteraction) {
         await interaction.deferReply();
 
+        const guildId = interaction.guildId || 'es';
         const targetUser = interaction.options.getUser('usuario', true);
 
         if (targetUser.id === interaction.user.id) {
-            return interaction.editReply({ content: 'Sé que a veces hace falta, ten un abrazo virtual de mi parte. 🫂' });
+            return interaction.editReply({ content: await t(guildId, 'commands.hug.selfHug') });
         }
 
         if (targetUser.id === interaction.client.user!.id) {
-            return interaction.editReply({ content: '¡Aww, gracias por el abrazo! 💖' });
+            return interaction.editReply({ content: await t(guildId, 'commands.hug.botHug') });
         }
 
         try {
             const response = await axios.get('https://api.otakugifs.xyz/gif?reaction=hug');
             const gifUrl = response.data.url;
 
-            const mensajes = [
-                `🫂 **${interaction.user}** le dio un fuerte abrazo a **${targetUser}**`,
-                `🤗 **${interaction.user}** abrazó con mucho cariño a **${targetUser}**`,
-                `💖 **${interaction.user}** saltó para darle un abrazo enorme a **${targetUser}**`,
-                `✨ **${interaction.user}** le dio un abrazo reconfortante a **${targetUser}**`
-            ];
+            const messages: string[] = (await t(guildId, 'commands.hug.messages', { returnObjects: true })) as unknown as string[];
             
-            const mensajeAleatorio = mensajes[Math.floor(Math.random() * mensajes.length)];
+            // To replace {{user}} and {{target}} randomly, we need to generate it.
+            // Since we get raw unparsed strings from t() with returnObjects, 
+            // actually i18next's returnObjects parses them if variables are passed, wait...
+            // Let's pass variables directly into the t call but getting one string is easier if we randomly pick a number.
+            // Let's just pick a random number between 0 and 3 and query that key directly.
+            const randomIndex = Math.floor(Math.random() * 4);
+            const mensajeAleatorio = await t(guildId, `commands.hug.messages.${randomIndex}`, { user: interaction.user.toString(), target: targetUser.toString() });
 
             const embed = new EmbedBuilder()
                 .setColor(Colors.SUCCESS)
@@ -48,7 +51,7 @@ export default {
             await interaction.editReply({ content: `${targetUser}`, embeds: [embed] });
         } catch (error) {
             console.error('Error al obtener gif de abrazo:', error);
-            await interaction.editReply({ content: '❌ Hubo un error al intentar obtener el GIF. Inténtalo más tarde.' });
+            await interaction.editReply({ content: await t(guildId, 'commands.hug.error') });
         }
     }
 };

@@ -1,6 +1,7 @@
 import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags  } from 'discord.js';
 import giveawaySystem from '../../utils/giveaways/giveawaySystem';
 import { Colors } from '../../utils/colors';
+import { t } from '../../utils/i18n';
 
 function parseTime(input: any) {
     const regex = /^(\d+)(s|m|h|d)$/;
@@ -43,6 +44,7 @@ export default {
         ),
 
     async execute(interaction: any, client: any) {
+        const guildId = interaction.guildId;
         const subcommand = interaction.options.getSubcommand();
 
         if (subcommand === 'start') {
@@ -54,7 +56,7 @@ export default {
 
             const duration = parseTime(timeStr);
             if (!duration) {
-                const errorEmbed = new EmbedBuilder().setDescription('❌ Formato de tiempo inválido. Usa: 10s, 5m, 1h, 2d.').setColor(Colors.ERROR);
+                const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.giveaway_cmd.errInvalidTime')).setColor(Colors.ERROR);
                 return interaction.editReply({ embeds: [errorEmbed], content: null });
             }
 
@@ -64,14 +66,14 @@ export default {
             await interaction.deferReply({ flags: MessageFlags.Ephemeral });
             const msgId = interaction.options.getString('id');
             await giveawaySystem.endGiveaway(interaction.client, msgId);
-            const successEmbed = new EmbedBuilder().setDescription('✅ Proceso de finalización ejecutado.').setColor(Colors.SUCCESS);
+            const successEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.giveaway_cmd.successEnd')).setColor(Colors.SUCCESS);
             await interaction.editReply({ embeds: [successEmbed], content: null });
         }
         else if (subcommand === 'reroll') {
             await interaction.deferReply({ flags: MessageFlags.Ephemeral });
             const msgId = interaction.options.getString('id');
             await giveawaySystem.endGiveaway(interaction.client, msgId, true);
-            const successEmbed = new EmbedBuilder().setDescription('✅ Reroll ejecutado.').setColor(Colors.SUCCESS);
+            const successEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.giveaway.rerolled')).setColor(Colors.SUCCESS);
             await interaction.editReply({ embeds: [successEmbed], content: null });
         }
     }

@@ -24,6 +24,7 @@ import db from '../../config/database';
 import config from '../../config/config';
 import axios from 'axios';
 import UI from './ticketUI';
+import { t } from '../i18n';
 
 /**
  * Creates a new ticket channel
@@ -40,7 +41,7 @@ export async function createTicket(interaction: any, ticketConfig: any, asunto: 
         } catch (e) {
             console.error('Error constructing category:', e);
             return interaction.reply({
-                embeds: [UI.createErrorEmbed('No se pudo crear la categoría. Revisa mis permisos.')],
+                embeds: [UI.createErrorEmbed(await t(guild.id, 'tickets.errorCategory'))],
                 flags: MessageFlags.Ephemeral
             });
         }
@@ -61,18 +62,18 @@ export async function createTicket(interaction: any, ticketConfig: any, asunto: 
     } catch (e) {
         console.error('Error creating ticket channel:', e);
         return interaction.reply({
-            embeds: [UI.createErrorEmbed('No se pudo crear el canal de ticket.')],
+            embeds: [UI.createErrorEmbed(await t(guild.id, 'tickets.errorChannel'))],
             flags: MessageFlags.Ephemeral
         });
     }
 
-    const welcomeMsg = UI.getTicketWelcome(user, guild, ticketConfig, asunto, descripcion);
+    const welcomeMsg = await UI.getTicketWelcome(user, guild, ticketConfig, asunto, descripcion);
     await channel.send({ content: `${user} || <@&${ticketConfig.rol_staff1}>`, embeds: welcomeMsg.embeds, components: welcomeMsg.components });
 
     await db.setGuildConfig(guild.id, `ticket_chan_${channel.id}`, JSON.stringify(ticketConfig));
     await db.createTicket(user.id, guild.id, channel.id);
 
-    const replyMsg = UI.getTicketCreatedReply(channel, ticketConfig, user);
+    const replyMsg = await UI.getTicketCreatedReply(channel, ticketConfig, user);
     await interaction.reply(replyMsg);
 }
 
@@ -88,12 +89,12 @@ export async function claimTicket(interaction: ButtonInteraction, ticketConfig: 
 
     if (!guildMember.roles.cache.hasAny(...staffRoles)) {
         return interaction.reply({
-            embeds: [UI.createErrorEmbed('No tienes permisos de Staff para reclamar este ticket.')],
+            embeds: [UI.createErrorEmbed(await t(guild.id, 'tickets.errNotStaff'))],
             flags: MessageFlags.Ephemeral
         });
     }
 
-    const claimedEmbed = UI.getTicketClaimedChannel(guildMember, guild);
+    const claimedEmbed = await UI.getTicketClaimedChannel(guildMember, guild);
     await (channel as TextChannel).send({ embeds: [claimedEmbed] });
 
     try {
@@ -101,10 +102,13 @@ export async function claimTicket(interaction: ButtonInteraction, ticketConfig: 
         const oldRow = message.components[0] as ActionRow<any>;
         const row = new ActionRowBuilder<MessageActionRowComponentBuilder>();
         
+        const btnAttendedLabel = await t(guild.id, 'tickets.btnAttended');
+        const btnPauseLabel = await t(guild.id, 'tickets.btnPause');
+
         oldRow.components.forEach((comp, idx) => {
             const btn = ButtonBuilder.from(comp) as any;
             if (idx === 0) {
-                btn.setLabel('✅ Atendido').setStyle(ButtonStyle.Secondary).setDisabled(true);
+                btn.setLabel(btnAttendedLabel).setStyle(ButtonStyle.Secondary).setDisabled(true);
             }
             row.addComponents(btn);
         });
@@ -112,7 +116,7 @@ export async function claimTicket(interaction: ButtonInteraction, ticketConfig: 
         row.addComponents(
              new ButtonBuilder()
                 .setCustomId('ticket_pause')
-                .setLabel('Pausar')
+                .setLabel(btnPauseLabel)
                 .setEmoji('⏸️')
                 .setStyle(ButtonStyle.Secondary)
         );
@@ -123,7 +127,7 @@ export async function claimTicket(interaction: ButtonInteraction, ticketConfig: 
     }
 
     await interaction.reply({
-        embeds: [UI.createSuccessEmbed('Has reclamado este ticket correctamente.')],
+        embeds: [UI.createSuccessEmbed(await t(guild.id, 'tickets.claimSuccess'))],
         flags: MessageFlags.Ephemeral
     });
 
@@ -132,7 +136,7 @@ export async function claimTicket(interaction: ButtonInteraction, ticketConfig: 
         if (ticketData) {
             const ticketOwner = await guild.members.fetch(ticketData.user_id).catch(() => null);
             if (ticketOwner) {
-                const dmEmbed = UI.getTicketClaimedDM(guild, guildMember);
+                const dmEmbed = await UI.getTicketClaimedDM(guild, guildMember);
                 await ticketOwner.send({ embeds: [dmEmbed] }).catch((e) => console.error('Error sending claim DM:', e));
             }
         }
@@ -151,7 +155,7 @@ export async function createVoiceChannel(interaction: ButtonInteraction, ticketC
     const textChannel = channel as TextChannel;
     const category = textChannel.parent;
 
-    if (!category) return interaction.reply({ embeds: [UI.createErrorEmbed('No se encontró la categoría del ticket.')], flags: MessageFlags.Ephemeral });
+    if (!category) return interaction.reply({ embeds: [UI.createErrorEmbed(await t(guild.id, 'tickets.errCategoryNotFound'))], flags: MessageFlags.Ephemeral });
 
     const ticketData = await db.getTicketByChannel(channel.id);
     const ticketOwnerId = ticketData ? ticketData.user_id : null;
@@ -164,7 +168,7 @@ export async function createVoiceChannel(interaction: ButtonInteraction, ticketC
 
     const voiceName = `🔊┃${ownerName}`;
     const existing = category.children.cache.find(c => c.name === voiceName && c.type === ChannelType.GuildVoice);
-    if (existing) return interaction.reply({ embeds: [UI.createErrorEmbed(`Ya existe un canal de voz activo: ${existing}`)], flags: MessageFlags.Ephemeral });
+    if (existing) return interaction.reply({ embeds: [UI.createErrorEmbed(await t(guild.id, 'tickets.errVoiceActive', { channel: existing.toString() }))], flags: MessageFlags.Ephemeral });
 
     const guildMember = member as any;
     const staffRoles = [ticketConfig.rol_staff1, ticketConfig.rol_staff2].filter(Boolean);
@@ -174,13 +178,13 @@ export async function createVoiceChannel(interaction: ButtonInteraction, ticketC
     if (isStaff) {
         await _createVoiceInternal(interaction, guild, category, ticketOwnerId || member.user.id, ticketConfig);
     } else if (isOwner) {
-        const approvalView = UI.getVoiceApprovalRequest(guildMember);
+        const approvalView = await UI.getVoiceApprovalRequest(guildMember);
         return interaction.reply({
             embeds: approvalView.embeds,
             components: approvalView.components as any
         });
     } else {
-        return interaction.reply({ embeds: [UI.createErrorEmbed('No tienes permiso para solicitar esto.')], flags: MessageFlags.Ephemeral });
+        return interaction.reply({ embeds: [UI.createErrorEmbed(await t(guild.id, 'tickets.errNoPermReq'))], flags: MessageFlags.Ephemeral });
     }
 }
 
@@ -202,21 +206,22 @@ async function _createVoiceInternal(interaction: any, guild: Guild, category: Ca
         });
     } catch (e) {
         console.error('Error creating voice channel:', e);
-        if (interaction.isRepliable()) await interaction.followUp({ embeds: [UI.createErrorEmbed('Hubo un error al crear el canal de voz.')], flags: MessageFlags.Ephemeral });
+        if (interaction.isRepliable()) await interaction.followUp({ embeds: [UI.createErrorEmbed(await t(guild.id, 'tickets.errVoiceCreate'))], flags: MessageFlags.Ephemeral });
         return;
     }
 
+    const btnEndVoice = await t(guild.id, 'tickets.btnEndVoice');
     const closeRow = new ActionRowBuilder<ButtonBuilder>().addComponents(
-        new ButtonBuilder().setCustomId(`ticket_voice_close_${voiceChannel.id}`).setLabel('Finalizar Voz').setEmoji('🔇').setStyle(ButtonStyle.Danger)
+        new ButtonBuilder().setCustomId(`ticket_voice_close_${voiceChannel.id}`).setLabel(btnEndVoice).setEmoji('🔇').setStyle(ButtonStyle.Danger)
     );
 
-    const rulesEmbed = UI.getVoiceChannelRules(guild, ticketConfig);
+    const rulesEmbed = await UI.getVoiceChannelRules(guild, ticketConfig);
 
     await voiceChannel.send({ content: `${targetMember || ''}`, embeds: [rulesEmbed], components: [closeRow] });
 
     if (interaction.isRepliable()) {
         try {
-            const msg = { embeds: [UI.createSuccessEmbed(`✅ Canal de voz habilitado: ${voiceChannel}`)], flags: MessageFlags.Ephemeral };
+            const msg = { embeds: [UI.createSuccessEmbed(await t(guild.id, 'tickets.voiceHabilitado', { channel: voiceChannel.toString() }))], flags: MessageFlags.Ephemeral };
             if (interaction.deferred || interaction.replied) await interaction.followUp(msg);
             else await interaction.reply(msg);
         } catch (e) {
@@ -226,7 +231,7 @@ async function _createVoiceInternal(interaction: any, guild: Guild, category: Ca
 
     if (targetMember) {
         await targetMember.send({
-            embeds: [UI.getVoiceSuccessDM(guild, voiceChannel)]
+            embeds: [await UI.getVoiceSuccessDM(guild, voiceChannel)]
         }).catch((e) => console.error('Error sending voice DM to target:', e));
     }
 }
@@ -234,7 +239,7 @@ async function _createVoiceInternal(interaction: any, guild: Guild, category: Ca
 export async function approveVoiceChannel(interaction: ButtonInteraction, ticketConfig: any) {
     const targetUserId = interaction.customId.split('_').pop() as string;
     await (interaction.message as Message).edit({ components: [] });
-    await interaction.reply({ embeds: [UI.createSuccessEmbed(`✅ Solicitud de voz aprobada por ${interaction.user}.`)] });
+    await interaction.reply({ embeds: [UI.createSuccessEmbed(await t(interaction.guild!.id, 'tickets.voiceApprovedBy', { user: interaction.user.toString() }))] });
 
     const channel = interaction.channel as TextChannel;
     const category = channel?.parent;
@@ -243,12 +248,12 @@ export async function approveVoiceChannel(interaction: ButtonInteraction, ticket
 
 export async function rejectVoiceChannel(interaction: ButtonInteraction) {
     const targetUserId = interaction.customId.split('_').pop() as string;
-    await interaction.update({ embeds: [UI.createErrorEmbed(`❌ Solicitud de voz denegada por ${interaction.user}.`)], components: [] });
+    await interaction.update({ embeds: [UI.createErrorEmbed(await t(interaction.guild!.id, 'tickets.voiceDeniedBy', { user: interaction.user.toString() }))], components: [] });
 
     try {
         const targetMember = await interaction.guild?.members.fetch(targetUserId).catch(() => null);
         if (targetMember && interaction.guild) {
-            await targetMember.send({ embeds: [UI.createErrorEmbed(`❌ Tu solicitud de canal de voz en **${interaction.guild.name}** no fue aprobada.`)] }).catch((e: any) => console.error('Error sending rejection DM:', e));
+            await targetMember.send({ embeds: [UI.createErrorEmbed(await t(interaction.guild.id, 'tickets.voiceDmDenied', { guild: interaction.guild.name }))] }).catch((e: any) => console.error('Error sending rejection DM:', e));
         }
     } catch (error) {
         console.error('Error rejecting voice channel:', error);
@@ -258,7 +263,7 @@ export async function rejectVoiceChannel(interaction: ButtonInteraction) {
 export async function closeVoiceChannel(interaction: ButtonInteraction) {
     const voiceChannelId = interaction.customId.replace('ticket_voice_close_', '');
     const voiceChannel = interaction.guild?.channels.cache.get(voiceChannelId) as VoiceChannel;
-    if (!voiceChannel) return interaction.reply({ embeds: [UI.createErrorEmbed('El canal ya no existe o fue borrado.')], flags: MessageFlags.Ephemeral });
+    if (!voiceChannel) return interaction.reply({ embeds: [UI.createErrorEmbed(await t(interaction.guild!.id, 'tickets.errVoiceGone'))], flags: MessageFlags.Ephemeral });
     await voiceChannel.delete().catch((e) => console.error('Error deleting voice channel:', e));
 }
 
@@ -272,10 +277,10 @@ export async function togglePauseTicket(interaction: ButtonInteraction, ticketCo
     const staffRoles = [ticketConfig.rol_staff1, ticketConfig.rol_staff2].filter(Boolean);
     const isStaff = guildMember.roles.cache.hasAny(...staffRoles);
 
-    if (!isStaff) return interaction.reply({ embeds: [UI.createErrorEmbed('No tienes permiso para pausar este ticket.')], flags: MessageFlags.Ephemeral });
+    if (!isStaff) return interaction.reply({ embeds: [UI.createErrorEmbed(await t(guild.id, 'tickets.errPausePerm'))], flags: MessageFlags.Ephemeral });
 
     const ticketData = await db.getTicketByChannel(channel.id);
-    if (!ticketData) return interaction.reply({ embeds: [UI.createErrorEmbed('Error interno: Ticket no encontrado en DB.')], flags: MessageFlags.Ephemeral });
+    if (!ticketData) return interaction.reply({ embeds: [UI.createErrorEmbed(await t(guild.id, 'tickets.errInternalDb'))], flags: MessageFlags.Ephemeral });
 
     const ownerId = ticketData.user_id;
 
@@ -291,14 +296,17 @@ export async function togglePauseTicket(interaction: ButtonInteraction, ticketCo
         const message = interaction.message as Message;
         const newRow = new ActionRowBuilder<MessageActionRowComponentBuilder>();
 
+        const btnResumeLabel = await t(guild.id, 'tickets.btnResume');
+        const btnPauseLabel = await t(guild.id, 'tickets.btnPause');
+
         const oldRow = message.components[0] as ActionRow<any>;
         oldRow.components.forEach(comp => {
             const btn = ButtonBuilder.from(comp) as any;
             if (btn.data.custom_id === 'ticket_pause' || btn.data.custom_id === 'ticket_resume') {
                 if (currentlyCanSend) { // De Activo a Pausado
-                    btn.setCustomId('ticket_resume').setLabel('Reanudar').setEmoji('▶️').setStyle(ButtonStyle.Success);
+                    btn.setCustomId('ticket_resume').setLabel(btnResumeLabel).setEmoji('▶️').setStyle(ButtonStyle.Success);
                 } else { // De Pausado a Activo
-                    btn.setCustomId('ticket_pause').setLabel('Pausar').setEmoji('⏸️').setStyle(ButtonStyle.Secondary);
+                    btn.setCustomId('ticket_pause').setLabel(btnPauseLabel).setEmoji('⏸️').setStyle(ButtonStyle.Secondary);
                 }
             }
             newRow.addComponents(btn);
@@ -306,13 +314,13 @@ export async function togglePauseTicket(interaction: ButtonInteraction, ticketCo
 
         await interaction.update({ components: [newRow] });
 
-        const embed = currentlyCanSend ? UI.getPauseNotification(guildMember) : UI.getResumeNotification(guildMember);
+        const embed = currentlyCanSend ? await UI.getPauseNotification(guildMember) : await UI.getResumeNotification(guildMember);
         await textChannel.send({ embeds: [embed] });
 
     } catch (e) {
         console.error("Error pausing ticket:", e);
         if (!interaction.replied && !interaction.deferred) {
-             return interaction.reply({ content: '❌ Error modificando permisos o botones.', flags: MessageFlags.Ephemeral });
+             return interaction.reply({ content: await t(guild.id, 'tickets.errModPerms'), flags: MessageFlags.Ephemeral });
         }
     }
 }
@@ -328,10 +336,10 @@ export async function closeTicket(interaction: ButtonInteraction, ticketConfig: 
     const isStaff = guildMember.roles.cache.hasAny(...staffRoles);
 
     const reasons = isStaff
-        ? ['Problema resuelto', 'Usuario no respondió', 'Ticket no válido/Troll']
-        : ['Problema resuelto', 'No fui atendido', 'Ya no ocupo ayuda'];
+        ? [await t(guild.id, 'tickets.reasonResuelto'), await t(guild.id, 'tickets.reasonNoResp'), await t(guild.id, 'tickets.reasonTroll')]
+        : [await t(guild.id, 'tickets.reasonResuelto'), await t(guild.id, 'tickets.reasonNoAttended'), await t(guild.id, 'tickets.reasonNoHelp')];
 
-    const reasonMenu = UI.getCloseReasonMenu(ticketConfig, reasons);
+    const reasonMenu = await UI.getCloseReasonMenu(guild.id, ticketConfig, reasons);
 
     const reasonMsg = await interaction.reply({
         embeds: reasonMenu.embeds,
@@ -353,9 +361,9 @@ export async function closeTicket(interaction: ButtonInteraction, ticketConfig: 
         collector.stop();
 
         const reasonIndex = parseInt(i.customId.split('_').pop() || '0');
-        const selectedReason = reasons[reasonIndex] || 'Razón General';
+        const selectedReason = reasons[reasonIndex] || await t(guild.id, 'tickets.reasonGeneral');
 
-        const confirmView = UI.getCloseConfirmation(selectedReason);
+        const confirmView = await UI.getCloseConfirmation(guild.id, selectedReason);
 
         try {
             await i.update({
@@ -379,9 +387,9 @@ export async function closeTicket(interaction: ButtonInteraction, ticketConfig: 
             if (btn.replied || btn.deferred) return;
             confirmCollector.stop();
 
-            await btn.update({ embeds: [UI.createSuccessEmbed('🔒 Cerrando ticket y generando transcripción...')], components: [] });
+            await btn.update({ embeds: [UI.createSuccessEmbed(await t(guild.id, 'tickets.closingTranscript'))], components: [] });
 
-            const bubble = UI.getCloseNotificationBubble(selectedReason);
+            const bubble = await UI.getCloseNotificationBubble(guild.id, selectedReason);
             await textChannel.send({ embeds: [bubble] });
 
             const category = textChannel.parent;
@@ -430,10 +438,10 @@ export async function closeTicket(interaction: ButtonInteraction, ticketConfig: 
             const openTime = textChannel.createdTimestamp;
             const closeTime = Date.now();
 
-            const logEmbed = UI.getLogEmbed(textChannel, ticketOwner, guildMember, selectedReason, openTime, closeTime, guild);
+            const logEmbed = await UI.getLogEmbed(textChannel, ticketOwner, guildMember, selectedReason, openTime, closeTime, guild);
             let comps: any[] = [];
             if (transcriptUrl) {
-                comps = UI.getTranscriptComponents(transcriptUrl);
+                comps = await UI.getTranscriptComponents(guild.id, transcriptUrl);
             }
 
             let files: any[] = [];
@@ -451,14 +459,14 @@ export async function closeTicket(interaction: ButtonInteraction, ticketConfig: 
 
             if (ticketOwner) {
                 const dmMessage = await ticketOwner.send({
-                    content: `👋 Hola **${ticketOwner.user.username}**, tu ticket en **${guild.name}** ha finalizado.`,
+                    content: await t(guild.id, 'tickets.dmClosed', { user: ticketOwner.user.username, guild: guild.name }),
                     embeds: [logEmbed],
                     components: comps,
                     files: files
                 }).catch((e) => console.error('Error sending close DM:', e));
 
                 if (dmMessage && ticketConfig.pedir_valoracion) {
-                    const ratingUI = UI.getRatingMenu(guild, ticketConfig.canal_logs);
+                    const ratingUI = await UI.getRatingMenu(guild, ticketConfig.canal_logs);
                     await ticketOwner.send({
                         embeds: ratingUI.embeds,
                         components: ratingUI.components as any
@@ -503,14 +511,14 @@ export async function handleInteraction(interaction: any) {
         const guildId = parts[3];
         const logChannelId = parts[4];
         
-        await interaction.update({ embeds: [UI.getRatingReceivedEmbed(rating)], components: [] });
+        await interaction.update({ embeds: [await UI.getRatingReceivedEmbed(guildId, rating)], components: [] });
 
         if (logChannelId && logChannelId !== 'none') {
             try {
                 const targetGuild = await interaction.client.guilds.fetch(guildId);
                 const logChannel = targetGuild.channels.cache.get(logChannelId);
                 if (logChannel) {
-                    await logChannel.send({ embeds: [UI.getRatingLogEmbed(targetGuild, interaction.user, rating)] });
+                    await logChannel.send({ embeds: [await UI.getRatingLogEmbed(targetGuild, interaction.user, rating)] });
                 }
             } catch(e) {
                 console.error('Error sending rating log:', e);
@@ -523,22 +531,23 @@ export async function handleInteraction(interaction: any) {
 
     if (customId === 'ticket_create_btn') {
         const config = await getTicketConfig(guild.id, interaction.message.id);
-        if (!config) return interaction.reply({ content: '❌ Error: Configuración no encontrada.', flags: MessageFlags.Ephemeral });
+        if (!config) return interaction.reply({ content: await t(guild.id, 'tickets.errConfigNotFound'), flags: MessageFlags.Ephemeral });
         
+        const modalTitle = await t(guild.id, 'tickets.modalTitle');
         const modal = new ModalBuilder()
             .setCustomId(`ticket_modal_${interaction.message.id}`)
-            .setTitle('🎫 Detalles del Ticket');
+            .setTitle(modalTitle.substring(0, 45));
 
         const asuntoInput = new TextInputBuilder()
             .setCustomId('ticket_asunto')
-            .setLabel('Asunto (Breve resumen)')
+            .setLabel(await t(guild.id, 'tickets.modalSubject'))
             .setStyle(TextInputStyle.Short)
             .setMaxLength(100)
             .setRequired(true);
 
         const descInput = new TextInputBuilder()
             .setCustomId('ticket_desc')
-            .setLabel('Describe tu problema detalladamente')
+            .setLabel(await t(guild.id, 'tickets.modalDesc'))
             .setStyle(TextInputStyle.Paragraph)
             .setMaxLength(1000)
             .setRequired(true);
@@ -552,7 +561,7 @@ export async function handleInteraction(interaction: any) {
     else if (customId.startsWith('ticket_modal_')) {
         const panelMsgId = customId.replace('ticket_modal_', '');
         const config = await getTicketConfig(guild.id, panelMsgId);
-        if (!config) return interaction.reply({ content: '❌ Error de configuración.', flags: MessageFlags.Ephemeral });
+        if (!config) return interaction.reply({ content: await t(guild.id, 'tickets.errConfig'), flags: MessageFlags.Ephemeral });
         
         const asunto = interaction.fields.getTextInputValue('ticket_asunto');
         const desc = interaction.fields.getTextInputValue('ticket_desc');
@@ -562,22 +571,22 @@ export async function handleInteraction(interaction: any) {
     else if (customId === 'ticket_claim') {
         const config = await getTicketConfig(guild.id, channel.id);
         if (config) await claimTicket(interaction, config);
-        else await interaction.reply({ content: '❌ Error de configuración.', flags: MessageFlags.Ephemeral });
+        else await interaction.reply({ content: await t(guild.id, 'tickets.errConfig'), flags: MessageFlags.Ephemeral });
     }
     else if (customId === 'ticket_invite') {
         const config = await getTicketConfig(guild.id, channel.id);
         if (config) {
-            const menu = UI.getInviteMenu();
+            const menu = await UI.getInviteMenu(guild.id);
             await interaction.reply({ content: menu.content, components: menu.components as any, flags: MessageFlags.Ephemeral });
         }
     }
     else if (customId === 'ticket_invite_select') {
         const targetUserId = interaction.values[0];
         const targetMember = await guild.members.fetch(targetUserId).catch(() => null);
-        if (!targetMember) return interaction.reply({ content: 'Usuario no encontrado.', flags: MessageFlags.Ephemeral });
+        if (!targetMember) return interaction.reply({ content: await t(guild.id, 'tickets.userNotFound'), flags: MessageFlags.Ephemeral });
         
         const config = await getTicketConfig(guild.id, channel.id);
-        if (!config) return interaction.reply({ content: 'Error de configuración.', flags: MessageFlags.Ephemeral });
+        if (!config) return interaction.reply({ content: await t(guild.id, 'tickets.errConfig'), flags: MessageFlags.Ephemeral });
 
         const ticketData = await db.getTicketByChannel(channel.id);
         const isOwner = ticketData?.user_id === interaction.user.id;
@@ -592,14 +601,14 @@ export async function handleInteraction(interaction: any) {
                 SendMessages: true,
                 AttachFiles: true
             });
-            await interaction.update({ content: `Has añadido a ${targetMember} al ticket.`, components: [] });
-            await channel.send({ embeds: [UI.createSuccessEmbed(`✅ ${targetMember} ha sido **añadido** al ticket por ${interaction.user}.`)] });
+            await interaction.update({ content: await t(guild.id, 'tickets.userAdded', { user: targetMember.toString() }), components: [] });
+            await channel.send({ embeds: [UI.createSuccessEmbed(await t(guild.id, 'tickets.userAddedMsg', { target: targetMember.toString(), user: interaction.user.toString() }))] });
         } else if (isOwner) {
-            await interaction.update({ content: `Solicitud enviada para invitar a ${targetMember}.`, components: [] });
-            const approvalView = UI.getInviteApprovalRequest(guildMember, targetMember.user);
+            await interaction.update({ content: await t(guild.id, 'tickets.inviteSent', { user: targetMember.toString() }), components: [] });
+            const approvalView = await UI.getInviteApprovalRequest(guildMember, targetMember.user);
             await channel.send({ embeds: approvalView.embeds, components: approvalView.components as any });
         } else {
-            await interaction.update({ content: 'No tienes permisos para invitar usuarios.', components: [] });
+            await interaction.update({ content: await t(guild.id, 'tickets.errNoPermInvite'), components: [] });
         }
     }
     else if (customId.startsWith('ticket_invite_approve_')) {
@@ -610,7 +619,7 @@ export async function handleInteraction(interaction: any) {
         const staffRoles = [config?.rol_staff1, config?.rol_staff2].filter(Boolean);
         const isStaff = guildMember.roles.cache.hasAny(...staffRoles);
 
-        if (!isStaff) return interaction.reply({ content: 'Solo el Staff puede aprobar invitaciones.', flags: MessageFlags.Ephemeral });
+        if (!isStaff) return interaction.reply({ content: await t(guild.id, 'tickets.errStaffApprove'), flags: MessageFlags.Ephemeral });
 
         await (channel as TextChannel).permissionOverwrites.edit(targetUserId, {
             ViewChannel: true,
@@ -618,7 +627,7 @@ export async function handleInteraction(interaction: any) {
             AttachFiles: true
         });
 
-        await interaction.update({ embeds: [UI.createSuccessEmbed(`✅ Solicitud de invitación aprobada. <@${targetUserId}> ha sido añadido.`)], components: [] });
+        await interaction.update({ embeds: [UI.createSuccessEmbed(await t(guild.id, 'tickets.inviteApproved', { target: targetUserId }))], components: [] });
     }
     else if (customId.startsWith('ticket_invite_reject_')) {
         const config = await getTicketConfig(guild.id, channel.id);
@@ -626,9 +635,9 @@ export async function handleInteraction(interaction: any) {
         const staffRoles = [config?.rol_staff1, config?.rol_staff2].filter(Boolean);
         const isStaff = guildMember.roles.cache.hasAny(...staffRoles);
 
-        if (!isStaff) return interaction.reply({ content: 'Solo el Staff puede rechazar invitaciones.', flags: MessageFlags.Ephemeral });
+        if (!isStaff) return interaction.reply({ content: await t(guild.id, 'tickets.errStaffReject'), flags: MessageFlags.Ephemeral });
 
-        await interaction.update({ embeds: [UI.createErrorEmbed(`❌ Solicitud de invitación denegada por ${interaction.user}.`)], components: [] });
+        await interaction.update({ embeds: [UI.createErrorEmbed(await t(guild.id, 'tickets.inviteRejected', { user: interaction.user.toString() }))], components: [] });
     }
     else if (customId === 'ticket_voice') {
         const config = await getTicketConfig(guild.id, channel.id);

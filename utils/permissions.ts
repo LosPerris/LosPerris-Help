@@ -1,5 +1,6 @@
 import { EmbedBuilder, GuildMember, PermissionFlagsBits, MessageFlags } from 'discord.js';
 import { Colors } from './colors';
+import { t } from './i18n';
 
 /**
  * Middleware centralizado para verificación de permisos
@@ -39,10 +40,12 @@ export const Permissions = {
     /**
      * Verifica permiso de administrador y responde si no lo tiene
      */
-    checkAdmin(interactionOrMessage: any): GuildMember | null {
+    async checkAdmin(interactionOrMessage: any): Promise<GuildMember | null> {
         const member = interactionOrMessage.member;
+        const guildId = interactionOrMessage.guildId || 'es';
+
         if (!member || !member.permissions.has(PermissionFlagsBits.Administrator)) {
-            const embed = this.noPermissionEmbed('Necesitas permisos de **Administrador** para usar este comando.');
+            const embed = this.noPermissionEmbed(await t(guildId, 'permissions.errAdmin'));
             if (interactionOrMessage.isChatInputCommand?.()) {
                 interactionOrMessage.reply({ embeds: [embed], flags: MessageFlags.Ephemeral }).catch(() => null);
             } else {
@@ -56,10 +59,12 @@ export const Permissions = {
     /**
      * Verifica permiso de gestionar mensajes y responde si no lo tiene
      */
-    checkMod(interactionOrMessage: any): GuildMember | null {
+    async checkMod(interactionOrMessage: any): Promise<GuildMember | null> {
         const member = interactionOrMessage.member;
+        const guildId = interactionOrMessage.guildId || 'es';
+
         if (!member || !member.permissions.has(PermissionFlagsBits.ManageMessages)) {
-            const embed = this.noPermissionEmbed('Necesitas permisos de **Gestionar Mensajes** para usar este comando.');
+            const embed = this.noPermissionEmbed(await t(guildId, 'permissions.errMod'));
             if (interactionOrMessage.isChatInputCommand?.()) {
                 interactionOrMessage.reply({ embeds: [embed], flags: MessageFlags.Ephemeral }).catch(() => null);
             } else {
@@ -73,10 +78,12 @@ export const Permissions = {
     /**
      * Verifica jerarquía y responde si no puede actuar
      */
-    checkHierarchy(interactionOrMessage: any, targetMember: GuildMember, guild: any): boolean {
+    async checkHierarchy(interactionOrMessage: any, targetMember: GuildMember, guild: any): Promise<boolean> {
         const actorMember = interactionOrMessage.member;
+        const guildId = interactionOrMessage.guildId || 'es';
+
         if (!this.canActOn(targetMember, actorMember as GuildMember, guild.ownerId)) {
-            const embed = this.noPermissionEmbed('No puedes actuar sobre alguien con un rol igual o superior al tuyo.');
+            const embed = this.noPermissionEmbed(await t(guildId, 'permissions.errHierarchy'));
             if (interactionOrMessage.isChatInputCommand?.()) {
                 interactionOrMessage.reply({ embeds: [embed], flags: MessageFlags.Ephemeral }).catch(() => null);
             } else {

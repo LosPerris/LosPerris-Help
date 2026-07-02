@@ -3,6 +3,7 @@ import config from '../../config/config';
 import { sendModLog } from '../../utils/logger';
 import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
+import { t } from '../../utils/i18n';
 
 function parseTime(input: any) {
     const regex = /^(\d+)(s|m|h|d)$/;
@@ -17,6 +18,77 @@ function parseTime(input: any) {
     if (unit === 'h') return value * 60 * 60 * 1000;
     if (unit === 'd') return value * 24 * 60 * 60 * 1000;
     return null;
+}
+
+async function handleTimeout(
+    guildId: string,
+    usuario: any,
+    duracionInput: string,
+    motivo: string,
+    user: any,
+    guild: any,
+    client: any,
+    channel: any,
+    replyFn: (embed: EmbedBuilder) => Promise<any>,
+    broadcastFn?: (embed: EmbedBuilder) => Promise<any>
+) {
+    const msDuration = parseTime(duracionInput);
+    if (!msDuration) {
+        const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.timeout.errInvalidDuration')).setColor(Colors.ERROR);
+        return replyFn(errorEmbed);
+    }
+
+    if (!usuario.moderatable) {
+        const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.timeout.errNoPermission')).setColor(Colors.ERROR);
+        return replyFn(errorEmbed);
+    }
+
+    try {
+        await usuario.timeout(msDuration, motivo);
+
+        const embed = new EmbedBuilder()
+            .setTitle(await t(guildId, 'commands.timeout.successTitle'))
+            .setDescription(await t(guildId, 'commands.timeout.successDesc', { user: usuario.user.tag, duration: duracionInput, reason: motivo }))
+            .setColor(Colors.WARNING)
+            .setFooter({ text: await t(guildId, 'commands.timeout.actionFooter', { mod: user.tag }) });
+
+        try {
+            await usuario.send({
+                embeds: [
+                    new EmbedBuilder()
+                        .setTitle(await t(guildId, 'commands.timeout.dmTitle'))
+                        .setDescription(await t(guildId, 'commands.timeout.dmDesc', { guild: guild.name }))
+                        .addFields(
+                            { name: await t(guildId, 'commands.timeout.duration'), value: duracionInput, inline: true },
+                            { name: await t(guildId, 'commands.timeout.reasonLabel'), value: motivo, inline: true }
+                        )
+                        .setColor(Colors.WARNING)
+                ]
+            });
+        } catch (e) {
+            console.error('Error sending timeout DM:', e);
+        }
+
+        await replyFn(embed);
+        if (broadcastFn) await broadcastFn(embed);
+
+        const logEmbed = new EmbedBuilder()
+            .setTitle(await t(guildId, 'commands.timeout.logTitle'))
+            .setColor(Colors.MODERATION)
+            .addFields(
+                { name: await t(guildId, 'commands.timeout.logUserLabel'), value: `${usuario.user.tag} (<@${usuario.id}>)`, inline: true },
+                { name: await t(guildId, 'commands.timeout.logModLabel'), value: `${user.tag} (<@${user.id}>)`, inline: true },
+                { name: await t(guildId, 'commands.timeout.logDurationLabel'), value: duracionInput, inline: true },
+                { name: await t(guildId, 'commands.timeout.logReasonLabel'), value: motivo, inline: false }
+            )
+            .setTimestamp();
+        await sendModLog(client, guild.id, logEmbed);
+
+    } catch (error: any) {
+        console.error('Error in timeout command:', error);
+        const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.timeout.errGeneric')).setColor(Colors.ERROR);
+        await replyFn(errorEmbed);
+    }
 }
 
 export default {
@@ -38,154 +110,48 @@ export default {
         .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
 
     async execute(interactionOrMessage: any, ...args: any[]) {
-        const member = Permissions.checkMod(interactionOrMessage);
+        const guildId = interactionOrMessage.guildId || interactionOrMessage.guild?.id || 'es';
+        const member = await Permissions.checkMod(interactionOrMessage);
         if (!member) return;
 
-        let usuario;
-        let duracionInput;
-        let motivo;
-        let user;
-
         if (interactionOrMessage.isChatInputCommand?.()) {
-            usuario = interactionOrMessage.options.getMember('usuario');
-            duracionInput = interactionOrMessage.options.getString('duracion');
-            motivo = interactionOrMessage.options.getString('motivo') || 'Sin motivo especificado';
-            user = interactionOrMessage.user;
+            const usuario = interactionOrMessage.options.getMember('usuario');
+            const duracionInput = interactionOrMessage.options.getString('duracion');
+            const motivo = interactionOrMessage.options.getString('motivo') || await t(guildId, 'commands.timeout.noReason');
+            const user = interactionOrMessage.user;
 
             await interactionOrMessage.deferReply({ flags: MessageFlags.Ephemeral });
 
             if (!usuario) {
-                const errorEmbed = new EmbedBuilder().setDescription('❌ No se encontró al usuario en el servidor.').setColor(Colors.ERROR);
+                const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.timeout.errUserNotFound')).setColor(Colors.ERROR);
                 return interactionOrMessage.editReply({ embeds: [errorEmbed], content: null });
             }
 
-            const msDuration = parseTime(duracionInput);
-            if (!msDuration) {
-                const errorEmbed = new EmbedBuilder().setDescription('❌ Formato de duración inválido. Usa formatos como: `10m`, `1h`, `1d`.').setColor(Colors.ERROR);
-                return interactionOrMessage.editReply({ embeds: [errorEmbed], content: null });
-            }
-
-            if (!usuario.moderatable) {
-                const errorEmbed = new EmbedBuilder().setDescription('❌ No tengo permisos para aislar a este usuario. Revisa la jerarquía de roles.').setColor(Colors.ERROR);
-                return interactionOrMessage.editReply({ embeds: [errorEmbed], content: null });
-            }
-
-            try {
-                await usuario.timeout(msDuration, motivo);
-
-                const embed = new EmbedBuilder()
-                    .setTitle('🔇 Usuario Aislado')
-                    .setDescription(`**${usuario.user.tag}** ha sido aislado.\n**Duración:** ${duracionInput}\n**Motivo:** ${motivo}`)
-                    .setColor(Colors.WARNING)
-                    .setFooter({ text: `Acción ejecutada por ${user.tag}` });
-
-                try {
-                    await usuario.send({
-                        embeds: [
-                            new EmbedBuilder()
-                                .setTitle('🔇 Has sido aislado')
-                                .setDescription(`Has sido puesto en timeout en **${interactionOrMessage.guild.name}**.`)
-                                .addFields(
-                                    { name: 'Duración', value: duracionInput, inline: true },
-                                    { name: 'Motivo', value: motivo, inline: true }
-                                )
-                                .setColor(Colors.WARNING)
-                        ]
-                    });
-                } catch (e) {
-                    console.error('Error sending timeout DM:', e);
-                }
-
-                await interactionOrMessage.editReply({ embeds: [embed] });
-                await interactionOrMessage.channel.send({ embeds: [embed] });
-
-                const logEmbed = new EmbedBuilder()
-                    .setTitle('🔇 Aislamiento (Timeout)')
-                    .setColor(Colors.MODERATION)
-                    .addFields(
-                        { name: 'Usuario', value: `${usuario.user.tag} (<@${usuario.id}>)`, inline: true },
-                        { name: 'Moderador', value: `${user.tag} (<@${user.id}>)`, inline: true },
-                        { name: 'Duración', value: duracionInput, inline: true },
-                        { name: 'Motivo', value: motivo, inline: false }
-                    )
-                    .setTimestamp();
-                await sendModLog(interactionOrMessage.client, interactionOrMessage.guild.id, logEmbed);
-
-            } catch (error: any) {
-                console.error('Error in timeout command:', error);
-                const errorEmbed = new EmbedBuilder().setDescription('❌ Hubo un error al intentar aislar a este usuario.').setColor(Colors.ERROR);
-                await interactionOrMessage.editReply({ embeds: [errorEmbed], content: null });
-            }
+            await handleTimeout(
+                guildId, usuario, duracionInput, motivo, user, interactionOrMessage.guild,
+                interactionOrMessage.client, interactionOrMessage.channel,
+                (embed) => interactionOrMessage.editReply({ embeds: [embed], content: null }),
+                (embed) => interactionOrMessage.channel.send({ embeds: [embed] })
+            );
         } else {
             const message = interactionOrMessage;
             const prefixArgs = args[0];
             
-            usuario = message.mentions.members.first();
-            duracionInput = prefixArgs[1];
-            motivo = prefixArgs.slice(2).join(' ') || 'Sin motivo especificado';
-            user = message.author;
+            const usuario = message.mentions.members.first();
+            const duracionInput = prefixArgs[1];
+            const motivo = prefixArgs.slice(2).join(' ') || await t(guildId, 'commands.timeout.noReason');
+            const user = message.author;
 
             if (!usuario || !duracionInput) {
-                const errorEmbed = new EmbedBuilder().setDescription('❌ Uso correcto: `' + config.PREFIX + 'timeout @usuario <duracion> [motivo]').setColor(Colors.ERROR);
+                const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.timeout.errUsage', { prefix: config.PREFIX })).setColor(Colors.ERROR);
                 return message.reply({ embeds: [errorEmbed] });
             }
 
-            const msDuration = parseTime(duracionInput);
-            if (!msDuration) {
-                const errorEmbed = new EmbedBuilder().setDescription('❌ Formato de duración inválido. Usa formatos como: `10m`, `1h`, `1d`.').setColor(Colors.ERROR);
-                return message.reply({ embeds: [errorEmbed] });
-            }
-
-            if (!usuario.moderatable) {
-                const errorEmbed = new EmbedBuilder().setDescription('❌ No tengo permisos para aislar a este usuario. Revisa la jerarquía de roles.').setColor(Colors.ERROR);
-                return message.reply({ embeds: [errorEmbed] });
-            }
-
-            try {
-                await usuario.timeout(msDuration, motivo);
-
-                const embed = new EmbedBuilder()
-                    .setTitle('🔇 Usuario Aislado')
-                    .setDescription(`**${usuario.user.tag}** ha sido aislado.\n**Duración:** ${duracionInput}\n**Motivo:** ${motivo}`)
-                    .setColor(Colors.WARNING)
-                    .setFooter({ text: `Acción ejecutada por ${user.tag}` });
-
-                try {
-                    await usuario.send({
-                        embeds: [
-                            new EmbedBuilder()
-                                .setTitle('🔇 Has sido aislado')
-                                .setDescription(`Has sido puesto en timeout en **${message.guild.name}**.`)
-                                .addFields(
-                                    { name: 'Duración', value: duracionInput, inline: true },
-                                    { name: 'Motivo', value: motivo, inline: true }
-                                )
-                                .setColor(Colors.WARNING)
-                        ]
-                    });
-                } catch (e) {
-                    console.error('Error sending timeout DM:', e);
-                }
-
-                await message.channel.send({ embeds: [embed] });
-
-                const logEmbed = new EmbedBuilder()
-                    .setTitle('🔇 Aislamiento (Timeout)')
-                    .setColor(Colors.MODERATION)
-                    .addFields(
-                        { name: 'Usuario', value: `${usuario.user.tag} (<@${usuario.id}>)`, inline: true },
-                        { name: 'Moderador', value: `${user.tag} (<@${user.id}>)`, inline: true },
-                        { name: 'Duración', value: duracionInput, inline: true },
-                        { name: 'Motivo', value: motivo, inline: false }
-                    )
-                    .setTimestamp();
-                await sendModLog(message.client, message.guild.id, logEmbed);
-
-            } catch (error: any) {
-                console.error('Error in timeout command:', error);
-                const errorEmbed = new EmbedBuilder().setDescription('❌ Hubo un error al intentar aislar a este usuario.').setColor(Colors.ERROR);
-                await message.reply({ embeds: [errorEmbed] });
-            }
+            await handleTimeout(
+                guildId, usuario, duracionInput, motivo, user, message.guild,
+                message.client, message.channel,
+                (embed) => message.reply({ embeds: [embed] })
+            );
         }
     },
 

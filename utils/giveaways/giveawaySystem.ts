@@ -2,6 +2,8 @@ import db from '../../config/database';
 import UI from './giveawayUI';
 import config from '../../config/config';
 import { MessageFlags, EmbedBuilder, Client, CommandInteraction, ButtonInteraction, TextChannel, Message } from 'discord.js';
+import { Colors } from '../colors';
+import { t } from '../i18n';
 
 // Helper to wait
 const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
@@ -10,9 +12,13 @@ const wait = (ms: number) => new Promise(resolve => setTimeout(resolve, ms));
 let giveawayInterval: NodeJS.Timeout | null = null;
 let cleanupInterval: NodeJS.Timeout | null = null;
 
+// Cooldown para evitar múltiples clicks rápidos
+const joinCooldowns = new Set<string>();
+
 export async function startGiveaway(interaction: CommandInteraction, durationMs: number, winnersCount: number, prize: string, requiredRoleId?: string) {
     const endTime = Date.now() + durationMs;
     const hostId = interaction.user.id;
+    const guildId = interaction.guildId || 'es';
 
     // Initial Data
     const giveawayData = {
@@ -25,8 +31,8 @@ export async function startGiveaway(interaction: CommandInteraction, durationMs:
     };
 
     // Send Message
-    const embed = UI.getGiveawayEmbed(giveawayData);
-    const row = UI.getJoinButton();
+    const embed = await UI.getGiveawayEmbed(guildId, giveawayData);
+    const row = await UI.getJoinButton(guildId);
     const channel = interaction.channel as TextChannel;
     if (!channel) return;
     const message = await channel.send({ embeds: [embed], components: [row] });
@@ -48,27 +54,36 @@ export async function startGiveaway(interaction: CommandInteraction, durationMs:
     await db.createGiveaway(dbData);
 
     // UPDATE: Add Admin Controls directly to the public message (ACTIVE STATE)
-    const activeComponents = UI.getActiveGiveawayComponents(message.id);
+    const activeComponents = await UI.getActiveGiveawayComponents(guildId, message.id);
     await message.edit({ components: activeComponents });
 
-    await interaction.editReply({ content: `✅ ¡Sorteo iniciado en ${message.url}!` });
+    await interaction.editReply({ content: await t(guildId, 'giveaways.successStarted', { url: message.url }) });
 }
 
 export async function joinGiveaway(interaction: ButtonInteraction) {
     const messageId = interaction.message.id;
     const userId = interaction.user.id;
     const member = interaction.member as any;
+    const guildId = interaction.guildId || 'es';
+
+    // Cooldown para evitar spam de clicks
+    const cooldownKey = `${messageId}_${userId}`;
+    if (joinCooldowns.has(cooldownKey)) {
+        return interaction.reply({ content: await t(guildId, 'giveaways.errCooldown'), flags: MessageFlags.Ephemeral });
+    }
+    joinCooldowns.add(cooldownKey);
+    setTimeout(() => joinCooldowns.delete(cooldownKey), 2000);
 
     const giveaway = await db.getGiveaway(messageId);
     if (!giveaway) {
-        return interaction.reply({ content: '❌ Este sorteo ya no existe.', flags: MessageFlags.Ephemeral });
+        return interaction.reply({ content: await t(guildId, 'giveaways.errNotFound'), flags: MessageFlags.Ephemeral });
     }
 
     // Role Requirement Check
     if (giveaway.required_role_id) {
         if (!member.roles.cache.has(giveaway.required_role_id)) {
             return interaction.reply({
-                content: `❌ No puedes participar. Necesitas tener el rol <@&${giveaway.required_role_id}>.`,
+                content: await t(guildId, 'giveaways.errMissingRole', { role: giveaway.required_role_id }),
                 flags: MessageFlags.Ephemeral
             });
         }
@@ -84,21 +99,21 @@ export async function joinGiveaway(interaction: ButtonInteraction) {
         if (removed) {
             action = 'left';
         } else {
-            return interaction.reply({ content: '❌ Hubo un error de sincronización.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: await t(guildId, 'giveaways.errSync'), flags: MessageFlags.Ephemeral });
         }
     }
 
     // Update Embed Participant Count
     const updatedGiveaway = await db.getGiveaway(messageId);
     if (updatedGiveaway) {
-        const embed = UI.getGiveawayEmbed(updatedGiveaway);
+        const embed = await UI.getGiveawayEmbed(guildId, updatedGiveaway);
         await (interaction.message as Message).edit({ embeds: [embed] });
     }
 
     if (action === 'joined') {
-        await interaction.reply({ content: '✅ ¡Participación registrada! Buena suerte.', flags: MessageFlags.Ephemeral });
+        await interaction.reply({ content: await t(guildId, 'giveaways.successJoined'), flags: MessageFlags.Ephemeral });
     } else {
-        await interaction.reply({ content: '📤 Te has retirado del sorteo.', flags: MessageFlags.Ephemeral });
+        await interaction.reply({ content: await t(guildId, 'giveaways.successLeft'), flags: MessageFlags.Ephemeral });
     }
 }
 
@@ -107,7 +122,8 @@ export async function endGiveaway(client: Client, messageId: string, reroll = fa
     if (!giveaway) return;
     if (giveaway.ended && !reroll) return; // Already ended
 
-    const guild = client.guilds.cache.get(giveaway.guild_id);
+    const guildId = giveaway.guild_id || 'es';
+    const guild = client.guilds.cache.get(guildId);
     if (!guild) return;
     const channel = guild.channels.cache.get(giveaway.channel_id) as TextChannel;
     if (!channel) return;
@@ -117,11 +133,11 @@ export async function endGiveaway(client: Client, messageId: string, reroll = fa
     // Pick Winners
     const participants = giveaway.participants || [];
     if (participants.length === 0) {
-        const endEmbed = UI.getGiveawayEndedEmbed(giveaway, []);
+        const endEmbed = await UI.getGiveawayEndedEmbed(guildId, giveaway, []);
         // SWITCH TO ENDED COMPONENTS (Reroll + Close) even if no winner
-        const endedComponents = UI.getEndedGiveawayComponents(messageId);
+        const endedComponents = await UI.getEndedGiveawayComponents(guildId, messageId);
         await message.edit({ embeds: [endEmbed], components: endedComponents });
-        await message.reply('No hubo participantes para este sorteo 😢.');
+        await message.reply(await t(guildId, 'giveaways.endedNoParts'));
         if (!reroll) await db.endGiveaway(messageId);
         return;
     }
@@ -142,28 +158,28 @@ export async function endGiveaway(client: Client, messageId: string, reroll = fa
     }
 
     if (winnerIds.length === 0) {
-        const endEmbed = UI.getGiveawayEndedEmbed(giveaway, []);
-        const endedComponents = UI.getEndedGiveawayComponents(messageId);
+        const endEmbed = await UI.getGiveawayEndedEmbed(guildId, giveaway, []);
+        const endedComponents = await UI.getEndedGiveawayComponents(guildId, messageId);
         await message.edit({ embeds: [endEmbed], components: endedComponents });
-        await message.reply('No hubo participantes válidos para este sorteo (los que participaron ya no están en el servidor) 😢.');
+        await message.reply(await t(guildId, 'giveaways.endedNoValidParts'));
         if (!reroll) await db.endGiveaway(messageId);
         return;
     }
 
-    const endEmbed = UI.getGiveawayEndedEmbed(giveaway, winnerIds);
+    const endEmbed = await UI.getGiveawayEndedEmbed(guildId, giveaway, winnerIds);
     // SWITCH TO ENDED COMPONENTS (Reroll + Close)
-    const endedComponents = UI.getEndedGiveawayComponents(messageId);
+    const endedComponents = await UI.getEndedGiveawayComponents(guildId, messageId);
     await message.edit({ embeds: [endEmbed], components: endedComponents });
 
     const winnerMentions = winnerIds.map((id: string) => `<@${id}>`).join(', ');
 
     // Create detailed Winner Embed
     const winEmbed = new EmbedBuilder()
-        .setTitle('🏆 ¡TENEMOS GANADOR! 🏆')
-        .setDescription(`🎉 ¡Felicidades ${winnerMentions}!\n\n🎁 **Premio:** ${giveaway.prize}\n\n¡Abre un ticket para reclamar!`)
-        .setColor('Gold')
+        .setTitle(await t(guildId, 'giveaways.winTitle'))
+        .setDescription(await t(guildId, 'giveaways.winDesc', { winners: winnerMentions, prize: giveaway.prize }))
+        .setColor(Colors.WARNING)
         .setThumbnail('https://cdn-icons-png.flaticon.com/512/744/744922.png') // Trophy Icon
-        .setFooter({ text: 'LosPerris - Giveaway Winner' })
+        .setFooter({ text: await t(guildId, 'giveaways.winFooter') })
         .setTimestamp();
 
     if (reroll) {
@@ -183,7 +199,7 @@ export async function endGiveaway(client: Client, messageId: string, reroll = fa
             await Promise.all(deletePromises);
 
             // Send fresh message as a REPLY so it can be found later
-            winEmbed.setTitle('🔄 NUEVO GANADOR (Reroll)');
+            winEmbed.setTitle(await t(guildId, 'giveaways.rerollTitle'));
             await message.reply({ content: winnerMentions, embeds: [winEmbed] });
 
         } catch (e) {
@@ -289,11 +305,12 @@ export async function deleteAndCloseGiveaway(client: Client, messageId: string) 
 
 // Self-Destruct Sequence
 export async function startSelfDestruct(client: Client, interaction: ButtonInteraction, messageId: string) {
+    const guildId = interaction.guildId || 'es';
     // 1. Send Warning Embed
     const embed = new EmbedBuilder()
-        .setTitle('⚠️ ATENCIÓN ⚠️')
-        .setDescription('Este sorteo y todos sus datos se **Eliminaran** en **3 segundos**.')
-        .setColor('Red');
+        .setTitle(await t(guildId, 'giveaways.warnTitle'))
+        .setDescription(await t(guildId, 'giveaways.warnDesc'))
+        .setColor(Colors.ERROR);
 
     await interaction.reply({
         embeds: [embed],
@@ -307,7 +324,7 @@ export async function startSelfDestruct(client: Client, interaction: ButtonInter
             await deleteAndCloseGiveaway(client, messageId);
             // Confirm deletion
             await interaction.editReply({
-                content: '🗑️ **Eliminado.**',
+                content: await t(guildId, 'giveaways.deleted'),
                 embeds: [] // Remove the warning embed
             }).catch(() => null);
         } catch (e) {
@@ -318,6 +335,7 @@ export async function startSelfDestruct(client: Client, interaction: ButtonInter
 
 export async function handleInteraction(client: Client, interaction: ButtonInteraction) {
     const { customId } = interaction;
+    const guildId = interaction.guildId || 'es';
 
     if (customId === 'giveaway_join') {
         await joinGiveaway(interaction);
@@ -329,13 +347,13 @@ export async function handleInteraction(client: Client, interaction: ButtonInter
         const giveaway = await db.getGiveaway(msgId);
 
         if (!giveaway) {
-            return interaction.reply({ content: '❌ Este sorteo ya no existe en la base de datos.', flags: MessageFlags.Ephemeral });
+            return interaction.reply({ content: await t(guildId, 'giveaways.errDbNotFound'), flags: MessageFlags.Ephemeral });
         }
 
         const member = await interaction.guild?.members.fetch(interaction.user.id);
         if (giveaway.host_id !== interaction.user.id && !member?.permissions.has('Administrator')) {
             return interaction.reply({
-                content: '⛔ Solo el creador del sorteo (o un admin) puede usar controles.',
+                content: await t(guildId, 'giveaways.errNotHost'),
                 flags: MessageFlags.Ephemeral
             });
         }
@@ -343,12 +361,12 @@ export async function handleInteraction(client: Client, interaction: ButtonInter
         if (customId.startsWith('giveaway_force_end_')) {
             await interaction.deferUpdate();
             await endGiveaway(client, msgId);
-            await interaction.followUp({ content: '✅ Has finalizado el sorteo.', flags: MessageFlags.Ephemeral });
+            await interaction.followUp({ content: await t(guildId, 'giveaways.successForceEnd'), flags: MessageFlags.Ephemeral });
         }
         else if (customId.startsWith('giveaway_reroll_')) {
             await interaction.deferUpdate();
             await endGiveaway(client, msgId, true);
-            await interaction.followUp({ content: '✅ Reroll ejecutado.', flags: MessageFlags.Ephemeral });
+            await interaction.followUp({ content: await t(guildId, 'giveaways.successReroll'), flags: MessageFlags.Ephemeral });
         }
         else if (customId.startsWith('giveaway_close_panel_')) {
             await startSelfDestruct(client, interaction, msgId);
@@ -356,16 +374,16 @@ export async function handleInteraction(client: Client, interaction: ButtonInter
         else if (customId.startsWith('giveaway_list_')) {
             const parts = giveaway.participants || [];
             if (parts.length === 0) {
-                return interaction.reply({ content: 'No hay participantes todavía.', flags: MessageFlags.Ephemeral });
+                return interaction.reply({ content: await t(guildId, 'giveaways.listEmpty'), flags: MessageFlags.Ephemeral });
             }
             
             // Límite de menciones para evitar texto muy grande
             const limit = Math.min(parts.length, 50);
             const userMentions = parts.slice(0, limit).map((id: string) => `<@${id}>`).join(', ');
-            let text = `📜 **Participantes (${parts.length})**:\n${userMentions}`;
+            let text = await t(guildId, 'giveaways.listUsers', { count: parts.length, users: userMentions });
             
             if (parts.length > 50) {
-                text += `\n*... y ${parts.length - 50} más.*`;
+                text += await t(guildId, 'giveaways.listMore', { count: parts.length - 50 });
             }
 
             return interaction.reply({ content: text, flags: MessageFlags.Ephemeral });
