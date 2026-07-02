@@ -39,7 +39,7 @@ export default {
         ),
 
     async execute(interaction: any) {
-        const guildId = interaction.guildId;
+        const guildId = interaction.guildId || 'es';
 
         if (interaction.options.getSubcommand() === 'locutor') {
             await interaction.deferReply({ flags: MessageFlags.Ephemeral });

@@ -15,7 +15,7 @@ export default {
     async execute(interaction: any, client: any) {
         if (!interaction.isChatInputCommand?.()) return;
 
-        const guildId = interaction.guild.id;
+        const guildId = interaction.guildId || 'es';
         const member = await Permissions.checkAdmin(interaction);
         if (!member) return;
 

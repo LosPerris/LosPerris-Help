@@ -15,7 +15,7 @@ export default {
     cooldown: 10,
 
     async execute(interaction: any, client: any) {
-        const guildId = interaction.guildId;
+        const guildId = interaction.guildId || 'es';
         const url = interaction.options.getString('url');
 
         try {

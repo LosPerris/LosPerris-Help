@@ -30,7 +30,7 @@ export default {
                 .setRequired(false)),
 
     async execute(interaction: any, client: any) {
-        const guildId = interaction.guildId;
+        const guildId = interaction.guildId || 'es';
         await interaction.deferReply({ ephemeral: true });
 
         const channel = interaction.options.getChannel('canal');

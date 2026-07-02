@@ -11,7 +11,7 @@ export default {
         .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
 
     async execute(interaction: any, client: any) {
-        const guildId = interaction.guildId;
+        const guildId = interaction.guildId || 'es';
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
         let configs = [];

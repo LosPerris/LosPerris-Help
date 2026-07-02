@@ -34,7 +34,7 @@ export default {
     async execute(interaction: any, client: any) {
         if (!interaction.isChatInputCommand?.()) return;
 
-        const guildId = interaction.guildId;
+        const guildId = interaction.guildId || 'es';
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
         const member = interaction.options.getMember('usuario');

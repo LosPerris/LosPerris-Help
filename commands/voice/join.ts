@@ -11,7 +11,7 @@ export default {
         .setDescription('📥 Conéctame a voz para leer el chat (TTS)'),
 
     async execute(interaction: any) {
-        const guildId = interaction.guildId;
+        const guildId = interaction.guildId || 'es';
         await interaction.deferReply();
 
         const configuredTextChannel = await db.getGuildConfig(guildId, 'tts_text_channel');

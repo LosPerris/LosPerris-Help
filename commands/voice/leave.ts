@@ -10,7 +10,7 @@ export default {
         .setDescription('📤 Desconéctame de voz y detén la lectura'),
 
     async execute(interaction: any) {
-        const guildId = interaction.guildId;
+        const guildId = interaction.guildId || 'es';
 
         if (!isBound(guildId)) {
             return interaction.reply({ content: await t(guildId, 'commands.voice_leave.errNotActive'), ephemeral: true });

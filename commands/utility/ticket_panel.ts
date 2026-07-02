@@ -27,7 +27,7 @@ export default {
                 .setDescription('¿Enviar menú de valoración de 5 estrellas por DM al cerrar?')),
 
     async execute(interaction: any, client: any) {
-        const guildId = interaction.guildId;
+        const guildId = interaction.guildId || 'es';
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
         const panelCount = await db.countGuildConfigsByPrefix(interaction.guild.id, 'ticket_panel_');

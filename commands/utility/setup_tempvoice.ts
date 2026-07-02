@@ -16,7 +16,7 @@ export default {
         .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
 
     async execute(interaction: any, client: any) {
-        const guildId = interaction.guildId;
+        const guildId = interaction.guildId || 'es';
         const channel = interaction.options.getChannel('canal');
 
         await db.setGuildConfig(interaction.guild.id, 'temp_voice_trigger', channel.id);

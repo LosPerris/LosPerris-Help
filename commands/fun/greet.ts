@@ -1,5 +1,5 @@
 import { SlashCommandBuilder, EmbedBuilder } from 'discord.js';
-import { t } from '../../utils/i18n';
+import { t, tArray } from '../../utils/i18n';
 import { Colors } from '../../utils/colors';
 
 export default {
@@ -13,9 +13,9 @@ export default {
 
     async execute(interactionOrMessage: any, ...args: any[]) {
         const guildId = interactionOrMessage.guildId || 'es';
-        
-        // Obtenemos los saludos como un array (es un array en i18next)
-        const greetings: string[] = (await t(guildId, 'commands.greet.greetings', { returnObjects: true })) as unknown as string[];
+
+        // Obtenemos los saludos como un array
+        const greetings = await tArray(guildId, 'commands.greet.greetings');
         const greeting = greetings[Math.floor(Math.random() * greetings.length)];
 
         let usuario;
@@ -29,7 +29,7 @@ export default {
             author = interactionOrMessage.author;
         }
 
-        const desc = usuario 
+        const desc = usuario
             ? await t(guildId, 'commands.greet.msgWithUser', { author: author.toString(), greeting, user: usuario.toString() })
             : await t(guildId, 'commands.greet.msgSelf', { greeting, author: author.toString() });
 

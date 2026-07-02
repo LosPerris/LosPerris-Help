@@ -33,7 +33,7 @@ export default {
         ),
 
     async execute(interaction: any) {
-        const guildId = interaction.guildId;
+        const guildId = interaction.guildId || 'es';
 
         if (!interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) {
             return interaction.reply({ content: await t(guildId, 'common.onlyAdmin'), flags: MessageFlags.Ephemeral });

@@ -46,7 +46,7 @@ export default {
     },
 
     async execute(interaction: any, client: any) {
-        const guildId = interaction.guildId;
+        const guildId = interaction.guildId || 'es';
         const member = await Permissions.checkMod(interaction);
         if (!member) return;
 

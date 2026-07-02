@@ -15,7 +15,7 @@ export default {
                 .setRequired(true)),
 
     async execute(interaction: any, client: any) {
-        const guildId = interaction.guildId;
+        const guildId = interaction.guildId || 'es';
         const archivo = interaction.options.getAttachment('archivo');
 
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });

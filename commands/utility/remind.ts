@@ -31,7 +31,7 @@ export default {
     async execute(interaction: any, client: any) {
         if (!interaction.isChatInputCommand?.()) return;
 
-        const guildId = interaction.guildId;
+        const guildId = interaction.guildId || 'es';
         const durationInput = interaction.options.getString('duracion');
         const message = interaction.options.getString('mensaje');
 
