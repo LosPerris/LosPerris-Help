@@ -59,10 +59,12 @@ import commandHandler from './handlers/commandHandler';
 import eventHandler from './handlers/eventHandler';
 
 // Initialize discord-logs
-// Initialize discord-logs
 import logs from 'discord-logs';
 logs(client);
 import { clearAllSpamData } from './events/antiSpam';
+import { preloadEmojis } from './utils/voice/emojiToText';
+
+preloadEmojis();
 
 commandHandler(client);
 eventHandler(client);

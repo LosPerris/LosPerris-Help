@@ -15,6 +15,8 @@ import config from '../../config/config';
 import db from '../../config/database';
 import { Colors } from '../colors';
 import { t } from '../i18n';
+import { convertEmojisToText, containsOnlyEmojis } from './emojiToText';
+import { expandAbbreviations } from './ttsAbbreviations';
 
 interface QueueItem {
     text: string;
@@ -36,6 +38,7 @@ interface GuildTTSState {
 
 const activeTTS = new Map<string, GuildTTSState>();
 const IDLE_TIMEOUT_MS = 5 * 60 * 1000; // 5 minutos de inactividad
+const URL_REGEX = /https?:\/\/\S+/gi;
 
 export function unbindTTS(guildId: string) {
     const state = activeTTS.get(guildId);
@@ -156,6 +159,154 @@ export async function bindTTS(guild: Guild): Promise<{success: boolean, message:
     }
 }
 
+/**
+ * Procesa el contenido del mensaje para TTS, detectando tipos especiales
+ */
+async function processMessageContent(message: Message, guildId: string): Promise<string> {
+    let text = message.cleanContent;
+
+    // Detectar mensaje de voz de Discord (voice message)
+    if (message.flags.has('IsVoiceMessage')) {
+        return await t(guildId, 'tts.voiceMessageSent');
+    }
+
+    // Detectar encuestas/polls
+    if (message.poll) {
+        return await t(guildId, 'tts.pollSent');
+    }
+
+    // Detectar bloques de código (```code```)
+    if (text.includes('```')) {
+        return await t(guildId, 'tts.codeBlockSent');
+    }
+
+    // Detectar spoilers (||spoiler||)
+    if (text.includes('||')) {
+        return await t(guildId, 'tts.spoilerSent');
+    }
+
+    // Detectar citas (> quote)
+    if (text.startsWith('>') || text.includes('\n>')) {
+        return await t(guildId, 'tts.quoteSent');
+    }
+
+    // Detectar enlaces
+    const urls = text.match(URL_REGEX) ?? [];
+    const textWithoutUrls = text.replace(URL_REGEX, '').trim();
+
+    if (urls.length > 0 && textWithoutUrls === '') {
+        if (urls.length > 1) {
+            return await t(guildId, 'tts.multipleLinks', { count: urls.length });
+        }
+        return await t(guildId, 'tts.linkSent');
+    }
+
+    if (urls.length > 0) {
+        const linkWord = await t(guildId, 'tts.linkWord');
+        text = text.replace(URL_REGEX, linkWord);
+    }
+
+    // Procesar menciones (@usuario) - reemplazar con "mencionó a [nombre]"
+    const mentionRegex = /<@!?\d+>/g;
+    const mentions = text.match(mentionRegex);
+    if (mentions) {
+        for (const mention of mentions) {
+            const userId = mention.replace(/[<@!>]/g, '');
+            const mentionedUser = await message.guild?.members.fetch(userId).catch(() => null);
+            const mentionedName = mentionedUser?.displayName || mentionedUser?.user?.username || 'alguien';
+            text = text.replace(mention, await t(guildId, 'tts.mentioned', { user: mentionedName }));
+        }
+    }
+
+    // Procesar emojis personalizados <:name:id>
+    text = text.replace(/<a?:([a-zA-Z0-9_]+):\d+>/g, '$1');
+
+    // Detectar si solo hay emojis (Unicode)
+    if (containsOnlyEmojis(text.trim()) && text.trim().length > 0) {
+        // Convertir emojis a texto descriptivo
+        text = convertEmojisToText(text.trim());
+        return text;
+    }
+
+    // Convertir emojis Unicode a texto descriptivo en mensajes normales
+    text = convertEmojisToText(text);
+
+    // Limitar longitud del texto
+    text = text.substring(0, 250);
+
+    // Si no hay texto, verificar archivos adjuntos
+    if (text.trim() === '') {
+        return await processAttachments(message, guildId);
+    }
+
+    return text;
+}
+
+/**
+ * Procesa archivos adjuntos y retorna el mensaje apropiado
+ */
+async function processAttachments(message: Message, guildId: string): Promise<string> {
+    // Stickers
+    if (message.stickers.size > 0) {
+        return await t(guildId, 'tts.stickerSent');
+    }
+
+    // Archivos adjuntos
+    if (message.attachments.size === 0) {
+        return '';
+    }
+
+    // Contar tipos de archivos
+    let imageCount = 0;
+    let videoCount = 0;
+    let audioCount = 0;
+    let otherCount = 0;
+
+    for (const attachment of message.attachments.values()) {
+        const contentType = attachment.contentType || '';
+        const fileName = attachment.name || '';
+        const extension = fileName.split('.').pop()?.toLowerCase() || '';
+
+        if (contentType.startsWith('image/') || ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg'].includes(extension)) {
+            imageCount++;
+        } else if (contentType.startsWith('video/') || ['mp4', 'mov', 'avi', 'mkv', 'webm', 'flv', 'wmv'].includes(extension)) {
+            videoCount++;
+        } else if (contentType.startsWith('audio/') || ['mp3', 'wav', 'ogg', 'flac', 'aac', 'm4a', 'wma'].includes(extension)) {
+            audioCount++;
+        } else {
+            otherCount++;
+        }
+    }
+
+    const totalFiles = imageCount + videoCount + audioCount + otherCount;
+
+    // Si hay múltiples imágenes
+    if (imageCount > 1 && videoCount === 0 && audioCount === 0 && otherCount === 0) {
+        return await t(guildId, 'tts.multipleImages', { count: imageCount });
+    }
+
+    // Si hay múltiples archivos mixtos
+    if (totalFiles > 1) {
+        return await t(guildId, 'tts.multipleFiles', { count: totalFiles });
+    }
+
+    // Un solo archivo - determinar tipo
+    const attachment = message.attachments.first();
+    const contentType = attachment?.contentType || '';
+    const fileName = attachment?.name || '';
+    const extension = fileName.split('.').pop()?.toLowerCase() || '';
+
+    if (contentType.startsWith('image/') || ['jpg', 'jpeg', 'png', 'gif', 'webp', 'bmp', 'svg'].includes(extension)) {
+        return await t(guildId, 'tts.imageSent');
+    } else if (contentType.startsWith('video/') || ['mp4', 'mov', 'avi', 'mkv', 'webm', 'flv', 'wmv'].includes(extension)) {
+        return await t(guildId, 'tts.videoSent');
+    } else if (contentType.startsWith('audio/') || ['mp3', 'wav', 'ogg', 'flac', 'aac', 'm4a', 'wma'].includes(extension)) {
+        return await t(guildId, 'tts.audioSent');
+    } else {
+        return await t(guildId, 'tts.fileSent');
+    }
+}
+
 export async function handleIncomingMessage(message: Message): Promise<boolean> {
     if (!message.guild || message.author.bot) return false;
     if (message.content.startsWith(config.PREFIX)) return false; 
@@ -175,19 +326,8 @@ export async function handleIncomingMessage(message: Message): Promise<boolean> 
     let alias = await db.getUserData(message.author.id, message.guild.id, 'tts_alias');
     const nameToRead = alias || message.member?.displayName || message.author.username;
 
-    // Limpiar texto de URLs y formatear Emojis
-    let cleanText = message.cleanContent;
-    cleanText = cleanText.replace(/https?:\/\/\S+/g, ''); // Quita enlaces
-    cleanText = cleanText.replace(/<a?:([a-zA-Z0-9_]+):\d+>/g, '$1'); // Extrae el nombre del emoji
-
-    cleanText = cleanText.substring(0, 250); 
-    if (cleanText.trim() === '') {
-        if (message.attachments.size > 0) {
-            cleanText = await t(message.guild.id, 'tts.attachmentSent');
-        } else {
-            return false;
-        }
-    }
+    // Limpiar y procesar el texto
+    let cleanText = await processMessageContent(message, message.guild.id);
 
     // Lógica Anti-Spam: Solo decimos el nombre si es una nueva persona o si pasaron más de 60 segundos
     const now = Date.now();
@@ -239,7 +379,10 @@ async function processQueue(guildId: string) {
     }
 
     const url = `https://${region}.tts.speech.microsoft.com/cognitiveservices/v1`;
-    const safeText = item.text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const safeText = expandAbbreviations(item.text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
     
     // Extraer el idioma del nombre de la voz (ej: "es-ES" de "es-ES-ElviraNeural")
     const lang = item.voiceName.substring(0, 5); 

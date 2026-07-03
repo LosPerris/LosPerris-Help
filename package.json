@@ -7,6 +7,8 @@
         "start": "node dist/index.js",
         "dev": "tsx watch index.ts",
         "build": "tsc",
+        "postbuild": "node scripts/verify_build.js",
+        "process-emojis": "node scripts/process_emojis.js",
         "deploy": "tsx scripts/deploy.ts"
     },
     "keywords": [
