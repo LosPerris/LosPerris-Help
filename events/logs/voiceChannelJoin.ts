@@ -14,7 +14,7 @@ export default {
             .setDescription(await t(guildId, 'events.logs.voiceJoin.desc', { user: member.user.tag, channel: channel.toString() }))
             .setColor(Colors.INFO)
             .setThumbnail(member.user.displayAvatarURL())
-            .setFooter({ text: await t(guildId, 'events.logs.voiceJoin.footer', { id: member.id }) });
+            .setFooter({ text: await t(guildId, 'common.userIdLog', { id: member.id }) });
 
         await sendLog(member.guild, embed);
     }

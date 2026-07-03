@@ -2,22 +2,24 @@ import { SlashCommandBuilder, EmbedBuilder, ChannelType, PermissionFlagsBits, Me
 import db from '../../config/database';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
+import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
-    category: '🔊 Canales de Voz',
-    data: new SlashCommandBuilder()
-        .setName('tempvoz_setup')
-        .setDescription('🔊 Configura canales de voz temporales (Join to Create)')
-        .addChannelOption(option =>
-            option.setName('canal')
-                .setDescription('El canal de voz principal')
-                .addChannelTypes(ChannelType.GuildVoice)
-                .setRequired(true))
-        .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
+    category: '🔊 Temp Channels',
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('tc_setup')
+            .addChannelOption(option =>
+                slashOpt(
+                    option.setName('channel').addChannelTypes(ChannelType.GuildVoice).setRequired(true),
+                    'tc_setup', 'channel'))
+            .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
+        'tc_setup'
+    ),
 
     async execute(interaction: any, client: any) {
         const guildId = interaction.guildId || 'es';
-        const channel = interaction.options.getChannel('canal');
+        const channel = interaction.options.getChannel('channel');
 
         await db.setGuildConfig(interaction.guild.id, 'temp_voice_trigger', channel.id);
 

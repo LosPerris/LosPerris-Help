@@ -3,6 +3,7 @@ import config from '../../config/config';
 import db from '../../config/database';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
+import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 function parseTime(input: string): number | null {
     const regex = /^(\d+)(s|m|h|d)$/;
@@ -20,16 +21,24 @@ function parseTime(input: string): number | null {
 const MAX_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('temprole')
-        .setDescription('⏳ Asigna un rol temporalmente a un usuario')
-        .addUserOption(opt =>
-            opt.setName('usuario').setDescription('Usuario al que asignar el rol').setRequired(true))
-        .addRoleOption(opt =>
-            opt.setName('rol').setDescription('Rol a asignar temporalmente').setRequired(true))
-        .addStringOption(opt =>
-            opt.setName('duracion').setDescription('Duración (ej: 10m, 1h, 7d)').setRequired(true))
-        .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('temprole')
+            .addUserOption(opt =>
+                slashOpt(
+                    opt.setName('usuario').setRequired(true),
+                    'temprole', 'usuario'))
+            .addRoleOption(opt =>
+                slashOpt(
+                    opt.setName('rol').setRequired(true),
+                    'temprole', 'rol'))
+            .addStringOption(opt =>
+                slashOpt(
+                    opt.setName('duracion').setRequired(true),
+                    'temprole', 'duracion'))
+            .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles),
+        'temprole'
+    ),
 
     async execute(interaction: any, client: any) {
         if (!interaction.isChatInputCommand?.()) return;

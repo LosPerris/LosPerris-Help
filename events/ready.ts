@@ -1,6 +1,5 @@
 import { ActivityType, Events } from 'discord.js';
 import config from '../config/config';
-import db from '../config/database';
 import { initGiveawaySystem } from '../utils/giveaways/giveawaySystem';
 import pollSystem from '../utils/polls/pollSystem';
 import { initScheduler } from '../utils/schedulerSystem';

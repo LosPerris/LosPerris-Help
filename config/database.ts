@@ -214,6 +214,21 @@ class DatabaseManager {
         return data;
     }
 
+    async getOpenTicketByUser(userId: string, guildId: string): Promise<any> {
+        const { data, error } = await this.supabase
+            .from('tickets')
+            .select('*')
+            .eq('user_id', userId)
+            .eq('guild_id', guildId)
+            .is('closed_at', null)
+            .order('created_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
+        if (error) return null;
+        return data;
+    }
+
     async closeTicket(ticketId: string) {
         const { error } = await this.supabase
             .from('tickets')

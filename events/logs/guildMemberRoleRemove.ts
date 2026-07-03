@@ -14,7 +14,7 @@ export default {
             .setDescription(await t(guildId, 'events.logs.roleRemoved.desc', { role: role.toString(), user: member.user.tag }))
             .setColor(Colors.WARNING)
             .setThumbnail(member.user.displayAvatarURL())
-            .setFooter({ text: await t(guildId, 'events.logs.roleRemoved.footer', { id: member.id }) });
+            .setFooter({ text: await t(guildId, 'common.userIdLog', { id: member.id }) });
 
         await sendLog(member.guild, embed);
     }

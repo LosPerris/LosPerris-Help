@@ -1,12 +1,14 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder } from 'discord.js';
 import { t } from '../../utils/i18n';
 import { Colors } from '../../utils/colors';
+import { slashDesc } from '../../utils/slashI18n';
 
 export default {
     category: '❓ Información',
-    data: new SlashCommandBuilder()
-        .setName('ping')
-        .setDescription('🏓 Comprueba mi latencia y conexión con Discord'),
+    data: slashDesc(
+        new SlashCommandBuilder().setName('ping'),
+        'ping'
+    ),
 
     async execute(interaction: ChatInputCommandInteraction) {
         const guildId = interaction.guildId || 'es';
@@ -22,7 +24,7 @@ export default {
                 { name: await t(guildId, 'commands.ping.apiLatency'), value: `\`${apiLatency}ms\``, inline: true },
                 { name: await t(guildId, 'commands.ping.wsLatency'), value: `\`${wsLatency}ms\``, inline: true }
             )
-            .setFooter({ text: await t(guildId, 'commands.ping.footer', { user: interaction.user.tag }), iconURL: interaction.user.displayAvatarURL() })
+            .setFooter({ text: await t(guildId, 'common.requestedBy', { user: interaction.user.tag }), iconURL: interaction.user.displayAvatarURL() })
             .setTimestamp();
 
         await interaction.editReply({ content: null, embeds: [embed] });

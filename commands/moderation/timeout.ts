@@ -4,6 +4,7 @@ import { sendModLog } from '../../utils/logger';
 import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
+import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 function parseTime(input: any) {
     const regex = /^(\d+)(s|m|h|d)$/;
@@ -76,10 +77,10 @@ async function handleTimeout(
             .setTitle(await t(guildId, 'commands.timeout.logTitle'))
             .setColor(Colors.MODERATION)
             .addFields(
-                { name: await t(guildId, 'commands.timeout.logUserLabel'), value: `${usuario.user.tag} (<@${usuario.id}>)`, inline: true },
-                { name: await t(guildId, 'commands.timeout.logModLabel'), value: `${user.tag} (<@${user.id}>)`, inline: true },
+                { name: await t(guildId, 'common.logUser'), value: `${usuario.user.tag} (<@${usuario.id}>)`, inline: true },
+                { name: await t(guildId, 'common.logModerator'), value: `${user.tag} (<@${user.id}>)`, inline: true },
                 { name: await t(guildId, 'commands.timeout.logDurationLabel'), value: duracionInput, inline: true },
-                { name: await t(guildId, 'commands.timeout.logReasonLabel'), value: motivo, inline: false }
+                { name: await t(guildId, 'common.logReason'), value: motivo, inline: false }
             )
             .setTimestamp();
         await sendModLog(client, guild.id, logEmbed);
@@ -92,22 +93,24 @@ async function handleTimeout(
 }
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('timeout')
-        .setDescription('⏱️ Aísla (timeout) a un usuario temporalmente')
-        .addUserOption(option =>
-            option.setName('usuario')
-                .setDescription('Usuario a aislar')
-                .setRequired(true))
-        .addStringOption(option =>
-            option.setName('duracion')
-                .setDescription('Duración del aislamiento (ej: 10m, 1h, 1d)')
-                .setRequired(true))
-        .addStringOption(option =>
-            option.setName('motivo')
-                .setDescription('Motivo del aislamiento')
-                .setRequired(false))
-        .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('timeout')
+            .addUserOption(option =>
+                slashOpt(
+                    option.setName('usuario').setRequired(true),
+                    'timeout', 'usuario'))
+            .addStringOption(option =>
+                slashOpt(
+                    option.setName('duracion').setRequired(true),
+                    'timeout', 'duracion'))
+            .addStringOption(option =>
+                slashOpt(
+                    option.setName('motivo').setRequired(false),
+                    'timeout', 'motivo'))
+            .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers),
+        'timeout'
+    ),
 
     async execute(interactionOrMessage: any, ...args: any[]) {
         const guildId = interactionOrMessage.guildId || interactionOrMessage.guild?.id || 'es';

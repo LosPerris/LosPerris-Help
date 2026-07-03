@@ -3,15 +3,18 @@ import config from '../../config/config';
 import axios from 'axios';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
+import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('analizar_url')
-        .setDescription('🔗 Analiza un enlace web malicioso')
-        .addStringOption(option =>
-            option.setName('url')
-                .setDescription('La URL a analizar (ej. https://losperris.dev)')
-                .setRequired(true)),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('analizar_url')
+            .addStringOption(option =>
+                slashOpt(
+                    option.setName('url').setRequired(true),
+                    'analizar_url', 'url')),
+        'analizar_url'
+    ),
     cooldown: 10,
 
     async execute(interaction: any, client: any) {

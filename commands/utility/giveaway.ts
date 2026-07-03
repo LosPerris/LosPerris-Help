@@ -2,6 +2,7 @@ import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags  }
 import giveawaySystem from '../../utils/giveaways/giveawaySystem';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
+import { slashDesc, slashSubName, slashSubDesc, slashSubOpt } from '../../utils/slashI18n';
 
 function parseTime(input: any) {
     const regex = /^(\d+)(s|m|h|d)$/;
@@ -20,28 +21,36 @@ function parseTime(input: any) {
 
 export default {
     category: '🎁 Sorteos',
-    data: new SlashCommandBuilder()
-        .setName('giveaway')
-        .setDescription('🎁 Sistema avanzado para crear y gestionar sorteos')
-        .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-        .addSubcommand(sub =>
-            sub.setName('start')
-                .setDescription('🎉 Iniciar un nuevo sorteo')
-                .addStringOption(opt => opt.setName('tiempo').setDescription('Duración (ej: 10m, 1h, 2d)').setRequired(true))
-                .addIntegerOption(opt => opt.setName('ganadores').setDescription('Cantidad de ganadores').setRequired(true))
-                .addStringOption(opt => opt.setName('premio').setDescription('Premio a sortear').setRequired(true))
-                .addRoleOption(opt => opt.setName('rol_requerido').setDescription('Rol obligatorio para participar').setRequired(false))
-        )
-        .addSubcommand(sub =>
-            sub.setName('end')
-                .setDescription('🎉 Forzar el fin de un sorteo')
-                .addStringOption(opt => opt.setName('id').setDescription('ID del mensaje del sorteo').setRequired(true))
-        )
-        .addSubcommand(sub =>
-            sub.setName('reroll')
-                .setDescription('🎉 Volver a elegir ganador')
-                .addStringOption(opt => opt.setName('id').setDescription('ID del mensaje del sorteo').setRequired(true))
-        ),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('giveaway')
+            .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+            .addSubcommand(sub =>
+                slashSubDesc(
+                    slashSubName(sub.setName('start'), 'giveaway', 'start'),
+                    'giveaway', 'start'
+                )
+                .addStringOption(opt => slashSubOpt(opt.setName('tiempo').setRequired(true), 'giveaway', 'start', 'tiempo'))
+                .addIntegerOption(opt => slashSubOpt(opt.setName('ganadores').setRequired(true), 'giveaway', 'start', 'ganadores'))
+                .addStringOption(opt => slashSubOpt(opt.setName('premio').setRequired(true), 'giveaway', 'start', 'premio'))
+                .addRoleOption(opt => slashSubOpt(opt.setName('rol_requerido').setRequired(false), 'giveaway', 'start', 'rol_requerido'))
+            )
+            .addSubcommand(sub =>
+                slashSubDesc(
+                    slashSubName(sub.setName('end'), 'giveaway', 'end'),
+                    'giveaway', 'end'
+                )
+                .addStringOption(opt => slashSubOpt(opt.setName('id').setRequired(true), 'giveaway', 'end', 'id'))
+            )
+            .addSubcommand(sub =>
+                slashSubDesc(
+                    slashSubName(sub.setName('reroll'), 'giveaway', 'reroll'),
+                    'giveaway', 'reroll'
+                )
+                .addStringOption(opt => slashSubOpt(opt.setName('id').setRequired(true), 'giveaway', 'reroll', 'id'))
+            ),
+        'giveaway'
+    ),
 
     async execute(interaction: any, client: any) {
         const guildId = interaction.guildId || 'es';

@@ -1,17 +1,20 @@
 import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder, PermissionsBitField, Role } from 'discord.js';
 import { t } from '../../utils/i18n';
+import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
     category: '❓ Información',
-    data: new SlashCommandBuilder()
-        .setName('roleinfo')
-        .setDescription('🎭 Muestra información detallada sobre un rol')
-        .addRoleOption(option => 
-            option.setName('rol')
-                .setDescription('El rol del que quieres ver información')
-                .setRequired(true)
-        )
-        .setDefaultMemberPermissions(PermissionsBitField.Flags.ManageRoles),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('roleinfo')
+            .addRoleOption(option =>
+                slashOpt(
+                    option.setName('rol').setRequired(true),
+                    'roleinfo', 'rol')
+            )
+            .setDefaultMemberPermissions(PermissionsBitField.Flags.ManageRoles),
+        'roleinfo'
+    ),
 
     async execute(interaction: ChatInputCommandInteraction) {
         const rol = interaction.options.getRole('rol') as Role;
@@ -38,7 +41,7 @@ export default {
                 { name: await t(guildId, 'commands.roleinfo.mentionable'), value: isMentionable, inline: true },
                 { name: await t(guildId, 'commands.roleinfo.managed'), value: isManaged, inline: true }
             )
-            .setFooter({ text: await t(guildId, 'commands.roleinfo.footer', { user: interaction.user.tag }), iconURL: interaction.user.displayAvatarURL() })
+            .setFooter({ text: await t(guildId, 'common.requestedBy', { user: interaction.user.tag }), iconURL: interaction.user.displayAvatarURL() })
             .setTimestamp();
 
         // Si el rol tiene un ícono (solo servidores nivel 2+), lo mostramos

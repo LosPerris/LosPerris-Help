@@ -3,14 +3,19 @@ import db from '../../config/database';
 import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
+import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('modstats')
-        .setDescription('📊 Muestra las estadísticas de moderación del staff')
-        .addUserOption(opt =>
-            opt.setName('moderador').setDescription('Ver estadísticas de un moderador específico (Opcional)').setRequired(false))
-        .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('modstats')
+            .addUserOption(opt =>
+                slashOpt(
+                    opt.setName('moderador').setRequired(false),
+                    'modstats', 'moderador'))
+            .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
+        'modstats'
+    ),
 
     async execute(interaction: any, client: any) {
         if (!interaction.isChatInputCommand?.()) return;

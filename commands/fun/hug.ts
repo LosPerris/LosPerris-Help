@@ -2,17 +2,20 @@ import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder } from '
 import axios from 'axios';
 import { t } from '../../utils/i18n';
 import { Colors } from '../../utils/colors';
+import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
     category: '🎉 Diversión',
-    data: new SlashCommandBuilder()
-        .setName('abrazo')
-        .setDescription('🫂 Dale un cálido abrazo a otro usuario')
-        .addUserOption(option => 
-            option.setName('usuario')
-                .setDescription('El usuario al que quieres abrazar')
-                .setRequired(true)
-        ),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('abrazo')
+            .addUserOption(option =>
+                slashOpt(
+                    option.setName('usuario').setRequired(true),
+                    'abrazo', 'usuario')
+            ),
+        'abrazo'
+    ),
 
     async execute(interaction: ChatInputCommandInteraction) {
         await interaction.deferReply();
@@ -51,7 +54,7 @@ export default {
             await interaction.editReply({ content: `${targetUser}`, embeds: [embed] });
         } catch (error) {
             console.error('Error al obtener gif de abrazo:', error);
-            await interaction.editReply({ content: await t(guildId, 'commands.hug.error') });
+            await interaction.editReply({ content: await t(guildId, 'common.gifError') });
         }
     }
 };

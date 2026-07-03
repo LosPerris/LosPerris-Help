@@ -3,12 +3,14 @@ import { bindTTS } from '../../utils/voice/ttsSystem';
 import config from '../../config/config';
 import db from '../../config/database';
 import { t } from '../../utils/i18n';
+import { slashDesc } from '../../utils/slashI18n';
 
 export default {
-    category: '🗣️ Voz',
-    data: new SlashCommandBuilder()
-        .setName('voz_entrar')
-        .setDescription('📥 Conéctame a voz para leer el chat (TTS)'),
+    category: '🗣️ TTS',
+    data: slashDesc(
+        new SlashCommandBuilder().setName('tts_join'),
+        'tts_join'
+    ),
 
     async execute(interaction: any) {
         const guildId = interaction.guildId || 'es';
@@ -18,7 +20,7 @@ export default {
         const configuredVoiceChannel = await db.getGuildConfig(guildId, 'tts_voice_channel');
 
         if (!configuredTextChannel || !configuredVoiceChannel) {
-            return interaction.editReply(await t(guildId, 'commands.voice_join.errMissingConfig'));
+            return interaction.editReply(await t(guildId, 'tts.missingConfig'));
         }
 
         const result = await bindTTS(interaction.guild);

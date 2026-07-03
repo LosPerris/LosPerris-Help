@@ -2,32 +2,32 @@ import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits  } from 'discord
 import verificationSystem from '../../utils/verification/verificationSystem';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
+import { slashDesc, slashOpt, slashChoiceEntries } from '../../utils/slashI18n';
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('verificacion_setup')
-        .setDescription('✅ Configura el sistema de verificación anti-bots')
-        .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
-        .addChannelOption(option =>
-            option.setName('canal')
-                .setDescription('Canal donde enviar el panel')
-                .setRequired(true))
-        .addRoleOption(option =>
-            option.setName('rol')
-                .setDescription('Rol que se dará al verificar')
-                .setRequired(true))
-        .addStringOption(option =>
-            option.setName('proveedor')
-                .setDescription('Proveedor de CAPTCHA a utilizar')
-                .setRequired(true)
-                .addChoices(
-                    { name: 'Cloudflare Turnstile (Recomendado)', value: 'cloudflare' },
-                    { name: 'Google reCAPTCHA v2', value: 'google' }
-                ))
-        .addRoleOption(option =>
-            option.setName('rol_remover')
-                .setDescription('Rol opcional a remover (ej. "No Verificado")')
-                .setRequired(false)),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('verificacion_setup')
+            .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+            .addChannelOption(option =>
+                slashOpt(
+                    option.setName('canal').setRequired(true),
+                    'verificacion_setup', 'canal'))
+            .addRoleOption(option =>
+                slashOpt(
+                    option.setName('rol').setRequired(true),
+                    'verificacion_setup', 'rol'))
+            .addStringOption(option =>
+                slashOpt(
+                    option.setName('proveedor').setRequired(true)
+                        .addChoices(...slashChoiceEntries('verificacion_setup', 'proveedor', ['cloudflare', 'google'])),
+                    'verificacion_setup', 'proveedor'))
+            .addRoleOption(option =>
+                slashOpt(
+                    option.setName('rol_remover').setRequired(false),
+                    'verificacion_setup', 'rol_remover')),
+        'verificacion_setup'
+    ),
 
     async execute(interaction: any, client: any) {
         const guildId = interaction.guildId || 'es';

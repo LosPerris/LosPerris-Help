@@ -3,12 +3,15 @@ import db from '../../config/database';
 import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
+import { slashDesc } from '../../utils/slashI18n';
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('analizar_usuarios')
-        .setDescription('🔍 Busca cuentas sospechosas (bots o alts)')
-        .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('analizar_usuarios')
+            .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
+        'analizar_usuarios'
+    ),
 
     async execute(interaction: any, client: any) {
         const guildId = interaction.guildId;

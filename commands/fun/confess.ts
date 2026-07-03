@@ -1,20 +1,20 @@
 import { SlashCommandBuilder  } from 'discord.js';
 import confessionSystem from '../../utils/confessions/confessionSystem';
+import { slashDesc, slashOpt, slashChoiceEntries } from '../../utils/slashI18n';
 
 export default {
     category: '🎉 Diversión',
-    data: new SlashCommandBuilder()
-        .setName('confesar')
-        .setDescription('🤫 Envía una confesión anónima al servidor')
-        .addStringOption(option => 
-            option.setName('tipo')
-                .setDescription('¿Cómo quieres enviar tu confesión?')
-                .setRequired(true)
-                .addChoices(
-                    { name: '🕵️ Anónima (No se mostrará tu nombre)', value: 'anonimo' },
-                    { name: '🗣️ Pública (Se mostrará tu nombre)', value: 'publico' }
-                )
-        ),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('confesar')
+            .addStringOption(option =>
+                slashOpt(
+                    option.setName('tipo').setRequired(true)
+                        .addChoices(...slashChoiceEntries('confesar', 'tipo', ['anonimo', 'publico'])),
+                    'confesar', 'tipo')
+            ),
+        'confesar'
+    ),
 
     async execute(interaction: any, client: any) {
         const tipo = interaction.options.getString('tipo');

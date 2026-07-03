@@ -64,7 +64,7 @@ export const giveawayUI = {
                     .setStyle(ButtonStyle.Secondary),
                 new ButtonBuilder()
                     .setCustomId(`giveaway_force_end_${messageId}`)
-                    .setLabel(await t(guildId, 'giveaways.btnEnd'))
+                    .setLabel(await t(guildId, 'common.btnEnd'))
                     .setStyle(ButtonStyle.Danger)
             );
         return [row];
@@ -94,7 +94,7 @@ export const giveawayUI = {
         const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
             new ButtonBuilder()
                 .setCustomId('disabled_1')
-                .setLabel(await t(guildId, 'giveaways.btnEnd').then(l => l.replace(' 🛑',''))) // small hack for disabled btn
+                .setLabel(await t(guildId, 'common.btnEnd').then(l => l.replace(' 🛑', '')))
                 .setEmoji('🛑')
                 .setStyle(ButtonStyle.Danger)
                 .setDisabled(true),

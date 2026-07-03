@@ -1,15 +1,18 @@
 import { SlashCommandBuilder, EmbedBuilder } from 'discord.js';
 import { t, tArray } from '../../utils/i18n';
 import { Colors } from '../../utils/colors';
+import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('saludo')
-        .setDescription('👋 Saluda amigablemente a alguien en el chat')
-        .addUserOption(option =>
-            option.setName('usuario')
-                .setDescription('Usuario a saludar')
-                .setRequired(false)),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('saludo')
+            .addUserOption(option =>
+                slashOpt(
+                    option.setName('usuario').setRequired(false),
+                    'saludo', 'usuario')),
+        'saludo'
+    ),
 
     async execute(interactionOrMessage: any, ...args: any[]) {
         const guildId = interactionOrMessage.guildId || 'es';

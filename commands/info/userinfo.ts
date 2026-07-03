@@ -1,16 +1,19 @@
 import { SlashCommandBuilder, EmbedBuilder  } from 'discord.js';
 import config from '../../config/config';
 import { t } from '../../utils/i18n';
+import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
     // Datos del comando Slash
-    data: new SlashCommandBuilder()
-        .setName('usuarioinfo')
-        .setDescription('👤 Muestra información detallada de un usuario')
-        .addUserOption(option =>
-            option.setName('usuario')
-                .setDescription('Usuario para ver su información (opcional)')
-                .setRequired(false)),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('usuarioinfo')
+            .addUserOption(option =>
+                slashOpt(
+                    option.setName('usuario').setRequired(false),
+                    'usuarioinfo', 'usuario')),
+        'usuarioinfo'
+    ),
 
     // Ejecución unificada (Slash y Prefijo)
     async execute(interactionOrMessage: any, ...args: any[]) {
@@ -46,7 +49,7 @@ export default {
                     { name: await t(guildId, 'commands.userinfo.roleColor'), value: usuario.displayHexColor || await t(guildId, 'commands.userinfo.noColor'), inline: true },
                     { name: await t(guildId, 'commands.userinfo.roles', { count: usuario.roles.cache.size - 1 }), value: roles.length > 0 ? roles.join(', ') : await t(guildId, 'commands.userinfo.noRoles'), inline: false }
                 )
-                .setFooter({ text: await t(guildId, 'commands.userinfo.footer', { user: user.tag }), iconURL: user.displayAvatarURL() })
+                .setFooter({ text: await t(guildId, 'common.requestedBy', { user: user.tag }), iconURL: user.displayAvatarURL() })
                 .setTimestamp();
 
             return interaction.reply({ embeds: [embed] });
@@ -77,7 +80,7 @@ export default {
                     { name: await t(guildId, 'commands.userinfo.joined'), value: `<t:${Math.floor(usuario.joinedTimestamp / 1000)}:D>`, inline: true },
                     { name: await t(guildId, 'commands.userinfo.roles', { count: usuario.roles.cache.size - 1 }), value: roles.length > 0 ? roles.join(', ') : await t(guildId, 'commands.userinfo.noRoles'), inline: false }
                 )
-                .setFooter({ text: await t(guildId, 'commands.userinfo.footer', { user: user.tag }), iconURL: user.displayAvatarURL() })
+                .setFooter({ text: await t(guildId, 'common.requestedBy', { user: user.tag }), iconURL: user.displayAvatarURL() })
                 .setTimestamp();
 
             return message.reply({ embeds: [embed] });

@@ -2,11 +2,13 @@ import { SlashCommandBuilder, EmbedBuilder, MessageFlags } from 'discord.js';
 import axios from 'axios';
 import { t } from '../../utils/i18n';
 import { Colors } from '../../utils/colors';
+import { slashDesc } from '../../utils/slashI18n';
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('gato')
-        .setDescription('😺 Muestra una foto aleatoria de un gato'),
+    data: slashDesc(
+        new SlashCommandBuilder().setName('gato'),
+        'gato'
+    ),
 
     async execute(interactionOrMessage: any, ...args: any[]) {
         const guildId = interactionOrMessage.guildId || 'es';

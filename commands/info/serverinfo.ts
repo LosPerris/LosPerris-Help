@@ -1,12 +1,14 @@
 import { SlashCommandBuilder, EmbedBuilder  } from 'discord.js';
 import config from '../../config/config';
 import { t } from '../../utils/i18n';
+import { slashDesc } from '../../utils/slashI18n';
 
 export default {
     // Datos del comando Slash
-    data: new SlashCommandBuilder()
-        .setName('serverinfo')
-        .setDescription('🖥️ Muestra estadísticas e información de este servidor'),
+    data: slashDesc(
+        new SlashCommandBuilder().setName('serverinfo'),
+        'serverinfo'
+    ),
 
     // Ejecución unificada (Slash y Prefijo)
     async execute(interactionOrMessage: any, ...args: any[]) {
@@ -36,7 +38,7 @@ export default {
                     { name: await t(guildId, 'commands.serverinfo.emojis'), value: guild.emojis.cache.size.toString(), inline: true },
                     { name: await t(guildId, 'commands.serverinfo.verification'), value: guild.verificationLevel.toString(), inline: true }
                 )
-                .setFooter({ text: await t(guildId, 'commands.serverinfo.footer', { user: interaction.user.tag }), iconURL: interaction.user.displayAvatarURL() })
+                .setFooter({ text: await t(guildId, 'common.requestedBy', { user: interaction.user.tag }), iconURL: interaction.user.displayAvatarURL() })
                 .setTimestamp();
 
             return interaction.reply({ embeds: [embed] });
@@ -63,7 +65,7 @@ export default {
                     { name: await t(guildId, 'commands.serverinfo.channels'), value: guild.channels.cache.size.toString(), inline: true },
                     { name: await t(guildId, 'commands.serverinfo.roles'), value: guild.roles.cache.size.toString(), inline: true }
                 )
-                .setFooter({ text: await t(guildId, 'commands.serverinfo.footer', { user: message.author.tag }), iconURL: message.author.displayAvatarURL() })
+                .setFooter({ text: await t(guildId, 'common.requestedBy', { user: message.author.tag }), iconURL: message.author.displayAvatarURL() })
                 .setTimestamp();
 
             return message.reply({ embeds: [embed] });

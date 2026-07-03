@@ -3,15 +3,18 @@ import db from '../../config/database';
 import config from '../../config/config';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
+import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('warn_check')
-        .setDescription('📋 Revisa el historial de advertencias de un usuario')
-        .addUserOption(option =>
-            option.setName('usuario')
-                .setDescription('Usuario para revisar las advertencias')
-                .setRequired(false)),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('warn_check')
+            .addUserOption(option =>
+                slashOpt(
+                    option.setName('usuario').setRequired(false),
+                    'warn_check', 'usuario')),
+        'warn_check'
+    ),
 
     async execute(interactionOrMessage: any, ...args: any[]) {
         const guildId = interactionOrMessage.guildId || interactionOrMessage.guild?.id || 'es';

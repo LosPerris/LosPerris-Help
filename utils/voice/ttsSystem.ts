@@ -9,7 +9,7 @@ import {
     VoiceConnection,
     entersState
 } from '@discordjs/voice';
-import { Message, VoiceBasedChannel, Guild, TextChannel, EmbedBuilder } from 'discord.js';
+import { Message, Guild, TextChannel, EmbedBuilder } from 'discord.js';
 import axios from 'axios';
 import config from '../../config/config';
 import db from '../../config/database';

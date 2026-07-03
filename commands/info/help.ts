@@ -1,11 +1,13 @@
 import { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, StringSelectMenuBuilder, ComponentType, MessageFlags } from 'discord.js';
 import { t, getBotName } from '../../utils/i18n';
 import { Colors } from '../../utils/colors';
+import { slashDesc } from '../../utils/slashI18n';
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('help')
-        .setDescription('📖 Muestra el menú interactivo con todos mis comandos'),
+    data: slashDesc(
+        new SlashCommandBuilder().setName('help'),
+        'help'
+    ),
 
     async execute(interactionOrMessage: any, ...args: any[]) {
         const isSlash = interactionOrMessage.isChatInputCommand?.();
@@ -92,7 +94,7 @@ export default {
             .setTitle(`📖 ${await t(guildId, 'commands.help.title')} - ${botName}`)
             .setDescription(await t(guildId, 'commands.help.desc', { botName, total: totalCommands, categories: Object.keys(categories).length }))
             .setColor(Colors.GENERAL)
-            .setFooter({ text: await t(guildId, 'commands.help.footer', { user: user.tag }), iconURL: user.displayAvatarURL() });
+            .setFooter({ text: await t(guildId, 'common.requestedBy', { user: user.tag }), iconURL: user.displayAvatarURL() });
 
         let responseMessage: any;
 

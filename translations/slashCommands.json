@@ -1,0 +1,1012 @@
+{
+  "ban_add": {
+    "description": {
+      "es": "🔨 Banea a un usuario permanentemente del servidor",
+      "en": "🔨 Permanently ban a user from the server"
+    },
+    "options": {
+      "usuario": {
+        "description": {
+          "es": "Usuario a banear",
+          "en": "User to ban"
+        },
+        "$label": "usuario"
+      },
+      "razon": {
+        "description": {
+          "es": "Razón del ban",
+          "en": "Reason for the ban"
+        },
+        "$label": "razon"
+      }
+    }
+  },
+  "ban_remove": {
+    "description": {
+      "es": "🔓 Desbanea a un usuario previamente baneado",
+      "en": "🔓 Unban a previously banned user"
+    },
+    "options": {
+      "userid": {
+        "description": {
+          "es": "ID del usuario a desbanear",
+          "en": "ID of the user to unban"
+        },
+        "$label": "userid"
+      },
+      "razon": {
+        "description": {
+          "es": "Razón del desbaneo",
+          "en": "Reason for the unban"
+        },
+        "$label": "razon"
+      }
+    }
+  },
+  "ban_list": {
+    "description": {
+      "es": "📜 Muestra la lista de usuarios baneados",
+      "en": "📜 Show the list of banned users"
+    }
+  },
+  "kick": {
+    "description": {
+      "es": "👢 Expulsa a un usuario del servidor",
+      "en": "👢 Kick a user from the server"
+    },
+    "options": {
+      "usuario": {
+        "description": {
+          "es": "Usuario a expulsar",
+          "en": "User to kick"
+        },
+        "$label": "usuario"
+      },
+      "motivo": {
+        "description": {
+          "es": "Motivo de la expulsión",
+          "en": "Reason for the kick"
+        },
+        "$label": "motivo"
+      }
+    }
+  },
+  "warn_add": {
+    "description": {
+      "es": "⚠️ Advierte a un usuario por romper una regla",
+      "en": "⚠️ Warn a user for breaking a rule"
+    },
+    "options": {
+      "usuario": {
+        "description": {
+          "es": "Usuario a advertir",
+          "en": "User to warn"
+        },
+        "$label": "usuario"
+      },
+      "motivo": {
+        "description": {
+          "es": "Motivo de la advertencia",
+          "en": "Reason for the warning"
+        },
+        "$label": "motivo"
+      }
+    }
+  },
+  "warn_remove": {
+    "description": {
+      "es": "🩹 Quita una advertencia a un usuario",
+      "en": "🩹 Remove a warning from a user"
+    },
+    "options": {
+      "usuario": {
+        "description": {
+          "es": "Usuario al que se le quitarán advertencias",
+          "en": "User to remove warnings from"
+        },
+        "$label": "usuario"
+      },
+      "cantidad": {
+        "description": {
+          "es": "Cantidad de advertencias a quitar (por defecto 1)",
+          "en": "Number of warnings to remove (default 1)"
+        },
+        "$label": "cantidad"
+      }
+    }
+  },
+  "warn_check": {
+    "description": {
+      "es": "📋 Revisa el historial de advertencias de un usuario",
+      "en": "📋 Review a user's warning history"
+    },
+    "options": {
+      "usuario": {
+        "description": {
+          "es": "Usuario para revisar las advertencias",
+          "en": "User to check warnings for"
+        },
+        "$label": "usuario"
+      }
+    }
+  },
+  "timeout": {
+    "description": {
+      "es": "⏱️ Aísla (timeout) a un usuario temporalmente",
+      "en": "⏱️ Temporarily timeout a user"
+    },
+    "options": {
+      "usuario": {
+        "description": {
+          "es": "Usuario a aislar",
+          "en": "User to timeout"
+        },
+        "$label": "usuario"
+      },
+      "duracion": {
+        "description": {
+          "es": "Duración del aislamiento (ej: 10m, 1h, 1d)",
+          "en": "Timeout duration (e.g. 10m, 1h, 1d)"
+        },
+        "$label": "duracion"
+      },
+      "motivo": {
+        "description": {
+          "es": "Motivo del aislamiento",
+          "en": "Reason for the timeout"
+        },
+        "$label": "motivo"
+      }
+    }
+  },
+  "purge": {
+    "description": {
+      "es": "🧹 Borra una cantidad masiva de mensajes a la vez",
+      "en": "🧹 Bulk delete a large number of messages at once"
+    },
+    "options": {
+      "cantidad": {
+        "description": {
+          "es": "Cantidad de mensajes a borrar (1-100)",
+          "en": "Number of messages to delete (1-100)"
+        },
+        "$label": "cantidad"
+      },
+      "usuario": {
+        "description": {
+          "es": "Usuario específico para borrarle los mensajes (Opcional)",
+          "en": "Specific user whose messages to delete (optional)"
+        },
+        "$label": "usuario"
+      }
+    }
+  },
+  "nuke": {
+    "description": {
+      "es": "☢️ Borra y recrea el canal actual para limpiarlo totalmente",
+      "en": "☢️ Delete and recreate the current channel to fully clean it"
+    }
+  },
+  "modstats": {
+    "description": {
+      "es": "📊 Muestra las estadísticas de moderación del staff",
+      "en": "📊 Show staff moderation statistics"
+    },
+    "options": {
+      "moderador": {
+        "description": {
+          "es": "Ver estadísticas de un moderador específico (Opcional)",
+          "en": "View stats for a specific moderator (optional)"
+        },
+        "$label": "moderador"
+      }
+    }
+  },
+  "temprole": {
+    "description": {
+      "es": "⏳ Asigna un rol temporalmente a un usuario",
+      "en": "⏳ Temporarily assign a role to a user"
+    },
+    "options": {
+      "usuario": {
+        "description": {
+          "es": "Usuario al que asignar el rol",
+          "en": "User to assign the role to"
+        },
+        "$label": "usuario"
+      },
+      "rol": {
+        "description": {
+          "es": "Rol a asignar temporalmente",
+          "en": "Role to assign temporarily"
+        },
+        "$label": "rol"
+      },
+      "duracion": {
+        "description": {
+          "es": "Duración (ej: 10m, 1h, 7d)",
+          "en": "Duration (e.g. 10m, 1h, 7d)"
+        },
+        "$label": "duracion"
+      }
+    }
+  },
+  "analizar_usuarios": {
+    "description": {
+      "es": "🔍 Busca cuentas sospechosas (bots o alts)",
+      "en": "🔍 Search for suspicious accounts (bots or alts)"
+    }
+  },
+  "config_logs": {
+    "description": {
+      "es": "📝 Configura el canal de registros (logs)",
+      "en": "📝 Configure the logs channel"
+    },
+    "options": {
+      "canal": {
+        "description": {
+          "es": "El canal de texto para los logs",
+          "en": "The text channel for logs"
+        },
+        "$label": "canal"
+      }
+    }
+  },
+  "config_confesiones": {
+    "description": {
+      "es": "⚙️ Configura el canal para enviar las confesiones",
+      "en": "⚙️ Configure the channel for confessions"
+    },
+    "options": {
+      "canal": {
+        "description": {
+          "es": "El canal de texto para las confesiones",
+          "en": "The text channel for confessions"
+        },
+        "$label": "canal"
+      }
+    }
+  },
+  "giveaway": {
+    "description": {
+      "es": "🎁 Sistema avanzado para crear y gestionar sorteos",
+      "en": "🎁 Advanced system to create and manage giveaways"
+    },
+    "subcommands": {
+      "start": {
+        "$label": "start",
+        "description": {
+          "es": "🎉 Iniciar un nuevo sorteo",
+          "en": "🎉 Start a new giveaway"
+        },
+        "options": {
+          "tiempo": {
+            "description": {
+              "es": "Duración (ej: 10m, 1h, 2d)",
+              "en": "Duration (e.g. 10m, 1h, 2d)"
+            },
+            "$label": "tiempo"
+          },
+          "ganadores": {
+            "description": {
+              "es": "Cantidad de ganadores",
+              "en": "Number of winners"
+            },
+            "$label": "ganadores"
+          },
+          "premio": {
+            "description": {
+              "es": "Premio a sortear",
+              "en": "Prize to give away"
+            },
+            "$label": "premio"
+          },
+          "rol_requerido": {
+            "description": {
+              "es": "Rol obligatorio para participar",
+              "en": "Required role to participate"
+            },
+            "$label": "rol_requerido"
+          }
+        }
+      },
+      "end": {
+        "$label": "end",
+        "description": {
+          "es": "🎉 Forzar el fin de un sorteo",
+          "en": "🎉 Force end a giveaway"
+        },
+        "options": {
+          "id": {
+            "description": {
+              "es": "ID del mensaje del sorteo",
+              "en": "Giveaway message ID"
+            },
+            "$label": "id"
+          }
+        }
+      },
+      "reroll": {
+        "$label": "reroll",
+        "description": {
+          "es": "🎉 Volver a elegir ganador",
+          "en": "🎉 Reroll a winner"
+        },
+        "options": {
+          "id": {
+            "description": {
+              "es": "ID del mensaje del sorteo",
+              "en": "Giveaway message ID"
+            },
+            "$label": "id"
+          }
+        }
+      }
+    }
+  },
+  "help": {
+    "description": {
+      "es": "📖 Muestra el menú interactivo con todos mis comandos",
+      "en": "📖 Shows the interactive command menu with all commands"
+    }
+  },
+  "ping": {
+    "description": {
+      "es": "🏓 Comprueba mi latencia y conexión con Discord",
+      "en": "🏓 Check my latency and connection to Discord"
+    }
+  },
+  "language": {
+    "description": {
+      "es": "🌐 Cambia el idioma del bot para este servidor",
+      "en": "🌐 Change the bot language for this server"
+    },
+    "options": {
+      "idioma": {
+        "description": {
+          "es": "Selecciona el idioma",
+          "en": "Select the language"
+        },
+        "$label": "idioma"
+      }
+    }
+  },
+  "avatar": {
+    "description": {
+      "es": "🖼️ Muestra la foto de perfil en alta resolución",
+      "en": "🖼️ Shows the profile picture in high resolution"
+    },
+    "options": {
+      "miembro": {
+        "description": {
+          "es": "Usuario para ver su avatar (opcional)",
+          "en": "User to view avatar for (optional)"
+        },
+        "$label": "miembro"
+      }
+    }
+  },
+  "serverinfo": {
+    "description": {
+      "es": "🖥️ Muestra estadísticas e información de este servidor",
+      "en": "🖥️ Shows statistics and information about this server"
+    }
+  },
+  "usuarioinfo": {
+    "description": {
+      "es": "👤 Muestra información detallada de un usuario",
+      "en": "👤 Shows detailed information about a user"
+    },
+    "options": {
+      "usuario": {
+        "description": {
+          "es": "Usuario para ver su información (opcional)",
+          "en": "User to view info for (optional)"
+        },
+        "$label": "usuario"
+      }
+    }
+  },
+  "roleinfo": {
+    "description": {
+      "es": "🎭 Muestra información detallada sobre un rol",
+      "en": "🎭 Shows detailed information about a role"
+    },
+    "options": {
+      "rol": {
+        "description": {
+          "es": "El rol del que quieres ver información",
+          "en": "The role you want to view information about"
+        },
+        "$label": "rol"
+      }
+    }
+  },
+  "gato": {
+    "description": {
+      "es": "😺 Muestra una foto aleatoria de un gato",
+      "en": "😺 Show a random cat picture"
+    }
+  },
+  "confesar": {
+    "description": {
+      "es": "🤫 Envía una confesión anónima al servidor",
+      "en": "🤫 Send an anonymous confession to the server"
+    },
+    "options": {
+      "tipo": {
+        "description": {
+          "es": "¿Cómo quieres enviar tu confesión?",
+          "en": "How do you want to send your confession?"
+        },
+        "$label": "tipo"
+      }
+    },
+    "choices": {
+      "tipo": {
+        "anonimo": {
+          "es": "🕵️ Anónima (No se mostrará tu nombre)",
+          "en": "🕵️ Anonymous (your name will be hidden)"
+        },
+        "publico": {
+          "es": "🗣️ Pública (Se mostrará tu nombre)",
+          "en": "🗣️ Public (your name will be shown)"
+        }
+      }
+    }
+  },
+  "saludo": {
+    "description": {
+      "es": "👋 Saluda amigablemente a alguien en el chat",
+      "en": "👋 Friendly greet someone in chat"
+    },
+    "options": {
+      "usuario": {
+        "description": {
+          "es": "Usuario a saludar",
+          "en": "User to greet"
+        },
+        "$label": "usuario"
+      }
+    }
+  },
+  "abrazo": {
+    "description": {
+      "es": "🫂 Dale un cálido abrazo a otro usuario",
+      "en": "🫂 Give a warm hug to another user"
+    },
+    "options": {
+      "usuario": {
+        "description": {
+          "es": "El usuario al que quieres abrazar",
+          "en": "The user you want to hug"
+        },
+        "$label": "usuario"
+      }
+    }
+  },
+  "beso": {
+    "description": {
+      "es": "💋 Dale un dulce beso a otro usuario",
+      "en": "💋 Give a sweet kiss to another user"
+    },
+    "options": {
+      "usuario": {
+        "description": {
+          "es": "El usuario al que quieres besar",
+          "en": "The user you want to kiss"
+        },
+        "$label": "usuario"
+      }
+    }
+  },
+  "analizar_url": {
+    "description": {
+      "es": "🔗 Analiza un enlace web malicioso",
+      "en": "🔗 Analyze a potentially malicious web link"
+    },
+    "options": {
+      "url": {
+        "description": {
+          "es": "La URL a analizar (ej. https://losperris.dev)",
+          "en": "The URL to analyze (e.g. https://example.com)"
+        },
+        "$label": "url"
+      }
+    }
+  },
+  "analizar_archivo": {
+    "description": {
+      "es": "🛡️ Analiza un archivo en busca de virus",
+      "en": "🛡️ Scan a file for viruses"
+    },
+    "options": {
+      "archivo": {
+        "description": {
+          "es": "Archivo a analizar",
+          "en": "File to analyze"
+        },
+        "$label": "archivo"
+      }
+    }
+  },
+  "generar_password": {
+    "description": {
+      "es": "🔑 Genera una contraseña segura por DM",
+      "en": "🔑 Generate a secure password via DM"
+    },
+    "options": {
+      "longitud": {
+        "description": {
+          "es": "Longitud de la contraseña (6 a 32 caracteres)",
+          "en": "Password length (6 to 32 characters)"
+        },
+        "$label": "longitud"
+      }
+    }
+  },
+  "verificacion_setup": {
+    "description": {
+      "es": "✅ Configura el sistema de verificación anti-bots",
+      "en": "✅ Set up the anti-bot verification system"
+    },
+    "options": {
+      "canal": {
+        "description": {
+          "es": "Canal donde enviar el panel",
+          "en": "Channel to send the panel to"
+        },
+        "$label": "canal"
+      },
+      "rol": {
+        "description": {
+          "es": "Rol que se dará al verificar",
+          "en": "Role to grant upon verification"
+        },
+        "$label": "rol"
+      },
+      "proveedor": {
+        "description": {
+          "es": "Proveedor de CAPTCHA a utilizar",
+          "en": "CAPTCHA provider to use"
+        },
+        "$label": "proveedor"
+      },
+      "rol_remover": {
+        "description": {
+          "es": "Rol opcional a remover (ej. \"No Verificado\")",
+          "en": "Optional role to remove (e.g. \"Unverified\")"
+        },
+        "$label": "rol_remover"
+      }
+    },
+    "choices": {
+      "proveedor": {
+        "cloudflare": {
+          "es": "Cloudflare Turnstile (Recomendado)",
+          "en": "Cloudflare Turnstile (Recommended)"
+        },
+        "google": {
+          "es": "Google reCAPTCHA v2",
+          "en": "Google reCAPTCHA v2"
+        }
+      }
+    }
+  },
+  "embed_builder": {
+    "description": {
+      "es": "🎨 Abre el creador interactivo de mensajes Embed",
+      "en": "🎨 Open the interactive Embed message builder"
+    }
+  },
+  "encuesta": {
+    "description": {
+      "es": "📊 Crea una encuesta interactiva con botones",
+      "en": "📊 Create an interactive poll with buttons"
+    },
+    "options": {
+      "pregunta": {
+        "description": {
+          "es": "La pregunta de la encuesta",
+          "en": "The poll question"
+        },
+        "$label": "pregunta"
+      },
+      "opciones": {
+        "description": {
+          "es": "Opciones separadas por coma (ej: Rojo, Azul)",
+          "en": "Comma-separated options (e.g. Red, Blue)"
+        },
+        "$label": "opciones"
+      },
+      "duracion": {
+        "description": {
+          "es": "Duración en minutos (Opcional, min: 1, max: 1440)",
+          "en": "Duration in minutes (optional, min: 1, max: 1440)"
+        },
+        "$label": "duracion"
+      }
+    }
+  },
+  "recordar": {
+    "description": {
+      "es": "⏰ Programa un recordatorio para ti mismo",
+      "en": "⏰ Schedule a reminder for yourself"
+    },
+    "options": {
+      "duracion": {
+        "description": {
+          "es": "¿Cuándo? (ej: 30m, 2h, 1d)",
+          "en": "When? (e.g. 30m, 2h, 1d)"
+        },
+        "$label": "duracion"
+      },
+      "mensaje": {
+        "description": {
+          "es": "¿Qué quieres recordar?",
+          "en": "What do you want to be reminded about?"
+        },
+        "$label": "mensaje"
+      }
+    }
+  },
+  "traducir": {
+    "description": {
+      "es": "🌍 Traduce un texto de un idioma a otro",
+      "en": "🌍 Translate text from one language to another"
+    },
+    "options": {
+      "texto": {
+        "description": {
+          "es": "El texto que quieres traducir",
+          "en": "The text you want to translate"
+        },
+        "$label": "texto"
+      },
+      "idioma": {
+        "description": {
+          "es": "El idioma al que quieres traducir (ej: en, es, fr, de, it, pt, ja, ko)",
+          "en": "Target language (e.g. en, es, fr, de, it, pt, ja, ko)"
+        },
+        "$label": "idioma"
+      }
+    }
+  },
+  "tc_setup": {
+    "description": {
+      "es": "Configura canales de voz temporales (Join to Create)",
+      "en": "Set up temporary voice channels (Join to Create)"
+    },
+    "options": {
+      "channel": {
+        "description": {
+          "es": "Canal de voz principal (entrar para crear)",
+          "en": "Trigger voice channel (Join to Create)"
+        },
+        "$label": "channel"
+      }
+    }
+  },
+  "ticket_panel": {
+    "description": {
+      "es": "🎫 Crea un panel interactivo para abrir tickets",
+      "en": "🎫 Create an interactive panel to open tickets"
+    },
+    "options": {
+      "rol_staff1": {
+        "description": {
+          "es": "Rol principal del staff",
+          "en": "Primary staff role"
+        },
+        "$label": "rol_staff1"
+      },
+      "rol_staff2": {
+        "description": {
+          "es": "Rol secundario del staff (opcional)",
+          "en": "Secondary staff role (optional)"
+        },
+        "$label": "rol_staff2"
+      },
+      "canal_logs": {
+        "description": {
+          "es": "Canal de logs",
+          "en": "Logs channel"
+        },
+        "$label": "canal_logs"
+      },
+      "color_embed": {
+        "description": {
+          "es": "Color del embed (Hex, ej: #2ecc71)",
+          "en": "Embed color (hex, e.g. #2ecc71)"
+        },
+        "$label": "color_embed"
+      },
+      "pedir_valoracion": {
+        "description": {
+          "es": "¿Enviar menú de valoración de 5 estrellas por DM al cerrar?",
+          "en": "Send a 5-star rating menu via DM when closing?"
+        },
+        "$label": "pedir_valoracion"
+      }
+    }
+  },
+  "ticket_list": {
+    "description": {
+      "es": "📋 Lista todos los paneles de tickets activos",
+      "en": "📋 List all active ticket panels"
+    }
+  },
+  "ticket_info": {
+    "description": {
+      "es": "🔍 Consulta toda la información de un ticket por su Ticket ID",
+      "en": "🔍 Look up all ticket information by Ticket ID"
+    },
+    "options": {
+      "ticket_id": {
+        "description": {
+          "es": "Ticket ID (el número del pie del log, ej: 1277447981343813640)",
+          "en": "Ticket ID (the number in the log footer, e.g. 1277447981343813640)"
+        },
+        "$label": "ticket_id"
+      }
+    }
+  },
+  "tts_join": {
+    "description": {
+      "es": "Conéctame a voz para leer el chat (TTS)",
+      "en": "Join a voice channel and read chat messages aloud (TTS)"
+    }
+  },
+  "tts_leave": {
+    "description": {
+      "es": "Desconéctame de voz y detén la lectura",
+      "en": "Disconnect from voice and stop TTS reading"
+    }
+  },
+  "tts": {
+    "description": {
+      "es": "Configura tu perfil personal de Texto a Voz",
+      "en": "Configure your personal Text-to-Speech profile"
+    },
+    "subcommands": {
+      "voice": {
+        "description": {
+          "es": "Elige tu voz personal para cuando el bot lea tus mensajes",
+          "en": "Choose your TTS voice"
+        },
+        "options": {
+          "voice": {
+            "description": {
+              "es": "Elige la voz",
+              "en": "Voice to use"
+            },
+            "$label": "voice"
+          }
+        },
+        "$label": "voice"
+      },
+      "nickname": {
+        "description": {
+          "es": "Configura un apodo para que el bot diga tu nombre en voz alta",
+          "en": "Set a custom spoken nickname for TTS"
+        },
+        "options": {
+          "nickname": {
+            "description": {
+              "es": "El nombre que quieres (vacío para borrarlo)",
+              "en": "Name to speak (leave empty to remove)"
+            },
+            "$label": "nickname"
+          }
+        },
+        "$label": "nickname"
+      }
+    }
+  },
+  "tts_admin": {
+    "description": {
+      "es": "Configuración administrativa del sistema de Texto a Voz",
+      "en": "Administrative TTS system configuration"
+    },
+    "subcommands": {
+      "text": {
+        "description": {
+          "es": "Configura el canal de texto que el bot va a vigilar",
+          "en": "Set the text channel the bot will read"
+        },
+        "options": {
+          "channel": {
+            "description": {
+              "es": "Canal de texto a leer",
+              "en": "Text channel to read"
+            },
+            "$label": "channel"
+          }
+        },
+        "$label": "texto"
+      },
+      "voice": {
+        "description": {
+          "es": "Configura el canal de voz al que el bot se conectará",
+          "en": "Set the voice channel the bot will join"
+        },
+        "options": {
+          "channel": {
+            "description": {
+              "es": "Canal de voz a conectar",
+              "en": "Voice channel to connect"
+            },
+            "$label": "channel"
+          }
+        },
+        "$label": "voice"
+      }
+    }
+  },
+  "_shared": {
+    "usuario": {
+      "es": "usuario",
+      "en": "user"
+    },
+    "razon": {
+      "es": "razon",
+      "en": "reason"
+    },
+    "motivo": {
+      "es": "motivo",
+      "en": "reason"
+    },
+    "cantidad": {
+      "es": "cantidad",
+      "en": "amount"
+    },
+    "duracion": {
+      "es": "duracion",
+      "en": "duration"
+    },
+    "moderador": {
+      "es": "moderador",
+      "en": "moderator"
+    },
+    "rol": {
+      "es": "rol",
+      "en": "role"
+    },
+    "canal": {
+      "es": "canal",
+      "en": "channel"
+    },
+    "channel": {
+      "es": "canal",
+      "en": "channel"
+    },
+    "id": {
+      "es": "id",
+      "en": "id"
+    },
+    "idioma": {
+      "es": "idioma",
+      "en": "language"
+    },
+    "texto": {
+      "es": "texto",
+      "en": "text"
+    },
+    "text": {
+      "es": "texto",
+      "en": "text"
+    },
+    "voice": {
+      "es": "voz",
+      "en": "voice"
+    },
+    "voz": {
+      "es": "voz",
+      "en": "voice"
+    },
+    "nickname": {
+      "es": "apodo",
+      "en": "nickname"
+    },
+    "apodo": {
+      "es": "apodo",
+      "en": "nickname"
+    },
+    "pregunta": {
+      "es": "pregunta",
+      "en": "question"
+    },
+    "opciones": {
+      "es": "opciones",
+      "en": "options"
+    },
+    "mensaje": {
+      "es": "mensaje",
+      "en": "message"
+    },
+    "url": {
+      "es": "url",
+      "en": "url"
+    },
+    "archivo": {
+      "es": "archivo",
+      "en": "file"
+    },
+    "longitud": {
+      "es": "longitud",
+      "en": "length"
+    },
+    "proveedor": {
+      "es": "proveedor",
+      "en": "provider"
+    },
+    "userid": {
+      "es": "userid",
+      "en": "userid"
+    },
+    "miembro": {
+      "es": "miembro",
+      "en": "member"
+    },
+    "ticket_id": {
+      "es": "ticket_id",
+      "en": "ticket_id"
+    },
+    "tiempo": {
+      "es": "tiempo",
+      "en": "time"
+    },
+    "ganadores": {
+      "es": "ganadores",
+      "en": "winners"
+    },
+    "premio": {
+      "es": "premio",
+      "en": "prize"
+    },
+    "rol_requerido": {
+      "es": "rol_requerido",
+      "en": "required_role"
+    },
+    "rol_remover": {
+      "es": "rol_remover",
+      "en": "remove_role"
+    },
+    "rol_staff1": {
+      "es": "rol_staff1",
+      "en": "staff_role1"
+    },
+    "rol_staff2": {
+      "es": "rol_staff2",
+      "en": "staff_role2"
+    },
+    "canal_logs": {
+      "es": "canal_logs",
+      "en": "logs_channel"
+    },
+    "color_embed": {
+      "es": "color_embed",
+      "en": "embed_color"
+    },
+    "pedir_valoracion": {
+      "es": "pedir_valoracion",
+      "en": "ask_rating"
+    },
+    "tipo": {
+      "es": "tipo",
+      "en": "type"
+    },
+    "start": {
+      "es": "iniciar",
+      "en": "start"
+    },
+    "end": {
+      "es": "finalizar",
+      "en": "end"
+    },
+    "reroll": {
+      "es": "repetir",
+      "en": "reroll"
+    }
+  }
+}

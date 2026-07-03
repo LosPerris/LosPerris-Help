@@ -1,16 +1,19 @@
 import { SlashCommandBuilder, EmbedBuilder } from 'discord.js';
 import config from '../../config/config';
 import { t } from '../../utils/i18n';
+import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
     // Datos del comando Slash
-    data: new SlashCommandBuilder()
-        .setName('avatar')
-        .setDescription('🖼️ Muestra la foto de perfil en alta resolución')
-        .addUserOption(option =>
-            option.setName('miembro')
-                .setDescription('Usuario para ver su avatar (opcional)')
-                .setRequired(false)),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('avatar')
+            .addUserOption(option =>
+                slashOpt(
+                    option.setName('miembro').setRequired(false),
+                    'avatar', 'miembro')),
+        'avatar'
+    ),
 
     // Ejecución unificada (Slash y Prefijo)
     async execute(interactionOrMessage: any, ...args: any[]) {
@@ -31,7 +34,7 @@ export default {
                 .setImage(avatarUrl)
                 .setColor(config.COLOR_GENERAL)
                 .setFooter({
-                    text: await t(guildId, 'commands.avatar.footer', { user: user.tag }),
+                    text: await t(guildId, 'common.requestedBy', { user: user.tag }),
                     iconURL: user.displayAvatarURL()
                 });
 
@@ -51,7 +54,7 @@ export default {
                 .setImage(avatarUrl)
                 .setColor(config.COLOR_GENERAL)
                 .setFooter({
-                    text: await t(guildId, 'commands.avatar.footer', { user: user.tag }),
+                    text: await t(guildId, 'common.requestedBy', { user: user.tag }),
                     iconURL: user.displayAvatarURL()
                 });
 

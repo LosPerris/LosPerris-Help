@@ -14,7 +14,7 @@ export default {
             .setDescription(await t(guildId, 'events.logs.roleAdded.desc', { role: role.toString(), user: member.user.tag }))
             .setColor(Colors.SUCCESS)
             .setThumbnail(member.user.displayAvatarURL())
-            .setFooter({ text: await t(guildId, 'events.logs.roleAdded.footer', { id: member.id }) });
+            .setFooter({ text: await t(guildId, 'common.userIdLog', { id: member.id }) });
 
         await sendLog(member.guild, embed);
     }

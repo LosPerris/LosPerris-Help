@@ -2,19 +2,21 @@ import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, ChannelType, Me
 import db from '../../config/database';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
+import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
     category: '🛡️ Moderación',
-    data: new SlashCommandBuilder()
-        .setName('config_confesiones')
-        .setDescription('⚙️ Configura el canal para enviar las confesiones')
-        .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
-        .addChannelOption(option => 
-            option.setName('canal')
-                .setDescription('El canal de texto para las confesiones')
-                .addChannelTypes(ChannelType.GuildText)
-                .setRequired(true)
-        ),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('config_confesiones')
+            .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
+            .addChannelOption(option =>
+                slashOpt(
+                    option.setName('canal').addChannelTypes(ChannelType.GuildText).setRequired(true),
+                    'config_confesiones', 'canal')
+            ),
+        'config_confesiones'
+    ),
 
     async execute(interaction: any, client: any) {
         const guildId = interaction.guildId;

@@ -1,5 +1,4 @@
-import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, PermissionFlagsBits, ModalBuilder, TextInputBuilder, TextInputStyle, MessageFlags, VoiceChannel, GuildMember, ButtonInteraction, ModalSubmitInteraction, MessageActionRowComponentBuilder, ModalActionRowComponentBuilder, UserSelectMenuBuilder, ColorResolvable } from 'discord.js';
-import db from '../../config/database';
+import { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, PermissionFlagsBits, ModalBuilder, TextInputBuilder, TextInputStyle, MessageFlags, VoiceChannel, GuildMember, ModalSubmitInteraction, MessageActionRowComponentBuilder, ModalActionRowComponentBuilder, UserSelectMenuBuilder, ColorResolvable } from 'discord.js';
 import config from '../../config/config';
 import { t } from '../i18n';
 

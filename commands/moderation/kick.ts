@@ -4,20 +4,23 @@ import { sendModLog } from '../../utils/logger';
 import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
+import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('kick')
-        .setDescription('👢 Expulsa a un usuario del servidor')
-        .addUserOption(option =>
-            option.setName('usuario')
-                .setDescription('Usuario a expulsar')
-                .setRequired(true))
-        .addStringOption(option =>
-            option.setName('motivo')
-                .setDescription('Motivo de la expulsión')
-                .setRequired(false))
-        .setDefaultMemberPermissions(PermissionFlagsBits.KickMembers),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('kick')
+            .addUserOption(option =>
+                slashOpt(
+                    option.setName('usuario').setRequired(true),
+                    'kick', 'usuario'))
+            .addStringOption(option =>
+                slashOpt(
+                    option.setName('motivo').setRequired(false),
+                    'kick', 'motivo'))
+            .setDefaultMemberPermissions(PermissionFlagsBits.KickMembers),
+        'kick'
+    ),
 
     async execute(interactionOrMessage: any, ...args: any[]) {
         const guildId = interactionOrMessage.guildId || interactionOrMessage.guild?.id || 'es';
@@ -85,9 +88,9 @@ export default {
                 .setTitle(await t(guildId, 'commands.kick.logTitle'))
                 .setColor(Colors.MODERATION)
                 .addFields(
-                    { name: await t(guildId, 'commands.kick.logUserLabel'), value: `${usuario.user.tag} (<@${usuario.id}>)`, inline: true },
-                    { name: await t(guildId, 'commands.kick.logModLabel'), value: `${author.tag} (<@${author.id}>)`, inline: true },
-                    { name: await t(guildId, 'commands.kick.logReasonLabel'), value: motivo, inline: false }
+                    { name: await t(guildId, 'common.logUser'), value: `${usuario.user.tag} (<@${usuario.id}>)`, inline: true },
+                    { name: await t(guildId, 'common.logModerator'), value: `${author.tag} (<@${author.id}>)`, inline: true },
+                    { name: await t(guildId, 'common.logReason'), value: motivo, inline: false }
                 )
                 .setTimestamp();
             await sendModLog(interactionOrMessage.client, guild.id, logEmbed);

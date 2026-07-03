@@ -1,4 +1,4 @@
-import { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, ChatInputCommandInteraction, ButtonInteraction, Client, MessageActionRowComponentBuilder, ColorResolvable } from 'discord.js';
+import { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags, ChatInputCommandInteraction, ButtonInteraction, Client, ColorResolvable } from 'discord.js';
 import { Colors } from '../colors';
 import db from '../../config/database';
 import config from '../../config/config';
@@ -71,7 +71,7 @@ export const createPollCommand = async (interaction: ChatInputCommandInteraction
         );
     });
 
-    const btnEndLabel = await t(guildId, 'polls.btnEnd');
+    const btnEndLabel = await t(guildId, 'common.btnEnd');
 
     if (pollOptions.length < 5) {
         // Añadir botón de finalizar en la misma fila si hay espacio

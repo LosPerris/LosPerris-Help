@@ -1,22 +1,25 @@
 import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags } from 'discord.js';
 import { t, setGuildLanguage, getGuildLanguage, getSupportedLanguages, languageNames } from '../../utils/i18n';
 import { Colors } from '../../utils/colors';
+import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
     category: '⚙️ Configuración',
-    data: new SlashCommandBuilder()
-        .setName('language')
-        .setDescription('🌐 Cambia el idioma del bot para este servidor')
-        .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
-        .addStringOption(option =>
-            option.setName('idioma')
-                .setDescription('Selecciona el idioma')
-                .setRequired(true)
-                .addChoices(
-                    { name: '🇪🇸 Español', value: 'es' },
-                    { name: '🇬🇧 English', value: 'en' }
-                )
-        ),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('language')
+            .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+            .addStringOption(option =>
+                slashOpt(
+                    option.setName('idioma').setRequired(true)
+                        .addChoices(
+                            { name: '🇪🇸 Español', value: 'es' },
+                            { name: '🇬🇧 English', value: 'en' }
+                        ),
+                    'language', 'idioma')
+            ),
+        'language'
+    ),
 
     async execute(interaction: any) {
         const guildId = interaction.guildId || 'es';

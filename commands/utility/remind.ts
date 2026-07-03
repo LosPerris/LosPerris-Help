@@ -3,6 +3,7 @@ import db from '../../config/database';
 import config from '../../config/config';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
+import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 function parseTime(input: string): number | null {
     const regex = /^(\d+)(s|m|h|d)$/;
@@ -20,13 +21,19 @@ function parseTime(input: string): number | null {
 const MAX_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('recordar')
-        .setDescription('⏰ Programa un recordatorio para ti mismo')
-        .addStringOption(opt =>
-            opt.setName('duracion').setDescription('¿Cuándo? (ej: 30m, 2h, 1d)').setRequired(true))
-        .addStringOption(opt =>
-            opt.setName('mensaje').setDescription('¿Qué quieres recordar?').setRequired(true).setMaxLength(500)),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('recordar')
+            .addStringOption(opt =>
+                slashOpt(
+                    opt.setName('duracion').setRequired(true),
+                    'recordar', 'duracion'))
+            .addStringOption(opt =>
+                slashOpt(
+                    opt.setName('mensaje').setRequired(true).setMaxLength(500),
+                    'recordar', 'mensaje')),
+        'recordar'
+    ),
 
     async execute(interaction: any, client: any) {
         if (!interaction.isChatInputCommand?.()) return;

@@ -2,35 +2,44 @@ import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, ChannelType, Me
 import db from '../../config/database';
 import { t } from '../../utils/i18n';
 import { Colors } from '../../utils/colors';
+import { slashDesc, slashSubName, slashSubDesc, slashSubOpt } from '../../utils/slashI18n';
 
 export default {
-    category: '🗣️ Voz',
-    data: new SlashCommandBuilder()
-        .setName('voz_admin')
-        .setDescription('🛡️ Configuración administrativa del sistema de Texto a Voz')
-        .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
-        .addSubcommand(subcommand =>
-            subcommand
-                .setName('canal_texto')
-                .setDescription('Configura el canal de texto que el bot va a vigilar')
+    category: '🗣️ TTS',
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('tts_admin')
+            .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+            .addSubcommand(subcommand =>
+                slashSubDesc(
+                    slashSubName(subcommand.setName('text'), 'tts_admin', 'text'),
+                    'tts_admin', 'text'
+                )
                 .addChannelOption(option =>
-                    option.setName('canal')
-                        .setDescription('El canal de texto a leer')
-                        .addChannelTypes(ChannelType.GuildText)
-                        .setRequired(true)
+                    slashSubOpt(
+                        option.setName('channel')
+                            .addChannelTypes(ChannelType.GuildText)
+                            .setRequired(true),
+                        'tts_admin', 'text', 'channel'
+                    )
                 )
         )
         .addSubcommand(subcommand =>
-            subcommand
-                .setName('canal_voz')
-                .setDescription('Configura el canal de voz al que el bot se conectará')
-                .addChannelOption(option =>
-                    option.setName('canal')
-                        .setDescription('El canal de voz a conectar')
+            slashSubDesc(
+                slashSubName(subcommand.setName('voice'), 'tts_admin', 'voice'),
+                'tts_admin', 'voice'
+            )
+            .addChannelOption(option =>
+                slashSubOpt(
+                    option.setName('channel')
                         .addChannelTypes(ChannelType.GuildVoice)
-                        .setRequired(true)
+                        .setRequired(true),
+                    'tts_admin', 'voice', 'channel'
                 )
+            )
         ),
+        'tts_admin'
+    ),
 
     async execute(interaction: any) {
         const guildId = interaction.guildId || 'es';
@@ -40,23 +49,23 @@ export default {
         }
         await interaction.deferReply();
 
-        if (interaction.options.getSubcommand() === 'canal_texto') {
-            const canalTexto = interaction.options.getChannel('canal');
-            await db.setGuildConfig(interaction.guildId, 'tts_text_channel', canalTexto.id);
+        if (interaction.options.getSubcommand() === 'text') {
+            const textChannel = interaction.options.getChannel('channel');
+            await db.setGuildConfig(interaction.guildId, 'tts_text_channel', textChannel.id);
 
             const embed = new EmbedBuilder()
                 .setTitle(await t(guildId, 'commands.voice_admin.textChannelSet'))
-                .setDescription(await t(guildId, 'commands.voice_admin.textChannelConfigured', { channel: canalTexto.toString() }))
+                .setDescription(await t(guildId, 'commands.voice_admin.textChannelConfigured', { channel: textChannel.toString() }))
                 .setColor(Colors.SUCCESS);
             
             await interaction.editReply({ embeds: [embed] });
-        } else if (interaction.options.getSubcommand() === 'canal_voz') {
-            const canalVoz = interaction.options.getChannel('canal');
-            await db.setGuildConfig(interaction.guildId, 'tts_voice_channel', canalVoz.id);
+        } else if (interaction.options.getSubcommand() === 'voice') {
+            const voiceChannel = interaction.options.getChannel('channel');
+            await db.setGuildConfig(interaction.guildId, 'tts_voice_channel', voiceChannel.id);
 
             const embed = new EmbedBuilder()
                 .setTitle(await t(guildId, 'commands.voice_admin.voiceChannelSet'))
-                .setDescription(await t(guildId, 'commands.voice_admin.voiceChannelConfigured', { channel: canalVoz.toString() }))
+                .setDescription(await t(guildId, 'commands.voice_admin.voiceChannelConfigured', { channel: voiceChannel.toString() }))
                 .setColor(Colors.SUCCESS);
             
             await interaction.editReply({ embeds: [embed] });

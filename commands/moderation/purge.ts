@@ -3,22 +3,25 @@ import config from '../../config/config';
 import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
+import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('purge')
-        .setDescription('🧹 Borra una cantidad masiva de mensajes a la vez')
-        .addIntegerOption(option =>
-            option.setName('cantidad')
-                .setDescription(`Cantidad de mensajes a borrar (1-${config.PURGE_LIMIT})`)
-                .setRequired(true)
-                .setMinValue(1)
-                .setMaxValue(config.PURGE_LIMIT))
-        .addUserOption(option => 
-            option.setName('usuario')
-                .setDescription('Usuario específico para borrarle los mensajes (Opcional)')
-                .setRequired(false))
-        .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('purge')
+            .addIntegerOption(option =>
+                slashOpt(
+                    option.setName('cantidad').setRequired(true)
+                        .setMinValue(1)
+                        .setMaxValue(config.PURGE_LIMIT),
+                    'purge', 'cantidad'))
+            .addUserOption(option =>
+                slashOpt(
+                    option.setName('usuario').setRequired(false),
+                    'purge', 'usuario'))
+            .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
+        'purge'
+    ),
 
     async execute(interactionOrMessage: any, ...args: any[]) {
         const guildId = interactionOrMessage.guildId || interactionOrMessage.guild?.id || 'es';

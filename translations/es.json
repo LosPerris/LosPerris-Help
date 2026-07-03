@@ -18,13 +18,19 @@
     "enabled": "Activado",
     "disabled": "Desactivado",
     "unknown": "Desconocido",
-    "errOnlyServer": "❌ Este comando solo puede usarse en un servidor."
+    "errOnlyServer": "❌ Este comando solo puede usarse en un servidor.",
+    "btnEnd": "Finalizar 🛑",
+    "logUser": "Usuario",
+    "logModerator": "Moderador",
+    "logReason": "Motivo",
+    "requestedBy": "Solicitado por {{user}}",
+    "userIdLog": "ID Usuario: {{id}}",
+    "gifError": "❌ Hubo un error al intentar obtener el GIF. Inténtalo más tarde."
   },
   "commands": {
     "help": {
       "title": "Menú de Ayuda",
       "desc": "¡Hola! Soy **{{botName}}**, tu asistente multifuncional para Discord.\n\nEstoy aquí para ayudarte a gestionar tu servidor con herramientas potentes y fáciles de usar. Desde moderación y seguridad, hasta sorteos, tickets y canales de voz automáticos.\n\n📊 **Tengo actualmente:**\n• **{{total}} comandos** disponibles\n• **{{categories}} categorías** organizadas\n\n👇 **Selecciona una categoría** del menú abajo para ver todos los comandos disponibles y su descripción.\n\n💡 *Usa `/comando` para ejecutar un comando, o haz clic en el menú para explorar todas las opciones.*",
-      "footer": "Solicitado por {{user}}",
       "errNotAuthor": "❌ Solo quien pidió ayuda puede usar este menú.",
       "catTitle": "{{category}} - Comandos",
       "catDesc": "*{{desc}}*\n\n📋 **Lista de comandos disponibles:**\n\n{{commands}}\n\n💡 *Usa `/nombre_del_comando` para ejecutar un comando*",
@@ -51,8 +57,7 @@
       "calculating": "Calculando ping...",
       "title": "🏓 Pong!",
       "apiLatency": "📡 Latencia de la API",
-      "wsLatency": "🔌 Latencia del WebSocket",
-      "footer": "Solicitado por {{user}}"
+      "wsLatency": "🔌 Latencia del WebSocket"
     },
     "greet": {
       "greetings": [
@@ -73,7 +78,6 @@
     "hug": {
       "selfHug": "Sé que a veces hace falta, ten un abrazo virtual de mi parte. 🫂",
       "botHug": "¡Aww, gracias por el abrazo! 💖",
-      "error": "❌ Hubo un error al intentar obtener el GIF. Inténtalo más tarde.",
       "messages": [
         "🫂 **{{user}}** le dio un fuerte abrazo a **{{target}}**",
         "🤗 **{{user}}** abrazó con mucho cariño a **{{target}}**",
@@ -84,7 +88,6 @@
     "kiss": {
       "selfKiss": "No puedes besarte a ti mismo... Bueno, supongo que sí, pero es un poco triste.",
       "botKiss": "¡O-oye! Yo solo soy un bot... 😳",
-      "error": "❌ Hubo un error al intentar obtener el GIF. Inténtalo más tarde.",
       "messages": [
         "💖 **{{user}}** le dio un tierno beso a **{{target}}**",
         "💋 **{{user}}** besó apasionadamente a **{{target}}**",
@@ -93,8 +96,7 @@
       ]
     },
     "confess": {
-      "title": "🤫 Confesión",
-      "description": "Envía una confesión anónima al servidor"
+      "title": "🤫 Confesión"
     },
     "userinfo": {
       "title": "👤 Información de {{user}}",
@@ -109,8 +111,7 @@
       "roleColor": "🎨 Color de rol",
       "noColor": "Sin color",
       "roles": "🔰 Roles [{{count}}]",
-      "noRoles": "Sin roles",
-      "footer": "Solicitado por {{user}}"
+      "noRoles": "Sin roles"
     },
     "serverinfo": {
       "title": "🏠 Información del servidor: {{guild}}",
@@ -122,8 +123,7 @@
       "channels": "💬 Canales",
       "roles": "🔒 Roles",
       "emojis": "😀 Emojis",
-      "verification": "🔰 Nivel de verificación",
-      "footer": "Solicitado por {{user}}"
+      "verification": "🔰 Nivel de verificación"
     },
     "roleinfo": {
       "errNotFound": "❌ No se pudo encontrar el rol.",
@@ -137,12 +137,10 @@
       "managed": "🤖 Gestionado",
       "yes": "Sí",
       "no": "No",
-      "managedYes": "Sí (Bot/Integración)",
-      "footer": "Solicitado por {{user}}"
+      "managedYes": "Sí (Bot/Integración)"
     },
     "avatar": {
-      "title": "Avatar de {{user}}",
-      "footer": "Solicitado por {{user}}"
+      "title": "Avatar de {{user}}"
     },
     "poll": {
       "title": "📊 Encuesta",
@@ -189,7 +187,6 @@
     "warn": {
       "title": "⚠️ Advertencia",
       "issued": "ha sido advertid@",
-      "reason": "Motivo",
       "total": "Total de warns",
       "dmSent": "Has recibido una advertencia",
       "autoBanned": "Has sido baneado por acumular",
@@ -208,10 +205,7 @@
       "autoBanReason": "{{threshold}} advertencias acumuladas",
       "autoBanPublic": "🚫 {{user}} ha sido baneado por {{threshold}} warns.",
       "logTitle": "⚠️ Advertencia (Warn)",
-      "logUserLabel": "Usuario",
-      "logModLabel": "Moderador",
       "logTotalLabel": "Advertencias Totales",
-      "logReasonLabel": "Motivo",
       "errGeneric": "❌ Hubo un error interno al intentar advertir al usuario."
     },
     "ban": {
@@ -225,9 +219,6 @@
       "reasonLabel": "Razón",
       "idLabel": "ID del usuario",
       "logTitle": "🔨 Baneo (Ban)",
-      "logUserLabel": "Usuario",
-      "logModLabel": "Moderador",
-      "logReasonLabel": "Motivo",
       "errNoPermission": "No tengo permiso para banear a este usuario.",
       "errActionDenied": "❌ Acción denegada",
       "errTitle": "❌ Error"
@@ -245,9 +236,6 @@
       "reasonLabel": "Motivo",
       "moderatorFooter": "Moderador: {{mod}}",
       "logTitle": "🚪 Expulsión (Kick)",
-      "logUserLabel": "Usuario",
-      "logModLabel": "Moderador",
-      "logReasonLabel": "Motivo",
       "errNoPermission": "No tengo permiso para expulsar a este usuario.",
       "errTitle": "❌ Error"
     },
@@ -267,10 +255,7 @@
       "reasonLabel": "Motivo",
       "actionFooter": "Acción ejecutada por {{mod}}",
       "logTitle": "🔇 Aislamiento (Timeout)",
-      "logUserLabel": "Usuario",
-      "logModLabel": "Moderador",
       "logDurationLabel": "Duración",
-      "logReasonLabel": "Motivo",
       "errGeneric": "❌ Hubo un error al intentar aislar a este usuario.",
       "errUsage": "❌ Uso correcto: `{{prefix}}timeout @usuario <duracion> [motivo]`"
     },
@@ -395,6 +380,11 @@
       "successDelete": "✅ La configuración del panel ha sido eliminada correctamente.",
       "errDelete": "❌ Error al intentar borrar la configuración de la base de datos."
     },
+    "ticket_info": {
+      "errPerm": "⛔ Solo el **staff de tickets** o administradores pueden usar este comando.",
+      "errInvalidId": "❌ Ticket ID inválido. Copia el número del pie del log (17-20 dígitos).",
+      "errNotFound": "❌ No se encontró ningún ticket con ID `{{id}}` en este servidor."
+    },
     "generate_password": {
       "levelWeak": "🔴 Débil",
       "levelModerate": "🟡 Moderada",
@@ -473,9 +463,8 @@
       "errGeneric": "❌ Hubo un error al asignar el rol. Revisa la jerarquía de permisos."
     },
     "voice_join": {
-      "errMissingConfig": "❌ **Falta configurar los canales.** Un Administrador debe usar `/voz set_canal_texto` y `/voz set_canal_voz` primero.",
       "successTitle": "🎙️ Conectado y Escuchando",
-      "successDesc": "{{message}}\n\nEl bot leerá en voz alta todos los mensajes enviados en <#{{textChannel}}>.\n\nPara detener esto, usa el comando `/voz_salir`."
+      "successDesc": "{{message}}\n\nEl bot leerá en voz alta todos los mensajes enviados en <#{{textChannel}}>.\n\nPara detener esto, usa el comando `/tts_leave`."
     },
     "voice_leave": {
       "errNotActive": "❌ El bot no está leyendo mensajes activamente en este servidor.",
@@ -562,23 +551,19 @@
       },
       "roleAdded": {
         "title": "➕ Rol Agregado",
-        "desc": "Se le ha otorgado el rol {{role}} a **{{user}}**",
-        "footer": "ID Usuario: {{id}}"
+        "desc": "Se le ha otorgado el rol {{role}} a **{{user}}**"
       },
       "roleRemoved": {
         "title": "➖ Rol Removido",
-        "desc": "Se le ha quitado el rol {{role}} a **{{user}}**",
-        "footer": "ID Usuario: {{id}}"
+        "desc": "Se le ha quitado el rol {{role}} a **{{user}}**"
       },
       "voiceJoin": {
         "title": "🎤 Unión a Canal de Voz",
-        "desc": "**{{user}}** se ha unido al canal de voz {{channel}}",
-        "footer": "ID Usuario: {{id}}"
+        "desc": "**{{user}}** se ha unido al canal de voz {{channel}}"
       },
       "voiceLeave": {
         "title": "🚪 Salida de Canal de Voz",
-        "desc": "**{{user}}** se ha desconectado del canal de voz {{channel}}",
-        "footer": "ID Usuario: {{id}}"
+        "desc": "**{{user}}** se ha desconectado del canal de voz {{channel}}"
       }
     }
   },
@@ -587,7 +572,6 @@
     "muted": "🔇 **{{user}}** ha sido muteado por **{{minutes}} minutos** por spam.",
     "muteReason": "Spam detectado automáticamente",
     "logTitle": "🔇 Auto-Mute por Spam",
-    "logUser": "Usuario",
     "logChannel": "Canal",
     "logDuration": "Duración",
     "logDurationValue": "{{minutes}} minutos"
@@ -606,9 +590,9 @@
   },
   "tts": {
     "inactivityTitle": "💤 Inactividad Detectada",
-    "inactivityDesc": "Me he desconectado del canal de voz porque no he recibido mensajes en los últimos **5 minutos**.\nUsa el comando `/voz_entrar` para reconectarme y empezar a leer de nuevo.",
+    "inactivityDesc": "Me he desconectado del canal de voz porque no he recibido mensajes en los últimos **5 minutos**.\nUsa el comando `/tts_join` para reconectarme y empezar a leer de nuevo.",
     "alreadyConnected": "El bot ya está conectado y leyendo mensajes.",
-    "missingConfig": "Falta configurar el canal de voz o de texto. Un administrador debe usar `/voz set_canal_voz` y `/voz set_canal_texto`.",
+    "missingConfig": "❌ **Falta configurar los canales.** Un administrador debe usar `/tts_admin text` y `/tts_admin voice` primero.",
     "invalidVoiceChannel": "El canal de voz configurado ya no existe o es inválido.",
     "invalidTextChannel": "El canal de texto configurado ya no existe o es inválido.",
     "connectionFailed": "No pude conectarme al canal de voz. Por favor revisa mis permisos (Conectar / Hablar) o si el canal está lleno.",
@@ -635,6 +619,23 @@
     "says": "{{name}} dice, {{text}}"
   },
   "tickets": {
+    "errAlreadyOpen": "Ya tienes un ticket abierto: {{channel}}",
+    "errAlreadyRated": "Ya has valorado este ticket.",
+    "errNotTicketOwner": "Solo el dueño del ticket puede valorarlo.",
+    "errRatingExpired": "Esta valoración ya no es válida.",
+    "errInviteSelf": "No puedes invitarte a ti mismo al ticket.",
+    "errInviteOwner": "Esa persona ya es el dueño del ticket.",
+    "inviteRejectedDm": "Tu solicitud para invitar a {{target}} fue **rechazada** por {{staff}}.",
+    "infoTitle": "🔍 Información del Ticket",
+    "infoDesc": "Consulta completa del ticket `{{id}}`",
+    "infoStatus": "📌 Estado",
+    "infoStatusOpen": "🟢 Abierto",
+    "infoStatusClosed": "🔴 Cerrado",
+    "infoClosedBy": "🛡️ Cerrado por",
+    "infoNotClosed": "—",
+    "infoRatingLabel": "⭐ Valoración",
+    "infoRating": "**{{rating}} / 5** estrellas",
+    "infoNoRating": "Sin valorar",
     "errorCategory": "No se pudo crear la categoría. Revisa mis permisos.",
     "errorChannel": "No se pudo crear el canal de ticket.",
     "welcomeTitle": "🎫 Ticket: {{asunto}}",
@@ -654,6 +655,7 @@
     "claimedDesc": "Este ticket será atendido personalmente por {{member}}.",
     "status": "🛡️ Estado",
     "statusInProcess": "En proceso de atención",
+    "footerPending": "LosPerris - Esperando staff",
     "footerClaimed": "LosPerris - Atendido por {{user}}",
     "dmClaimedTitle": "👨‍💻 Ticket Atendido",
     "dmClaimedDesc": "Tu ticket en **{{guild}}** ha sido asignado.",
@@ -673,12 +675,18 @@
     "closeReasonDesc": "Selecciona la razón para cerrar este ticket.",
     "btnConfirmClose": "Sí, Cerrar Ticket",
     "btnCancel": "Cancelar",
+    "closeCancelled": "↩️ Cierre del ticket **cancelado**. El ticket sigue abierto.",
     "closeConfirmDesc": "🚨 **¿Estás seguro?**\nVas a cerrar el ticket por: **{{reason}}**",
     "closeBubbleTitle": "🔒 Ticket Cerrado",
     "closeBubbleDesc": "El ticket se cerrará en **15 segundos**.\n\n🗂️ **Motivo:** {{reason}}",
     "logTitle": "📕 Registro de Ticket Cerrado",
     "owner": "👤 Propietario",
     "closedBy": "🛡️ Cerrado por",
+    "closedByOwner": "🛡️ Cerrado por (Dueño)",
+    "closedByStaff": "🛡️ Cerrado por (Staff)",
+    "attendedBy": "🙋 Atendido por",
+    "notClaimed": "Sin reclamar",
+    "unknown": "Desconocido",
     "closeReason": "📝 Razón de Cierre",
     "openDate": "📅 Fecha Apertura",
     "closeDate": "🔒 Fecha Cierre",
@@ -686,6 +694,11 @@
     "btnDownload": "Descargar",
     "rateTitle": "🌟 ¡Tu opinión nos importa!",
     "rateDesc": "Tu ticket en **{{guild}}** ha finalizado.\nPor favor, califica la atención recibida por nuestro Staff.",
+    "rateTicketSubject": "📝 Asunto del ticket",
+    "rateTicketId": "🆔 Ticket ID",
+    "rateTicketChannel": "📁 Canal",
+    "rateTicketStaff": "🙋 Staff atendió",
+    "rateTicketOwner": "👤 Valorado por",
     "rateSuccess": "¡Gracias por tu valoración de **{{rating}} estrellas**!",
     "rateLogTitle": "🌟 Nueva Valoración de Ticket",
     "rateLogDesc": "El usuario **{{user}}** ha calificado el soporte con **{{rating}} / 5 estrellas**.",
@@ -694,6 +707,7 @@
     "btnPause": "Pausar",
     "btnResume": "Reanudar",
     "claimSuccess": "Has reclamado este ticket correctamente.",
+    "errAlreadyClaimed": "Este ticket ya fue reclamado por otro miembro del staff.",
     "errCategoryNotFound": "No se encontró la categoría del ticket.",
     "errVoiceActive": "Ya existe un canal de voz activo: {{channel}}",
     "errNoPermReq": "No tienes permiso para solicitar esto.",
@@ -704,6 +718,8 @@
     "voiceDeniedBy": "❌ Solicitud de voz denegada por {{user}}.",
     "voiceDmDenied": "❌ Tu solicitud de canal de voz en **{{guild}}** no fue aprobada.",
     "errVoiceGone": "El canal ya no existe o fue borrado.",
+    "errVoiceClosePerm": "No tienes permiso para cerrar el canal de voz.",
+    "voiceClosed": "Canal de voz finalizado correctamente.",
     "errPausePerm": "No tienes permiso para pausar este ticket.",
     "errInternalDb": "Error interno: Ticket no encontrado en DB.",
     "errModPerms": "❌ Error modificando permisos o botones.",
@@ -722,6 +738,7 @@
     "errConfig": "❌ Error de configuración.",
     "userNotFound": "Usuario no encontrado.",
     "errNoPermInvite": "No tienes permisos para invitar usuarios.",
+    "errNoPermClose": "Solo el dueño del ticket o el staff pueden cerrarlo.",
     "inviteSent": "Solicitud enviada para invitar a {{user}}.",
     "userAdded": "Has añadido a {{user}} al ticket.",
     "userAddedMsg": "✅ {{target}} ha sido **añadido** al ticket por {{user}}.",
@@ -751,7 +768,6 @@
     "footerEndsIn": " • Termina en {{duration}} min",
     "footerAuthor": " • Autor: {{author}}",
     "footerTotal": "LosPerris - Votos Totales: {{votes}} • Autor: {{author}}",
-    "btnEnd": "Finalizar 🛑",
     "successSent": "✅ Encuesta enviada.",
     "errNotAdmin": "❌ Solo el creador de la encuesta o un Moderador puede finalizarla.",
     "voteSuccess": "✅ Votaste exitosamente.",
@@ -776,7 +792,6 @@
     "btnJoin": "Participar 🎉",
     "btnJoinLeave": "Participar / Salir",
     "btnList": "📜 Lista",
-    "btnEnd": "Finalizar 🛑",
     "btnReroll": "Reroll 🎲",
     "btnClose": "Cerrar Sorteo 🔒",
     "panelClosedTitle": "🛡️ Panel de Control (Cerrado)",

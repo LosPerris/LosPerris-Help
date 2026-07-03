@@ -5,20 +5,23 @@ import { sendModLog } from '../../utils/logger';
 import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
+import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('warn_add')
-        .setDescription('⚠️ Advierte a un usuario por romper una regla')
-        .addUserOption(option =>
-            option.setName('usuario')
-                .setDescription('Usuario a advertir')
-                .setRequired(true))
-        .addStringOption(option =>
-            option.setName('motivo')
-                .setDescription('Motivo de la advertencia')
-                .setRequired(false))
-        .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('warn_add')
+            .addUserOption(option =>
+                slashOpt(
+                    option.setName('usuario').setRequired(true),
+                    'warn_add', 'usuario'))
+            .addStringOption(option =>
+                slashOpt(
+                    option.setName('motivo').setRequired(false),
+                    'warn_add', 'motivo'))
+            .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
+        'warn_add'
+    ),
 
     async execute(interactionOrMessage: any, ...args: any[]) {
         const guildId = interactionOrMessage.guildId || interactionOrMessage.guild?.id || 'es';
@@ -78,7 +81,7 @@ export default {
                 .setDescription(await t(guildId, 'commands.warn.dmDesc', { guild: guild.name }))
                 .setThumbnail(guild.iconURL())
                 .addFields(
-                    { name: await t(guildId, 'commands.warn.reason'), value: motivo, inline: false },
+                    { name: await t(guildId, 'common.logReason'), value: motivo, inline: false },
                     { name: await t(guildId, 'commands.warn.totalWarningsLabel'), value: count.toString(), inline: false }
                 )
                 .setFooter({ text: await t(guildId, 'commands.warn.dmFooter') })
@@ -121,10 +124,10 @@ export default {
                 .setTitle(await t(guildId, 'commands.warn.logTitle'))
                 .setColor(Colors.WARNING)
                 .addFields(
-                    { name: await t(guildId, 'commands.warn.logUserLabel'), value: `${usuario.user?.tag || usuario.tag} (<@${usuario.id}>)`, inline: true },
-                    { name: await t(guildId, 'commands.warn.logModLabel'), value: `${author.tag} (<@${author.id}>)`, inline: true },
+                    { name: await t(guildId, 'common.logUser'), value: `${usuario.user?.tag || usuario.tag} (<@${usuario.id}>)`, inline: true },
+                    { name: await t(guildId, 'common.logModerator'), value: `${author.tag} (<@${author.id}>)`, inline: true },
                     { name: await t(guildId, 'commands.warn.logTotalLabel'), value: count.toString(), inline: true },
-                    { name: await t(guildId, 'commands.warn.logReasonLabel'), value: motivo, inline: false }
+                    { name: await t(guildId, 'common.logReason'), value: motivo, inline: false }
                 )
                 .setTimestamp();
             await sendModLog(client, guild.id, logEmbed);

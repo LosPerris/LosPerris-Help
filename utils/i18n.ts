@@ -2,15 +2,12 @@ import fs from 'fs';
 import path from 'path';
 import db from '../config/database';
 import i18next from 'i18next';
+import { getTranslationsPath, isCompiledBuild } from './translationsPath';
 
 const supportedLanguages = ['es', 'en'];
 const defaultLanguage = 'es';
 
-// Cargar traducciones - detectar si estamos en dist/ o en desarrollo
-const isCompiled = __dirname.includes('dist');
-const translationsPath = isCompiled 
-    ? path.join(__dirname, '../../translations')  // En dist/utils/i18n.js -> ../../translations
-    : path.join(__dirname, '../translations');    // En desarrollo: utils/i18n.ts -> ../translations
+const translationsPath = getTranslationsPath();
 const resources: Record<string, any> = {};
 
 for (const lang of supportedLanguages) {
@@ -36,7 +33,7 @@ i18next.init({
 });
 
 // Verificar que las traducciones se cargaron correctamente
-console.log('[i18n] Modo:', isCompiled ? 'compilado (dist)' : 'desarrollo');
+console.log('[i18n] Modo:', isCompiledBuild() ? 'compilado (dist)' : 'desarrollo');
 console.log('[i18n] Ruta de traducciones:', translationsPath);
 console.log('[i18n] Idiomas cargados:', Object.keys(resources));
 console.log('[i18n] Idioma por defecto:', defaultLanguage);

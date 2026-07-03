@@ -2,13 +2,16 @@ import { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, But
 import db from '../../config/database';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
+import { slashDesc } from '../../utils/slashI18n';
 
 export default {
     category: '🎫 Tickets',
-    data: new SlashCommandBuilder()
-        .setName('ticket_list')
-        .setDescription('📋 Lista todos los paneles de tickets activos')
-        .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('ticket_list')
+            .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
+        'ticket_list'
+    ),
 
     async execute(interaction: any, client: any) {
         const guildId = interaction.guildId || 'es';

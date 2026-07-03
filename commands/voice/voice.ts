@@ -2,67 +2,76 @@ import { SlashCommandBuilder, EmbedBuilder, MessageFlags } from 'discord.js';
 import db from '../../config/database';
 import { t } from '../../utils/i18n';
 import { Colors } from '../../utils/colors';
+import { slashDesc, slashSubName, slashSubDesc, slashSubOpt } from '../../utils/slashI18n';
 
 export default {
-    category: '🗣️ Voz',
-    data: new SlashCommandBuilder()
-        .setName('voz')
-        .setDescription('🎙️ Configura tu perfil personal de Texto a Voz')
-        .addSubcommand(subcommand =>
-            subcommand
-                .setName('locutor')
-                .setDescription('Elige tu voz personal para cuando el bot lea tus mensajes')
-                .addStringOption(option => 
-                    option.setName('voz')
-                        .setDescription('Elige la voz')
-                        .setRequired(true)
-                        .addChoices(
-                            { name: '👩 Dalia (México)', value: 'es-MX-DaliaNeural' },
-                            { name: '👨 Jorge (México)', value: 'es-MX-JorgeNeural' },
-                            { name: '👩 Elvira (España)', value: 'es-ES-ElviraNeural' },
-                            { name: '👨 Alvaro (España)', value: 'es-ES-AlvaroNeural' },
-                            { name: '👩 Paloma (USA Hispano)', value: 'es-US-PalomaNeural' },
-                            { name: '👨 Alonso (USA Hispano)', value: 'es-US-AlonsoNeural' }
-                        )
+    category: '🗣️ TTS',
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('tts')
+            .addSubcommand(subcommand =>
+                slashSubDesc(
+                    slashSubName(subcommand.setName('voice'), 'tts', 'voice'),
+                    'tts', 'voice'
+                )
+                .addStringOption(option =>
+                    slashSubOpt(
+                        option.setName('voice')
+                            .setRequired(true)
+                            .addChoices(
+                                { name: '👩 Dalia (México)', value: 'es-MX-DaliaNeural' },
+                                { name: '👨 Jorge (México)', value: 'es-MX-JorgeNeural' },
+                                { name: '👩 Elvira (España)', value: 'es-ES-ElviraNeural' },
+                                { name: '👨 Alvaro (España)', value: 'es-ES-AlvaroNeural' },
+                                { name: '👩 Paloma (USA Hispano)', value: 'es-US-PalomaNeural' },
+                                { name: '👨 Alonso (USA Hispano)', value: 'es-US-AlonsoNeural' }
+                            ),
+                        'tts', 'voice', 'voice'
+                    )
                 )
         )
         .addSubcommand(subcommand =>
-            subcommand
-                .setName('apodo')
-                .setDescription('🏷️ Configura un apodo personalizado para que el bot diga tu nombre en voz alta')
-                .addStringOption(option => 
-                    option.setName('apodo')
-                        .setDescription('El nombre que quieres (ej: Marcus). Déjalo vacío para borrarlo.')
+            slashSubDesc(
+                slashSubName(subcommand.setName('nickname'), 'tts', 'nickname'),
+                'tts', 'nickname'
+            )
+            .addStringOption(option =>
+                slashSubOpt(
+                    option.setName('nickname')
                         .setRequired(false)
-                        .setMaxLength(32)
+                        .setMaxLength(32),
+                    'tts', 'nickname', 'nickname'
                 )
+            )
         ),
+        'tts'
+    ),
 
     async execute(interaction: any) {
         const guildId = interaction.guildId || 'es';
 
-        if (interaction.options.getSubcommand() === 'locutor') {
+        if (interaction.options.getSubcommand() === 'voice') {
             await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-            const voz = interaction.options.getString('voz');
+            const voice = interaction.options.getString('voice');
             
-            await db.setUserData(interaction.user.id, interaction.guildId, 'tts_voice', voz);
+            await db.setUserData(interaction.user.id, interaction.guildId, 'tts_voice', voice);
 
             const embed = new EmbedBuilder()
                 .setTitle(await t(guildId, 'commands.voice.voiceSet'))
-                .setDescription(await t(guildId, 'commands.voice.voiceSetDesc', { voice: voz }))
+                .setDescription(await t(guildId, 'commands.voice.voiceSetDesc', { voice }))
                 .setColor(Colors.SUCCESS);
             
             await interaction.editReply({ embeds: [embed] });
-        } else if (interaction.options.getSubcommand() === 'apodo') {
+        } else if (interaction.options.getSubcommand() === 'nickname') {
             await interaction.deferReply({ flags: MessageFlags.Ephemeral });
-            const apodo = interaction.options.getString('apodo');
+            const nickname = interaction.options.getString('nickname');
             
-            if (apodo) {
-                await db.setUserData(interaction.user.id, interaction.guildId, 'tts_alias', apodo);
+            if (nickname) {
+                await db.setUserData(interaction.user.id, interaction.guildId, 'tts_alias', nickname);
 
                 const embed = new EmbedBuilder()
                     .setTitle(await t(guildId, 'commands.voice.nicknameSet'))
-                    .setDescription(await t(guildId, 'commands.voice.nicknameSetDesc', { nickname: apodo }))
+                    .setDescription(await t(guildId, 'commands.voice.nicknameSetDesc', { nickname }))
                     .setColor(Colors.SUCCESS);
                 
                 await interaction.editReply({ embeds: [embed] });

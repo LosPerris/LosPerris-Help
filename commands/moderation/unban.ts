@@ -3,22 +3,24 @@ import db from '../../config/database';
 import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
+import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
     category: '🛡️ Moderación',
-    data: new SlashCommandBuilder()
-        .setName('ban_remove')
-        .setDescription('🔓 Desbanea a un usuario previamente baneado')
-        .addStringOption(option =>
-            option.setName('userid')
-                .setDescription('ID del usuario a desbanear')
-                .setAutocomplete(true)
-                .setRequired(true))
-        .addStringOption(option =>
-            option.setName('razon')
-                .setDescription('Razón del desbaneo')
-                .setRequired(false))
-        .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('ban_remove')
+            .addStringOption(option =>
+                slashOpt(
+                    option.setName('userid').setAutocomplete(true).setRequired(true),
+                    'ban_remove', 'userid'))
+            .addStringOption(option =>
+                slashOpt(
+                    option.setName('razon').setRequired(false),
+                    'ban_remove', 'razon'))
+            .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
+        'ban_remove'
+    ),
 
     async autocomplete(interaction: any) {
         const focusedValue = interaction.options.getFocused();

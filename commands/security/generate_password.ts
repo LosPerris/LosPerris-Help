@@ -3,23 +3,26 @@ import config from '../../config/config';
 import { Colors } from '../../utils/colors';
 import { randomInt } from 'crypto';
 import { t } from '../../utils/i18n';
+import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('generar_password')
-        .setDescription('🔑 Genera una contraseña segura por DM')
-        .addIntegerOption(option =>
-            option.setName('longitud')
-                .setDescription('Longitud de la contraseña (6 a 32 caracteres)')
-                .setRequired(false)
-                .addChoices(
-                    { name: '6', value: 6 },
-                    { name: '8', value: 8 },
-                    { name: '12', value: 12 },
-                    { name: '16', value: 16 },
-                    { name: '24', value: 24 },
-                    { name: '32', value: 32 }
-                )),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('generar_password')
+            .addIntegerOption(option =>
+                slashOpt(
+                    option.setName('longitud').setRequired(false)
+                        .addChoices(
+                            { name: '6', value: 6 },
+                            { name: '8', value: 8 },
+                            { name: '12', value: 12 },
+                            { name: '16', value: 16 },
+                            { name: '24', value: 24 },
+                            { name: '32', value: 32 }
+                        ),
+                    'generar_password', 'longitud')),
+        'generar_password'
+    ),
 
     async execute(interaction: any, client: any) {
         const guildId = interaction.guildId || 'es';

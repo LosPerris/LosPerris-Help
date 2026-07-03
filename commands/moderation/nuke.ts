@@ -2,13 +2,16 @@ import { SlashCommandBuilder, ChatInputCommandInteraction, PermissionsBitField, 
 import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
+import { slashDesc } from '../../utils/slashI18n';
 
 export default {
     category: '🛡️ Moderación',
-    data: new SlashCommandBuilder()
-        .setName('nuke')
-        .setDescription('☢️ Borra y recrea el canal actual para limpiarlo totalmente')
-        .setDefaultMemberPermissions(PermissionsBitField.Flags.ManageChannels),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('nuke')
+            .setDefaultMemberPermissions(PermissionsBitField.Flags.ManageChannels),
+        'nuke'
+    ),
 
     async execute(interaction: ChatInputCommandInteraction) {
         const guildId = interaction.guildId || 'es';

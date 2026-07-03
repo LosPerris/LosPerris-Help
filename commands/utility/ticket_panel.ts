@@ -2,29 +2,36 @@ import { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, ButtonBuilder, But
 import db from '../../config/database';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
+import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
     category: '🎫 Tickets',
-    data: new SlashCommandBuilder()
-        .setName('ticket_panel')
-        .setDescription('🎫 Crea un panel interactivo para abrir tickets')
-        .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
-        .addRoleOption(option =>
-            option.setName('rol_staff1')
-                .setDescription('Rol principal del staff')
-                .setRequired(true))
-        .addRoleOption(option =>
-            option.setName('rol_staff2')
-                .setDescription('Rol secundario del staff (opcional)'))
-        .addChannelOption(option =>
-            option.setName('canal_logs')
-                .setDescription('Canal de logs'))
-        .addStringOption(option =>
-            option.setName('color_embed')
-                .setDescription('Color del embed (Hex, ej: #2ecc71)'))
-        .addBooleanOption(option =>
-            option.setName('pedir_valoracion')
-                .setDescription('¿Enviar menú de valoración de 5 estrellas por DM al cerrar?')),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('ticket_panel')
+            .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+            .addRoleOption(option =>
+                slashOpt(
+                    option.setName('rol_staff1').setRequired(true),
+                    'ticket_panel', 'rol_staff1'))
+            .addRoleOption(option =>
+                slashOpt(
+                    option.setName('rol_staff2').setRequired(false),
+                    'ticket_panel', 'rol_staff2'))
+            .addChannelOption(option =>
+                slashOpt(
+                    option.setName('canal_logs').setRequired(false),
+                    'ticket_panel', 'canal_logs'))
+            .addStringOption(option =>
+                slashOpt(
+                    option.setName('color_embed').setRequired(false),
+                    'ticket_panel', 'color_embed'))
+            .addBooleanOption(option =>
+                slashOpt(
+                    option.setName('pedir_valoracion').setRequired(false),
+                    'ticket_panel', 'pedir_valoracion')),
+        'ticket_panel'
+    ),
 
     async execute(interaction: any, client: any) {
         const guildId = interaction.guildId || 'es';

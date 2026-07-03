@@ -2,13 +2,16 @@ import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags  }
 import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
+import { slashDesc } from '../../utils/slashI18n';
 
 export default {
     category: '🛡️ Moderación',
-    data: new SlashCommandBuilder()
-        .setName('ban_list')
-        .setDescription('📜 Muestra la lista de usuarios baneados')
-        .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('ban_list')
+            .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
+        'ban_list'
+    ),
 
     async execute(interaction: any, client: any) {
         const guildId = interaction.guildId || 'es';

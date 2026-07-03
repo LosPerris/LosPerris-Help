@@ -3,19 +3,21 @@ import db from '../../config/database';
 import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
+import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
     category: '🛡️ Moderación',
-    data: new SlashCommandBuilder()
-        .setName('config_logs')
-        .setDescription('📝 Configura el canal de registros (logs)')
-        .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
-        .addChannelOption(option => 
-            option.setName('canal')
-                .setDescription('El canal de texto para los logs')
-                .addChannelTypes(ChannelType.GuildText)
-                .setRequired(true)
-        ),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('config_logs')
+            .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+            .addChannelOption(option =>
+                slashOpt(
+                    option.setName('canal').addChannelTypes(ChannelType.GuildText).setRequired(true),
+                    'config_logs', 'canal')
+            ),
+        'config_logs'
+    ),
 
     async execute(interaction: any) {
         const guildId = interaction.guildId || 'es';

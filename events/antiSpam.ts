@@ -74,7 +74,7 @@ export async function handleAntiSpam(client: Client, message: Message) {
                                 .setTitle(await t(guildId, 'antispam.logTitle'))
                                 .setColor(0xFF0000)
                                 .addFields(
-                                    { name: await t(guildId, 'antispam.logUser'), value: `${message.author.tag} (<@${userId}>)`, inline: true },
+                                    { name: await t(guildId, 'common.logUser'), value: `${message.author.tag} (<@${userId}>)`, inline: true },
                                     { name: await t(guildId, 'antispam.logChannel'), value: `${message.channel}`, inline: true },
                                     { name: await t(guildId, 'antispam.logDuration'), value: await t(guildId, 'antispam.logDurationValue', { minutes: config.ANTISPAM_MUTE_DURATION / 60000 }), inline: true }
                                 )

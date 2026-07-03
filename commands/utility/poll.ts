@@ -1,24 +1,25 @@
 import { SlashCommandBuilder  } from 'discord.js';
 import pollSystem from '../../utils/polls/pollSystem';
+import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('encuesta')
-        .setDescription('📊 Crea una encuesta interactiva con botones')
-        .addStringOption(option =>
-            option.setName('pregunta')
-                .setDescription('La pregunta de la encuesta')
-                .setRequired(true))
-        .addStringOption(option =>
-            option.setName('opciones')
-                .setDescription('Opciones separadas por coma (ej: Rojo, Azul)')
-                .setRequired(true))
-        .addIntegerOption(option =>
-            option.setName('duracion')
-                .setDescription('Duración en minutos (Opcional, min: 1, max: 1440)')
-                .setMinValue(1)
-                .setMaxValue(1440)
-                .setRequired(false)),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('encuesta')
+            .addStringOption(option =>
+                slashOpt(
+                    option.setName('pregunta').setRequired(true),
+                    'encuesta', 'pregunta'))
+            .addStringOption(option =>
+                slashOpt(
+                    option.setName('opciones').setRequired(true),
+                    'encuesta', 'opciones'))
+            .addIntegerOption(option =>
+                slashOpt(
+                    option.setName('duracion').setMinValue(1).setMaxValue(1440).setRequired(false),
+                    'encuesta', 'duracion')),
+        'encuesta'
+    ),
 
     async execute(interaction: any, client: any) {
         if (!interaction.isChatInputCommand?.()) return;

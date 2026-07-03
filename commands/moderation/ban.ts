@@ -5,20 +5,23 @@ import { sendModLog } from '../../utils/logger';
 import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
+import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('ban_add')
-        .setDescription('🔨 Banea a un usuario permanentemente del servidor')
-        .addUserOption(option =>
-            option.setName('usuario')
-                .setDescription('Usuario a banear')
-                .setRequired(true))
-        .addStringOption(option =>
-            option.setName('razon')
-                .setDescription('Razón del ban')
-                .setRequired(false))
-        .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('ban_add')
+            .addUserOption(option =>
+                slashOpt(
+                    option.setName('usuario').setRequired(true),
+                    'ban_add', 'usuario'))
+            .addStringOption(option =>
+                slashOpt(
+                    option.setName('razon').setRequired(false),
+                    'ban_add', 'razon'))
+            .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
+        'ban_add'
+    ),
 
     async execute(interactionOrMessage: any, ...args: any[]) {
         const guildId = interactionOrMessage.guildId || 'es';
@@ -99,9 +102,9 @@ export default {
                 .setTitle(await t(guildId, 'commands.ban.logTitle'))
                 .setColor(Colors.MODERATION)
                 .addFields(
-                    { name: await t(guildId, 'commands.ban.logUserLabel'), value: `${usuario.tag} (<@${usuario.id}>)`, inline: true },
-                    { name: await t(guildId, 'commands.ban.logModLabel'), value: `${author.tag} (<@${author.id}>)`, inline: true },
-                    { name: await t(guildId, 'commands.ban.logReasonLabel'), value: razon, inline: false }
+                    { name: await t(guildId, 'common.logUser'), value: `${usuario.tag} (<@${usuario.id}>)`, inline: true },
+                    { name: await t(guildId, 'common.logModerator'), value: `${author.tag} (<@${author.id}>)`, inline: true },
+                    { name: await t(guildId, 'common.logReason'), value: razon, inline: false }
                 )
                 .setTimestamp();
             await sendModLog(interactionOrMessage.client, guild.id, logEmbed);

@@ -4,15 +4,18 @@ import axios from 'axios';
 import crypto from 'crypto';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
+import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('analizar_archivo')
-        .setDescription('🛡️ Analiza un archivo en busca de virus')
-        .addAttachmentOption(option =>
-            option.setName('archivo')
-                .setDescription('Archivo a analizar')
-                .setRequired(true)),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('analizar_archivo')
+            .addAttachmentOption(option =>
+                slashOpt(
+                    option.setName('archivo').setRequired(true),
+                    'analizar_archivo', 'archivo')),
+        'analizar_archivo'
+    ),
 
     async execute(interaction: any, client: any) {
         const guildId = interaction.guildId || 'es';

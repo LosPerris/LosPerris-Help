@@ -3,21 +3,23 @@ import db from '../../config/database';
 import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
+import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
-    data: new SlashCommandBuilder()
-        .setName('warn_remove')
-        .setDescription('🩹 Quita una advertencia a un usuario')
-        .addUserOption(option =>
-            option.setName('usuario')
-                .setDescription('Usuario al que se le quitarán advertencias')
-                .setRequired(true))
-        .addIntegerOption(option =>
-            option.setName('cantidad')
-                .setDescription('Cantidad de advertencias a quitar (por defecto 1)')
-                .setRequired(false)
-                .setMinValue(1))
-        .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('warn_remove')
+            .addUserOption(option =>
+                slashOpt(
+                    option.setName('usuario').setRequired(true),
+                    'warn_remove', 'usuario'))
+            .addIntegerOption(option =>
+                slashOpt(
+                    option.setName('cantidad').setRequired(false).setMinValue(1),
+                    'warn_remove', 'cantidad'))
+            .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
+        'warn_remove'
+    ),
 
     async execute(interactionOrMessage: any, ...args: any[]) {
         const guildId = interactionOrMessage.guildId || interactionOrMessage.guild?.id || 'es';

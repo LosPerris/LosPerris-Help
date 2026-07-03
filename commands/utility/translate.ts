@@ -1,23 +1,26 @@
-import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder, MessageFlags } from 'discord.js';
+import { SlashCommandBuilder, ChatInputCommandInteraction, EmbedBuilder } from 'discord.js';
 import axios from 'axios';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
+import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
     category: '🛠️ Utilidad',
-    data: new SlashCommandBuilder()
-        .setName('traducir')
-        .setDescription('🌍 Traduce un texto de un idioma a otro')
-        .addStringOption(option => 
-            option.setName('texto')
-                .setDescription('El texto que quieres traducir')
-                .setRequired(true)
-        )
-        .addStringOption(option =>
-            option.setName('idioma')
-                .setDescription('El idioma al que quieres traducir (ej: en, es, fr, de, it, pt, ja, ko)')
-                .setRequired(true)
-        ),
+    data: slashDesc(
+        new SlashCommandBuilder()
+            .setName('traducir')
+            .addStringOption(option =>
+                slashOpt(
+                    option.setName('texto').setRequired(true),
+                    'traducir', 'texto')
+            )
+            .addStringOption(option =>
+                slashOpt(
+                    option.setName('idioma').setRequired(true),
+                    'traducir', 'idioma')
+            ),
+        'traducir'
+    ),
 
     async execute(interaction: ChatInputCommandInteraction) {
         const guildId = interaction.guildId || 'es';
