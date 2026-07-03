@@ -10,3 +10,16 @@ export function esEnLocalizations(es: string, en: string) {
         [LOCALE_EN]: en
     };
 }
+
+/** Pick Discord slash localized string for guild language (es/en from /language). */
+export function pickLocalizedSlashText(
+    lang: string,
+    defaultText: string,
+    localizations?: Record<string, string | null> | null
+): string {
+    if (!localizations) return defaultText;
+    if (lang === 'es') {
+        return localizations[LOCALE_ES_LATAM] || localizations[LOCALE_ES] || defaultText;
+    }
+    return localizations[LOCALE_EN] || defaultText;
+}

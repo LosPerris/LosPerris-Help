@@ -1,7 +1,17 @@
 import { SlashCommandBuilder, EmbedBuilder, ActionRowBuilder, StringSelectMenuBuilder, ComponentType, MessageFlags } from 'discord.js';
-import { t, getBotName } from '../../utils/i18n';
+import { t, getBotName, getGuildLanguage } from '../../utils/i18n';
 import { Colors } from '../../utils/colors';
 import { slashDesc } from '../../utils/slashI18n';
+import { pickLocalizedSlashText } from '../../utils/slashLocales';
+
+function localizedDesc(part: { description: string; description_localizations?: Record<string, string | null> | null }, lang: string) {
+    return pickLocalizedSlashText(lang, part.description, part.description_localizations);
+}
+
+/** `/comando` - descripción (ruta API para que coincida con lo que se escribe en Discord) */
+function formatHelpEntry(slashPath: string, desc: string): string {
+    return `\`/${slashPath}\` - ${desc}`;
+}
 
 export default {
     data: slashDesc(
@@ -14,6 +24,7 @@ export default {
         const client = isSlash ? args[0] : args[1];
         const user = isSlash ? interactionOrMessage.user : interactionOrMessage.author;
         const guildId = interactionOrMessage.guildId || 'es';
+        const lang = await getGuildLanguage(guildId);
         const noDesc = await t(guildId, 'commands.help.cmdOptionDesc');
 
         const commandList = isSlash ? client.slashCommands : client.commands;
@@ -30,12 +41,14 @@ export default {
                 if (commandJSON.options) {
                     commandJSON.options.forEach((opt: any) => {
                         if (opt.type === 1) {
-                            categories[category].push(`**` + commandJSON.name + ` ${opt.name}** - ${opt.description || noDesc}`);
+                            const subDesc = localizedDesc(opt, lang) || noDesc;
+                            categories[category].push(formatHelpEntry(`${commandJSON.name} ${opt.name}`, subDesc));
                             hasSubcommands = true;
                         } else if (opt.type === 2) {
                             opt.options?.forEach((subOpt: any) => {
                                 if (subOpt.type === 1) {
-                                    categories[category].push(`**` + commandJSON.name + ` ${opt.name} ${subOpt.name}** - ${subOpt.description || noDesc}`);
+                                    const subDesc = localizedDesc(subOpt, lang) || noDesc;
+                                    categories[category].push(formatHelpEntry(`${commandJSON.name} ${opt.name} ${subOpt.name}`, subDesc));
                                     hasSubcommands = true;
                                 }
                             });
@@ -44,13 +57,13 @@ export default {
                 }
                 
                 if (!hasSubcommands) {
-                    categories[category].push(`**` + commandJSON.name + `** - ${commandJSON.description || noDesc}`);
+                    const desc = localizedDesc(commandJSON, lang) || noDesc;
+                    categories[category].push(formatHelpEntry(commandJSON.name, desc));
                 }
             } else {
-                const prefix = isSlash ? '/' : '/';
                 const name = isSlash ? (cmd.data?.name || cmd.name) : cmd.name;
                 const description = isSlash ? (cmd.data?.description || noDesc) : (cmd.description || noDesc);
-                categories[category].push(`**` + prefix + name + `** - ${description}`);
+                categories[category].push(formatHelpEntry(name, description));
             }
         });
 
@@ -118,7 +131,7 @@ export default {
 
             const updatedEmbed = new EmbedBuilder()
                 .setTitle(await t(guildId, 'commands.help.catTitle', { category: selectedCategory }))
-                .setDescription(await t(guildId, 'commands.help.catDesc', { desc: categoryDesc, commands: commands.join('\n') }))
+                .setDescription(await t(guildId, 'commands.help.catDesc', { desc: categoryDesc, commands: commands.join('\n\n') }))
                 .setColor(Colors.GENERAL)
                 .setFooter({ text: await t(guildId, 'commands.help.catFooter', { count: commands.length, botName }), iconURL: user.displayAvatarURL() });
 
