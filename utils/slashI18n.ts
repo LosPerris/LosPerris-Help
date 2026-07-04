@@ -7,6 +7,7 @@ type LocalePair = { es: string; en: string };
 type SlashOptEntry = { $label?: string; label?: LocalePair; description: LocalePair };
 type SlashSubEntry = { $label?: string; label?: LocalePair; description: LocalePair; options?: Record<string, SlashOptEntry> };
 type SlashCmdEntry = {
+    label?: LocalePair;
     description: LocalePair;
     options?: Record<string, SlashOptEntry>;
     subcommands?: Record<string, SlashSubEntry>;
@@ -71,7 +72,11 @@ export function slashDesc<
 >(part: T, cmdKey: string): T {
     const cmd = commands[cmdKey];
     if (!cmd) throw new Error(`slashCommands: unknown command "${cmdKey}"`);
-    return locDesc(part, cmd.description.es, cmd.description.en);
+    let res = locDesc(part, cmd.description.es, cmd.description.en);
+    if (cmd.label && typeof (res as any).setNameLocalizations === 'function') {
+        res = (res as any).setNameLocalizations(esEnLocalizations(cmd.label.es, cmd.label.en));
+    }
+    return res;
 }
 
 export function slashOpt<O extends {

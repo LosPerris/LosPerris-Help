@@ -19,6 +19,10 @@
         },
         "$label": "motivo"
       }
+    },
+    "label": {
+      "es": "expulsar",
+      "en": "kick"
     }
   },
   "timeout": {
@@ -48,6 +52,10 @@
         },
         "$label": "motivo"
       }
+    },
+    "label": {
+      "es": "aislar",
+      "en": "timeout"
     }
   },
   "purge": {
@@ -70,12 +78,20 @@
         },
         "$label": "usuario"
       }
+    },
+    "label": {
+      "es": "limpiar",
+      "en": "purge"
     }
   },
   "nuke": {
     "description": {
       "es": "☢️ Borra y recrea el canal actual para limpiarlo totalmente",
       "en": "☢️ Delete and recreate the current channel to fully clean it"
+    },
+    "label": {
+      "es": "nuke",
+      "en": "nuke"
     }
   },
   "giveaway": {
@@ -153,18 +169,30 @@
           }
         }
       }
+    },
+    "label": {
+      "es": "sorteo",
+      "en": "giveaway"
     }
   },
   "help": {
     "description": {
       "es": "📖 Muestra el menú interactivo con todos mis comandos",
       "en": "📖 Shows the interactive command menu with all commands"
+    },
+    "label": {
+      "es": "ayuda",
+      "en": "help"
     }
   },
   "ping": {
     "description": {
       "es": "🏓 Comprueba mi latencia y conexión con Discord",
       "en": "🏓 Check my latency and connection to Discord"
+    },
+    "label": {
+      "es": "ping",
+      "en": "ping"
     }
   },
   "language": {
@@ -180,6 +208,10 @@
         },
         "$label": "idioma"
       }
+    },
+    "label": {
+      "es": "idioma",
+      "en": "language"
     }
   },
   "avatar": {
@@ -195,15 +227,27 @@
         },
         "$label": "miembro"
       }
+    },
+    "label": {
+      "es": "avatar",
+      "en": "avatar"
     }
   },
   "cat": {
+    "label": {
+      "es": "gato",
+      "en": "cat"
+    },
     "description": {
       "es": "😺 Muestra una foto aleatoria de un gato",
       "en": "😺 Show a random cat picture"
     }
   },
   "confess": {
+    "label": {
+      "es": "confesar",
+      "en": "confess"
+    },
     "description": {
       "es": "🤫 Envía una confesión anónima al servidor",
       "en": "🤫 Send an anonymous confession to the server"
@@ -243,6 +287,10 @@
         },
         "$label": "usuario"
       }
+    },
+    "label": {
+      "es": "saludar",
+      "en": "greet"
     }
   },
   "hug": {
@@ -258,6 +306,10 @@
         },
         "$label": "usuario"
       }
+    },
+    "label": {
+      "es": "abrazar",
+      "en": "hug"
     }
   },
   "kiss": {
@@ -273,6 +325,10 @@
         },
         "$label": "usuario"
       }
+    },
+    "label": {
+      "es": "besar",
+      "en": "kiss"
     }
   },
   "poll": {
@@ -302,6 +358,10 @@
         },
         "$label": "duracion"
       }
+    },
+    "label": {
+      "es": "encuesta",
+      "en": "poll"
     }
   },
   "remind": {
@@ -324,6 +384,10 @@
         },
         "$label": "mensaje"
       }
+    },
+    "label": {
+      "es": "recordar",
+      "en": "remind"
     }
   },
   "translate": {
@@ -346,6 +410,10 @@
         },
         "$label": "idioma"
       }
+    },
+    "label": {
+      "es": "traducir",
+      "en": "translate"
     }
   },
   "tts": {
@@ -414,6 +482,10 @@
           "en": "leave"
         }
       }
+    },
+    "label": {
+      "es": "tts",
+      "en": "tts"
     }
   },
   "ttssetup": {
@@ -454,6 +526,10 @@
         },
         "$label": "voice"
       }
+    },
+    "label": {
+      "es": "ttssetup",
+      "en": "ttssetup"
     }
   },
   "_shared": {
@@ -690,6 +766,10 @@
           "en": "list"
         }
       }
+    },
+    "label": {
+      "es": "ban",
+      "en": "ban"
     }
   },
   "warn": {
@@ -769,6 +849,10 @@
           "en": "check"
         }
       }
+    },
+    "label": {
+      "es": "warn",
+      "en": "warn"
     }
   },
   "info": {
@@ -825,6 +909,10 @@
           "en": "role"
         }
       }
+    },
+    "label": {
+      "es": "info",
+      "en": "info"
     }
   },
   "config": {
@@ -871,6 +959,10 @@
           "en": "confessions"
         }
       }
+    },
+    "label": {
+      "es": "config",
+      "en": "config"
     }
   },
   "analyze": {
@@ -927,6 +1019,10 @@
           "en": "file"
         }
       }
+    },
+    "label": {
+      "es": "analizar",
+      "en": "analyze"
     }
   },
   "ticket": {
@@ -1011,9 +1107,17 @@
           "en": "info"
         }
       }
+    },
+    "label": {
+      "es": "ticket",
+      "en": "ticket"
     }
   },
   "embed": {
+    "label": {
+      "es": "mensaje",
+      "en": "embed"
+    },
     "description": {
       "es": "Sistema de embeds",
       "en": "Embed system"
@@ -1025,13 +1129,17 @@
           "en": "🎨 Open the interactive Embed message builder"
         },
         "label": {
-          "es": "builder",
+          "es": "creador",
           "en": "builder"
         }
       }
     }
   },
   "generate": {
+    "label": {
+      "es": "generar",
+      "en": "generate"
+    },
     "description": {
       "es": "Herramientas de generación",
       "en": "Generation tools"
@@ -1052,13 +1160,17 @@
           }
         },
         "label": {
-          "es": "password",
+          "es": "contrasena",
           "en": "password"
         }
       }
     }
   },
   "verification": {
+    "label": {
+      "es": "verificacion",
+      "en": "verification"
+    },
     "description": {
       "es": "Sistema de verificación",
       "en": "Verification system"
@@ -1100,7 +1212,7 @@
           }
         },
         "label": {
-          "es": "setup",
+          "es": "configurar",
           "en": "setup"
         }
       }
@@ -1119,6 +1231,10 @@
     }
   },
   "tempvoice": {
+    "label": {
+      "es": "voztemporal",
+      "en": "tempvoice"
+    },
     "description": {
       "es": "Canales de voz temporales",
       "en": "Temporary voice channels"
@@ -1139,13 +1255,17 @@
           }
         },
         "label": {
-          "es": "setup",
+          "es": "configurar",
           "en": "setup"
         }
       }
     }
   },
   "mod": {
+    "label": {
+      "es": "mod",
+      "en": "mod"
+    },
     "description": {
       "es": "Comandos de moderación adicionales",
       "en": "Additional moderation commands"
@@ -1166,13 +1286,17 @@
           }
         },
         "label": {
-          "es": "stats",
+          "es": "estadisticas",
           "en": "stats"
         }
       }
     }
   },
   "temp": {
+    "label": {
+      "es": "temporal",
+      "en": "temp"
+    },
     "description": {
       "es": "Acciones temporales",
       "en": "Temporary actions"
@@ -1207,7 +1331,7 @@
           }
         },
         "label": {
-          "es": "role",
+          "es": "rol",
           "en": "role"
         }
       }
