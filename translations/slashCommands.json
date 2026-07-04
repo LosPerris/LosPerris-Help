@@ -478,8 +478,8 @@
   },
   "tts": {
     "description": {
-      "es": "Configura tu perfil personal de Texto a Voz",
-      "en": "Configure your personal Text-to-Speech profile"
+      "es": "🗣️ Configura tu perfil personal de Texto a Voz",
+      "en": "🗣️ Configure your personal Text-to-Speech profile"
     },
     "subcommands": {
       "voice": {
@@ -496,7 +496,11 @@
             "$label": "voice"
           }
         },
-        "$label": "voice"
+        "$label": "voice",
+        "label": {
+          "en": "voice",
+          "es": "voz"
+        }
       },
       "nickname": {
         "description": {
@@ -512,7 +516,11 @@
             "$label": "nickname"
           }
         },
-        "$label": "nickname"
+        "$label": "nickname",
+        "label": {
+          "en": "nickname",
+          "es": "apodo"
+        }
       },
       "join": {
         "description": {
@@ -520,7 +528,7 @@
           "en": "Join a voice channel and read chat messages aloud (TTS)"
         },
         "label": {
-          "es": "join",
+          "es": "entrar",
           "en": "join"
         }
       },
@@ -530,7 +538,7 @@
           "en": "Disconnect from voice and stop TTS reading"
         },
         "label": {
-          "es": "leave",
+          "es": "salir",
           "en": "leave"
         }
       }
@@ -744,8 +752,8 @@
   },
   "ban": {
     "description": {
-      "es": "Comandos de ban",
-      "en": "ban commands"
+      "es": "🔨 Sistema de baneos",
+      "en": "🔨 Ban system"
     },
     "subcommands": {
       "add": {
@@ -770,7 +778,7 @@
           }
         },
         "label": {
-          "es": "add",
+          "es": "agregar",
           "en": "add"
         }
       },
@@ -796,7 +804,7 @@
           }
         },
         "label": {
-          "es": "remove",
+          "es": "quitar",
           "en": "remove"
         }
       },
@@ -806,7 +814,7 @@
           "en": "📜 Show the list of banned users"
         },
         "label": {
-          "es": "list",
+          "es": "lista",
           "en": "list"
         }
       }
@@ -814,8 +822,8 @@
   },
   "warn": {
     "description": {
-      "es": "Comandos de warn",
-      "en": "warn commands"
+      "es": "⚠️ Sistema de advertencias",
+      "en": "⚠️ Warning system"
     },
     "subcommands": {
       "add": {
@@ -840,7 +848,7 @@
           }
         },
         "label": {
-          "es": "add",
+          "es": "agregar",
           "en": "add"
         }
       },
@@ -866,7 +874,7 @@
           }
         },
         "label": {
-          "es": "remove",
+          "es": "quitar",
           "en": "remove"
         }
       },
@@ -885,7 +893,7 @@
           }
         },
         "label": {
-          "es": "check",
+          "es": "revisar",
           "en": "check"
         }
       }
@@ -893,8 +901,8 @@
   },
   "info": {
     "description": {
-      "es": "Comandos de info",
-      "en": "info commands"
+      "es": "ℹ️ Información del servidor y usuarios",
+      "en": "ℹ️ Server and user information"
     },
     "subcommands": {
       "server": {
@@ -903,7 +911,7 @@
           "en": "🖥️ Shows statistics and information about this server"
         },
         "label": {
-          "es": "server",
+          "es": "servidor",
           "en": "server"
         }
       },
@@ -922,7 +930,7 @@
           }
         },
         "label": {
-          "es": "user",
+          "es": "usuario",
           "en": "user"
         }
       },
@@ -941,7 +949,7 @@
           }
         },
         "label": {
-          "es": "role",
+          "es": "rol",
           "en": "role"
         }
       }
@@ -949,8 +957,8 @@
   },
   "config": {
     "description": {
-      "es": "Comandos de config",
-      "en": "config commands"
+      "es": "⚙️ Configuración del servidor",
+      "en": "⚙️ Server configuration"
     },
     "subcommands": {
       "logs": {
@@ -987,7 +995,7 @@
           }
         },
         "label": {
-          "es": "confessions",
+          "es": "confesiones",
           "en": "confessions"
         }
       }
@@ -995,8 +1003,8 @@
   },
   "analyze": {
     "description": {
-      "es": "Comandos de analyze",
-      "en": "analyze commands"
+      "es": "🛡️ Herramientas de análisis de seguridad",
+      "en": "🛡️ Security analysis tools"
     },
     "subcommands": {
       "users": {
@@ -1005,7 +1013,7 @@
           "en": "🔍 Search for suspicious accounts (bots or alts)"
         },
         "label": {
-          "es": "users",
+          "es": "usuarios",
           "en": "users"
         }
       },
@@ -1024,7 +1032,7 @@
           }
         },
         "label": {
-          "es": "url",
+          "es": "enlace",
           "en": "url"
         }
       },
@@ -1043,7 +1051,7 @@
           }
         },
         "label": {
-          "es": "file",
+          "es": "archivo",
           "en": "file"
         }
       }
@@ -1051,8 +1059,8 @@
   },
   "ticket": {
     "description": {
-      "es": "Comandos de ticket",
-      "en": "ticket commands"
+      "es": "🎫 Sistema de tickets de soporte",
+      "en": "🎫 Support ticket system"
     },
     "subcommands": {
       "panel": {
@@ -1108,7 +1116,7 @@
           "en": "📋 List all active ticket panels"
         },
         "label": {
-          "es": "list",
+          "es": "lista",
           "en": "list"
         }
       },
