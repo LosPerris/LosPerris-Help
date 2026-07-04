@@ -2,19 +2,22 @@ import { SlashCommandBuilder, EmbedBuilder, ChannelType, PermissionFlagsBits, Me
 import db from '../../config/database';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
-import { slashDesc, slashOpt } from '../../utils/slashI18n';
+import { slashDesc, slashSubName, slashSubDesc, slashSubOpt } from '../../utils/slashI18n';
 
 export default {
     category: '🔊 Temp Channels',
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('tcsetup')
-            .addChannelOption(option =>
-                slashOpt(
-                    option.setName('channel').addChannelTypes(ChannelType.GuildVoice).setRequired(true),
-                    'tcsetup', 'channel'))
-            .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
-        'tcsetup'
+            .setName('tempvoice')
+            .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+            .addSubcommand(subcommand => 
+                slashSubDesc(slashSubName(subcommand.setName('setup'), 'tempvoice', 'setup'), 'tempvoice', 'setup')
+                .addChannelOption(option =>
+                    slashSubOpt(
+                        option.setName('channel').addChannelTypes(ChannelType.GuildVoice).setRequired(true),
+                        'tempvoice', 'setup', 'channel'))
+            ),
+        'tempvoice'
     ),
 
     async execute(interaction: any, client: any) {

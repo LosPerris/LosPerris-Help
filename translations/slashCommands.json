@@ -78,50 +78,6 @@
       "en": "☢️ Delete and recreate the current channel to fully clean it"
     }
   },
-  "modstats": {
-    "description": {
-      "es": "📊 Muestra las estadísticas de moderación del staff",
-      "en": "📊 Show staff moderation statistics"
-    },
-    "options": {
-      "moderador": {
-        "description": {
-          "es": "Ver estadísticas de un moderador específico (Opcional)",
-          "en": "View stats for a specific moderator (optional)"
-        },
-        "$label": "moderador"
-      }
-    }
-  },
-  "temprole": {
-    "description": {
-      "es": "⏳ Asigna un rol temporalmente a un usuario",
-      "en": "⏳ Temporarily assign a role to a user"
-    },
-    "options": {
-      "usuario": {
-        "description": {
-          "es": "Usuario al que asignar el rol",
-          "en": "User to assign the role to"
-        },
-        "$label": "usuario"
-      },
-      "rol": {
-        "description": {
-          "es": "Rol a asignar temporalmente",
-          "en": "Role to assign temporarily"
-        },
-        "$label": "rol"
-      },
-      "duracion": {
-        "description": {
-          "es": "Duración (ej: 10m, 1h, 7d)",
-          "en": "Duration (e.g. 10m, 1h, 7d)"
-        },
-        "$label": "duracion"
-      }
-    }
-  },
   "giveaway": {
     "description": {
       "es": "🎁 Sistema avanzado para crear y gestionar sorteos",
@@ -319,75 +275,6 @@
       }
     }
   },
-  "generatepassword": {
-    "description": {
-      "es": "🔑 Genera una contraseña segura por DM",
-      "en": "🔑 Generate a secure password via DM"
-    },
-    "options": {
-      "longitud": {
-        "description": {
-          "es": "Longitud de la contraseña (6 a 32 caracteres)",
-          "en": "Password length (6 to 32 characters)"
-        },
-        "$label": "longitud"
-      }
-    }
-  },
-  "verificationsetup": {
-    "description": {
-      "es": "✅ Configura el sistema de verificación anti-bots",
-      "en": "✅ Set up the anti-bot verification system"
-    },
-    "options": {
-      "canal": {
-        "description": {
-          "es": "Canal donde enviar el panel",
-          "en": "Channel to send the panel to"
-        },
-        "$label": "canal"
-      },
-      "rol": {
-        "description": {
-          "es": "Rol que se dará al verificar",
-          "en": "Role to grant upon verification"
-        },
-        "$label": "rol"
-      },
-      "proveedor": {
-        "description": {
-          "es": "Proveedor de CAPTCHA a utilizar",
-          "en": "CAPTCHA provider to use"
-        },
-        "$label": "proveedor"
-      },
-      "rol_remover": {
-        "description": {
-          "es": "Rol opcional a remover (ej. \"No Verificado\")",
-          "en": "Optional role to remove (e.g. \"Unverified\")"
-        },
-        "$label": "rol_remover"
-      }
-    },
-    "choices": {
-      "proveedor": {
-        "cloudflare": {
-          "es": "Cloudflare Turnstile (Recomendado)",
-          "en": "Cloudflare Turnstile (Recommended)"
-        },
-        "google": {
-          "es": "Google reCAPTCHA v2",
-          "en": "Google reCAPTCHA v2"
-        }
-      }
-    }
-  },
-  "embedbuilder": {
-    "description": {
-      "es": "🎨 Abre el creador interactivo de mensajes Embed",
-      "en": "🎨 Open the interactive Embed message builder"
-    }
-  },
   "poll": {
     "description": {
       "es": "📊 Crea una encuesta interactiva con botones",
@@ -458,21 +345,6 @@
           "en": "Target language (e.g. en, es, fr, de, it, pt, ja, ko)"
         },
         "$label": "idioma"
-      }
-    }
-  },
-  "tcsetup": {
-    "description": {
-      "es": "Configura canales de voz temporales (Join to Create)",
-      "en": "Set up temporary voice channels (Join to Create)"
-    },
-    "options": {
-      "channel": {
-        "description": {
-          "es": "Canal de voz principal (entrar para crear)",
-          "en": "Trigger voice channel (Join to Create)"
-        },
-        "$label": "channel"
       }
     }
   },
@@ -1137,6 +1009,206 @@
         "label": {
           "es": "info",
           "en": "info"
+        }
+      }
+    }
+  },
+  "embed": {
+    "description": {
+      "es": "Sistema de embeds",
+      "en": "Embed system"
+    },
+    "subcommands": {
+      "builder": {
+        "description": {
+          "es": "🎨 Abre el creador interactivo de mensajes Embed",
+          "en": "🎨 Open the interactive Embed message builder"
+        },
+        "label": {
+          "es": "builder",
+          "en": "builder"
+        }
+      }
+    }
+  },
+  "generate": {
+    "description": {
+      "es": "Herramientas de generación",
+      "en": "Generation tools"
+    },
+    "subcommands": {
+      "password": {
+        "description": {
+          "es": "🔑 Genera una contraseña segura por DM",
+          "en": "🔑 Generate a secure password via DM"
+        },
+        "options": {
+          "longitud": {
+            "description": {
+              "es": "Longitud de la contraseña (6 a 32 caracteres)",
+              "en": "Password length (6 to 32 characters)"
+            },
+            "$label": "longitud"
+          }
+        },
+        "label": {
+          "es": "password",
+          "en": "password"
+        }
+      }
+    }
+  },
+  "verification": {
+    "description": {
+      "es": "Sistema de verificación",
+      "en": "Verification system"
+    },
+    "subcommands": {
+      "setup": {
+        "description": {
+          "es": "✅ Configura el sistema de verificación anti-bots",
+          "en": "✅ Set up the anti-bot verification system"
+        },
+        "options": {
+          "canal": {
+            "description": {
+              "es": "Canal donde enviar el panel",
+              "en": "Channel to send the panel to"
+            },
+            "$label": "canal"
+          },
+          "rol": {
+            "description": {
+              "es": "Rol que se dará al verificar",
+              "en": "Role to grant upon verification"
+            },
+            "$label": "rol"
+          },
+          "proveedor": {
+            "description": {
+              "es": "Proveedor de CAPTCHA a utilizar",
+              "en": "CAPTCHA provider to use"
+            },
+            "$label": "proveedor"
+          },
+          "rol_remover": {
+            "description": {
+              "es": "Rol opcional a remover (ej. \"No Verificado\")",
+              "en": "Optional role to remove (e.g. \"Unverified\")"
+            },
+            "$label": "rol_remover"
+          }
+        },
+        "label": {
+          "es": "setup",
+          "en": "setup"
+        }
+      }
+    },
+    "choices": {
+      "proveedor": {
+        "cloudflare": {
+          "es": "Cloudflare Turnstile (Recomendado)",
+          "en": "Cloudflare Turnstile (Recommended)"
+        },
+        "google": {
+          "es": "Google reCAPTCHA v2",
+          "en": "Google reCAPTCHA v2"
+        }
+      }
+    }
+  },
+  "tempvoice": {
+    "description": {
+      "es": "Canales de voz temporales",
+      "en": "Temporary voice channels"
+    },
+    "subcommands": {
+      "setup": {
+        "description": {
+          "es": "Configura canales de voz temporales (Join to Create)",
+          "en": "Set up temporary voice channels (Join to Create)"
+        },
+        "options": {
+          "channel": {
+            "description": {
+              "es": "Canal de voz principal (entrar para crear)",
+              "en": "Trigger voice channel (Join to Create)"
+            },
+            "$label": "channel"
+          }
+        },
+        "label": {
+          "es": "setup",
+          "en": "setup"
+        }
+      }
+    }
+  },
+  "mod": {
+    "description": {
+      "es": "Comandos de moderación adicionales",
+      "en": "Additional moderation commands"
+    },
+    "subcommands": {
+      "stats": {
+        "description": {
+          "es": "📊 Muestra las estadísticas de moderación del staff",
+          "en": "📊 Show staff moderation statistics"
+        },
+        "options": {
+          "moderador": {
+            "description": {
+              "es": "Ver estadísticas de un moderador específico (Opcional)",
+              "en": "View stats for a specific moderator (optional)"
+            },
+            "$label": "moderador"
+          }
+        },
+        "label": {
+          "es": "stats",
+          "en": "stats"
+        }
+      }
+    }
+  },
+  "temp": {
+    "description": {
+      "es": "Acciones temporales",
+      "en": "Temporary actions"
+    },
+    "subcommands": {
+      "role": {
+        "description": {
+          "es": "⏳ Asigna un rol temporalmente a un usuario",
+          "en": "⏳ Temporarily assign a role to a user"
+        },
+        "options": {
+          "usuario": {
+            "description": {
+              "es": "Usuario al que asignar el rol",
+              "en": "User to assign the role to"
+            },
+            "$label": "usuario"
+          },
+          "rol": {
+            "description": {
+              "es": "Rol a asignar temporalmente",
+              "en": "Role to assign temporarily"
+            },
+            "$label": "rol"
+          },
+          "duracion": {
+            "description": {
+              "es": "Duración (ej: 10m, 1h, 7d)",
+              "en": "Duration (e.g. 10m, 1h, 7d)"
+            },
+            "$label": "duracion"
+          }
+        },
+        "label": {
+          "es": "role",
+          "en": "role"
         }
       }
     }

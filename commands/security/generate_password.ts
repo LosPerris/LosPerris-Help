@@ -3,25 +3,20 @@ import config from '../../config/config';
 import { Colors } from '../../utils/colors';
 import { randomInt } from 'crypto';
 import { t } from '../../utils/i18n';
-import { slashDesc, slashOpt } from '../../utils/slashI18n';
+import { slashDesc, slashSubName, slashSubDesc, slashSubOpt } from '../../utils/slashI18n';
 
 export default {
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('generatepassword')
-            .addIntegerOption(option =>
-                slashOpt(
-                    option.setName('longitud').setRequired(false)
-                        .addChoices(
-                            { name: '6', value: 6 },
-                            { name: '8', value: 8 },
-                            { name: '12', value: 12 },
-                            { name: '16', value: 16 },
-                            { name: '24', value: 24 },
-                            { name: '32', value: 32 }
-                        ),
-                    'generatepassword', 'longitud')),
-        'generatepassword'
+            .setName('generate')
+            .addSubcommand(subcommand => 
+                slashSubDesc(slashSubName(subcommand.setName('password'), 'generate', 'password'), 'generate', 'password')
+                .addIntegerOption(opt =>
+                    slashSubOpt(
+                        opt.setName('longitud').setRequired(false).addChoices({ name: '6', value: 6 },{ name: '8', value: 8 },{ name: '12', value: 12 },{ name: '16', value: 16 },{ name: '24', value: 24 },{ name: '32', value: 32 }),
+                        'generate', 'password', 'longitud'))
+            ),
+        'generate'
     ),
 
     async execute(interaction: any, client: any) {

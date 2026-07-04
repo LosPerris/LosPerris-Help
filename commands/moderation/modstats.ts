@@ -3,18 +3,21 @@ import db from '../../config/database';
 import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
-import { slashDesc, slashOpt } from '../../utils/slashI18n';
+import { slashDesc, slashSubName, slashSubDesc, slashSubOpt } from '../../utils/slashI18n';
 
 export default {
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('modstats')
-            .addUserOption(opt =>
-                slashOpt(
-                    opt.setName('moderador').setRequired(false),
-                    'modstats', 'moderador'))
-            .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild),
-        'modstats'
+            .setName('mod')
+            .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
+            .addSubcommand(subcommand => 
+                slashSubDesc(slashSubName(subcommand.setName('stats'), 'mod', 'stats'), 'mod', 'stats')
+                .addUserOption(option =>
+                    slashSubOpt(
+                        option.setName('moderador').setRequired(false),
+                        'mod', 'stats', 'moderador'))
+            ),
+        'mod'
     ),
 
     async execute(interaction: any, client: any) {

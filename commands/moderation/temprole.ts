@@ -3,7 +3,7 @@ import config from '../../config/config';
 import db from '../../config/database';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
-import { slashDesc, slashOpt } from '../../utils/slashI18n';
+import { slashDesc, slashSubName, slashSubDesc, slashSubOpt } from '../../utils/slashI18n';
 
 function parseTime(input: string): number | null {
     const regex = /^(\d+)(s|m|h|d)$/;
@@ -23,21 +23,24 @@ const MAX_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
 export default {
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('temprole')
-            .addUserOption(opt =>
-                slashOpt(
-                    opt.setName('usuario').setRequired(true),
-                    'temprole', 'usuario'))
-            .addRoleOption(opt =>
-                slashOpt(
-                    opt.setName('rol').setRequired(true),
-                    'temprole', 'rol'))
-            .addStringOption(opt =>
-                slashOpt(
-                    opt.setName('duracion').setRequired(true),
-                    'temprole', 'duracion'))
-            .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles),
-        'temprole'
+            .setName('temp')
+            .setDefaultMemberPermissions(PermissionFlagsBits.ManageRoles)
+            .addSubcommand(subcommand => 
+                slashSubDesc(slashSubName(subcommand.setName('role'), 'temp', 'role'), 'temp', 'role')
+                .addUserOption(opt =>
+                    slashSubOpt(
+                        opt.setName('usuario').setRequired(true),
+                        'temp', 'role', 'usuario'))
+                .addRoleOption(opt =>
+                    slashSubOpt(
+                        opt.setName('rol').setRequired(true),
+                        'temp', 'role', 'rol'))
+                .addStringOption(opt =>
+                    slashSubOpt(
+                        opt.setName('duracion').setRequired(true),
+                        'temp', 'role', 'duracion'))
+            ),
+        'temp'
     ),
 
     async execute(interaction: any, client: any) {

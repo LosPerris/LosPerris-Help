@@ -1,14 +1,17 @@
 import { SlashCommandBuilder, PermissionFlagsBits } from 'discord.js';
 import embedBuilderSystem from '../../utils/embeds/embedBuilderSystem';
-import { slashDesc } from '../../utils/slashI18n';
+import { slashDesc, slashSubName, slashSubDesc } from '../../utils/slashI18n';
 
 export default {
     category: '🛠️ Utilidad',
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('embedbuilder')
-            .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
-        'embedbuilder'
+            .setName('embed')
+            .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages)
+            .addSubcommand(subcommand => 
+                slashSubDesc(slashSubName(subcommand.setName('builder'), 'embed', 'builder'), 'embed', 'builder')
+            ),
+        'embed'
     ),
 
     async execute(interaction: any, client: any) {

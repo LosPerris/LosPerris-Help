@@ -2,31 +2,34 @@ import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits  } from 'discord
 import verificationSystem from '../../utils/verification/verificationSystem';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
-import { slashDesc, slashOpt, slashChoiceEntries } from '../../utils/slashI18n';
+import { slashDesc, slashSubName, slashSubDesc, slashSubOpt, slashChoiceEntries } from '../../utils/slashI18n';
 
 export default {
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('verificationsetup')
+            .setName('verification')
             .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
-            .addChannelOption(option =>
-                slashOpt(
-                    option.setName('canal').setRequired(true),
-                    'verificationsetup', 'canal'))
-            .addRoleOption(option =>
-                slashOpt(
-                    option.setName('rol').setRequired(true),
-                    'verificationsetup', 'rol'))
-            .addStringOption(option =>
-                slashOpt(
-                    option.setName('proveedor').setRequired(true)
-                        .addChoices(...slashChoiceEntries('verificationsetup', 'proveedor', ['cloudflare', 'google'])),
-                    'verificationsetup', 'proveedor'))
-            .addRoleOption(option =>
-                slashOpt(
-                    option.setName('rol_remover').setRequired(false),
-                    'verificationsetup', 'rol_remover')),
-        'verificationsetup'
+            .addSubcommand(subcommand => 
+                slashSubDesc(slashSubName(subcommand.setName('setup'), 'verification', 'setup'), 'verification', 'setup')
+                .addChannelOption(option =>
+                    slashSubOpt(
+                        option.setName('canal').setRequired(true),
+                        'verification', 'setup', 'canal'))
+                .addRoleOption(option =>
+                    slashSubOpt(
+                        option.setName('rol').setRequired(true),
+                        'verification', 'setup', 'rol'))
+                .addStringOption(option =>
+                    slashSubOpt(
+                        option.setName('proveedor').setRequired(true)
+                            .addChoices(...slashChoiceEntries('verification', 'proveedor', ['cloudflare', 'google'])),
+                        'verification', 'setup', 'proveedor'))
+                .addRoleOption(option =>
+                    slashSubOpt(
+                        option.setName('rol_remover').setRequired(false),
+                        'verification', 'setup', 'rol_remover'))
+            ),
+        'verification'
     ),
 
     async execute(interaction: any, client: any) {
