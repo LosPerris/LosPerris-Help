@@ -6,6 +6,7 @@
     "scripts": {
         "start": "node dist/index.js",
         "dev": "tsx watch index.ts",
+        "prebuild": "node -e \"fs.rmSync('dist', {recursive: true, force: true})\"",
         "build": "tsc",
         "postbuild": "node scripts/verify_build.js",
         "process-emojis": "node scripts/process_emojis.js",
@@ -22,7 +23,6 @@
         "@discordjs/voice": "^0.19.2",
         "@supabase/supabase-js": "^2.86.2",
         "axios": "^1.6.2",
-        "discord-html-transcripts": "^3.2.0",
         "discord-logs": "^2.2.1",
         "discord.js": "^14.14.1",
         "dotenv": "^16.3.1",
