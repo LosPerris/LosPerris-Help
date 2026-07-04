@@ -156,4 +156,13 @@ alter table public.temp_voice_channels disable row level security;
 alter table public.transcripts disable row level security;
 alter table public.ticket_archives disable row level security;
 
+-- ==========================================
+-- 4. PERMISOS (Grants)
+-- ==========================================
+-- Si usas la clave 'anon', necesitas que tenga permisos sobre las tablas.
+-- Esto soluciona los errores de 'permission denied'.
+
+GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role;
+
 -- ¡LISTO! Ejecuta esto y tu base de datos estará configurada con el nuevo diseño sin bloqueos de permisos.
