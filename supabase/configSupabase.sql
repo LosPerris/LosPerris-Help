@@ -140,19 +140,20 @@ create table if not exists public.ticket_archives (
 -- ==========================================
 -- 3. SEGURIDAD (Row Level Security)
 -- ==========================================
--- Esto protege las tablas para que solo el bot (usando la service_role key) pueda acceder.
+-- Por defecto se desactiva RLS para que el bot pueda acceder a todas las tablas
+-- incluso si estás usando la clave 'anon' pública en lugar de la 'service_role'.
 
-alter table public.guilds enable row level security;
-alter table public.users enable row level security;
-alter table public.warnings enable row level security;
-alter table public.tickets enable row level security;
-alter table public.mod_actions enable row level security;
-alter table public.giveaways enable row level security;
-alter table public.polls enable row level security;
-alter table public.temp_roles enable row level security;
-alter table public.reminders enable row level security;
-alter table public.temp_voice_channels enable row level security;
-alter table public.transcripts enable row level security;
-alter table public.ticket_archives enable row level security;
+alter table public.guilds disable row level security;
+alter table public.users disable row level security;
+alter table public.warnings disable row level security;
+alter table public.tickets disable row level security;
+alter table public.mod_actions disable row level security;
+alter table public.giveaways disable row level security;
+alter table public.polls disable row level security;
+alter table public.temp_roles disable row level security;
+alter table public.reminders disable row level security;
+alter table public.temp_voice_channels disable row level security;
+alter table public.transcripts disable row level security;
+alter table public.ticket_archives disable row level security;
 
--- ¡LISTO! Ejecuta esto y tu base de datos estará configurada con el nuevo diseño.
+-- ¡LISTO! Ejecuta esto y tu base de datos estará configurada con el nuevo diseño sin bloqueos de permisos.
