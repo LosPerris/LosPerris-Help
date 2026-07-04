@@ -8,20 +8,7 @@ import { t } from '../../utils/i18n';
 import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
-    _data: slashDesc(
-        new SlashCommandBuilder()
-            .setName('banadd')
-            .addUserOption(option =>
-                slashOpt(
-                    option.setName('usuario').setRequired(true),
-                    'banadd', 'usuario'))
-            .addStringOption(option =>
-                slashOpt(
-                    option.setName('razon').setRequired(false),
-                    'banadd', 'razon'))
-            .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
-        'banadd'
-    ),
+    _data: null,
 
     async execute(interactionOrMessage: any, ...args: any[]) {
         const guildId = interactionOrMessage.guildId || 'es';

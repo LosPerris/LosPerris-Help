@@ -7,20 +7,7 @@ import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
     category: '🛡️ Moderación',
-    _data: slashDesc(
-        new SlashCommandBuilder()
-            .setName('banremove')
-            .addStringOption(option =>
-                slashOpt(
-                    option.setName('userid').setAutocomplete(true).setRequired(true),
-                    'banremove', 'userid'))
-            .addStringOption(option =>
-                slashOpt(
-                    option.setName('razon').setRequired(false),
-                    'banremove', 'razon'))
-            .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
-        'banremove'
-    ),
+    _data: null,
 
     async autocomplete(interaction: any) {
         const focusedValue = interaction.options.getFocused();

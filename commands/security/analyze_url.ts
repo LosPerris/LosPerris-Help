@@ -6,15 +6,7 @@ import { t } from '../../utils/i18n';
 import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
-    _data: slashDesc(
-        new SlashCommandBuilder()
-            .setName('analyzeurl')
-            .addStringOption(option =>
-                slashOpt(
-                    option.setName('url').setRequired(true),
-                    'analyzeurl', 'url')),
-        'analyzeurl'
-    ),
+    _data: null,
     cooldown: 10,
 
     async execute(interaction: any, client: any) {

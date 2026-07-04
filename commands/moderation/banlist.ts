@@ -6,12 +6,7 @@ import { slashDesc } from '../../utils/slashI18n';
 
 export default {
     category: '🛡️ Moderación',
-    _data: slashDesc(
-        new SlashCommandBuilder()
-            .setName('banlist')
-            .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
-        'banlist'
-    ),
+    _data: null,
 
     async execute(interaction: any, client: any) {
         const guildId = interaction.guildId || 'es';

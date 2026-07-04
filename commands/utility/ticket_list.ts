@@ -6,12 +6,7 @@ import { slashDesc } from '../../utils/slashI18n';
 
 export default {
     category: '🎫 Tickets',
-    _data: slashDesc(
-        new SlashCommandBuilder()
-            .setName('ticketlist')
-            .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
-        'ticketlist'
-    ),
+    _data: null,
 
     async execute(interaction: any, client: any) {
         const guildId = interaction.guildId || 'es';

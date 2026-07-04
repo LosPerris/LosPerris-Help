@@ -7,17 +7,7 @@ import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
     category: '🛡️ Moderación',
-    _data: slashDesc(
-        new SlashCommandBuilder()
-            .setName('configlogs')
-            .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
-            .addChannelOption(option =>
-                slashOpt(
-                    option.setName('canal').addChannelTypes(ChannelType.GuildText).setRequired(true),
-                    'configlogs', 'canal')
-            ),
-        'configlogs'
-    ),
+    _data: null,
 
     async execute(interaction: any) {
         const guildId = interaction.guildId || 'es';

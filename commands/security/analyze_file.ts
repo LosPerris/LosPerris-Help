@@ -7,15 +7,7 @@ import { t } from '../../utils/i18n';
 import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
-    _data: slashDesc(
-        new SlashCommandBuilder()
-            .setName('analyzefile')
-            .addAttachmentOption(option =>
-                slashOpt(
-                    option.setName('archivo').setRequired(true),
-                    'analyzefile', 'archivo')),
-        'analyzefile'
-    ),
+    _data: null,
 
     async execute(interaction: any, client: any) {
         const guildId = interaction.guildId || 'es';

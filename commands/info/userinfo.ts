@@ -5,15 +5,7 @@ import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
     // Datos del comando Slash
-    _data: slashDesc(
-        new SlashCommandBuilder()
-            .setName('userinfo')
-            .addUserOption(option =>
-                slashOpt(
-                    option.setName('usuario').setRequired(false),
-                    'userinfo', 'usuario')),
-        'userinfo'
-    ),
+    _data: null,
 
     // Ejecución unificada (Slash y Prefijo)
     async execute(interactionOrMessage: any, ...args: any[]) {

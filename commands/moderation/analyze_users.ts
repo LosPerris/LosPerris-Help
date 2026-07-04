@@ -6,12 +6,7 @@ import { t } from '../../utils/i18n';
 import { slashDesc } from '../../utils/slashI18n';
 
 export default {
-    _data: slashDesc(
-        new SlashCommandBuilder()
-            .setName('analyzeusers')
-            .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
-        'analyzeusers'
-    ),
+    _data: null,
 
     async execute(interaction: any, client: any) {
         const guildId = interaction.guildId;

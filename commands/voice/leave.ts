@@ -6,10 +6,7 @@ import { slashDesc } from '../../utils/slashI18n';
 
 export default {
     category: '🗣️ TTS',
-    _data: slashDesc(
-        new SlashCommandBuilder().setName('ttsleave'),
-        'ttsleave'
-    ),
+    _data: null,
 
     async execute(interaction: any) {
         const guildId = interaction.guildId || 'es';

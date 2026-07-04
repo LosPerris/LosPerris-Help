@@ -4,17 +4,7 @@ import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
     category: '❓ Información',
-    _data: slashDesc(
-        new SlashCommandBuilder()
-            .setName('roleinfo')
-            .addRoleOption(option =>
-                slashOpt(
-                    option.setName('rol').setRequired(true),
-                    'roleinfo', 'rol')
-            )
-            .setDefaultMemberPermissions(PermissionsBitField.Flags.ManageRoles),
-        'roleinfo'
-    ),
+    _data: null,
 
     async execute(interaction: ChatInputCommandInteraction) {
         const rol = interaction.options.getRole('rol') as Role;

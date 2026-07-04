@@ -6,20 +6,7 @@ import { t } from '../../utils/i18n';
 import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
-    _data: slashDesc(
-        new SlashCommandBuilder()
-            .setName('warnremove')
-            .addUserOption(option =>
-                slashOpt(
-                    option.setName('usuario').setRequired(true),
-                    'warnremove', 'usuario'))
-            .addIntegerOption(option =>
-                slashOpt(
-                    option.setName('cantidad').setRequired(false).setMinValue(1),
-                    'warnremove', 'cantidad'))
-            .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
-        'warnremove'
-    ),
+    _data: null,
 
     async execute(interactionOrMessage: any, ...args: any[]) {
         const guildId = interactionOrMessage.guildId || interactionOrMessage.guild?.id || 'es';

@@ -5,10 +5,7 @@ import { slashDesc } from '../../utils/slashI18n';
 
 export default {
     // Datos del comando Slash
-    _data: slashDesc(
-        new SlashCommandBuilder().setName('serverinfo'),
-        'serverinfo'
-    ),
+    _data: null,
 
     // Ejecución unificada (Slash y Prefijo)
     async execute(interactionOrMessage: any, ...args: any[]) {

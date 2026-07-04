@@ -7,15 +7,7 @@ import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
     category: '🎫 Tickets',
-    _data: slashDesc(
-        new SlashCommandBuilder()
-            .setName('ticketinfo')
-            .addStringOption(option =>
-                slashOpt(
-                    option.setName('ticket_id').setRequired(true).setMinLength(17).setMaxLength(20),
-                    'ticketinfo', 'ticket_id')),
-        'ticketinfo'
-    ),
+    _data: null,
 
     async execute(interaction: any) {
         const guildId = interaction.guildId || 'es';

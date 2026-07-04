@@ -6,32 +6,7 @@ import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
     category: '🎫 Tickets',
-    _data: slashDesc(
-        new SlashCommandBuilder()
-            .setName('ticketpanel')
-            .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
-            .addRoleOption(option =>
-                slashOpt(
-                    option.setName('rol_staff1').setRequired(true),
-                    'ticketpanel', 'rol_staff1'))
-            .addRoleOption(option =>
-                slashOpt(
-                    option.setName('rol_staff2').setRequired(false),
-                    'ticketpanel', 'rol_staff2'))
-            .addChannelOption(option =>
-                slashOpt(
-                    option.setName('canal_logs').setRequired(false),
-                    'ticketpanel', 'canal_logs'))
-            .addStringOption(option =>
-                slashOpt(
-                    option.setName('color_embed').setRequired(false),
-                    'ticketpanel', 'color_embed'))
-            .addBooleanOption(option =>
-                slashOpt(
-                    option.setName('pedir_valoracion').setRequired(false),
-                    'ticketpanel', 'pedir_valoracion')),
-        'ticketpanel'
-    ),
+    _data: null,
 
     async execute(interaction: any, client: any) {
         const guildId = interaction.guildId || 'es';
