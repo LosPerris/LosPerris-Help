@@ -1,54 +1,4 @@
 {
-  "banadd": {
-    "description": {
-      "es": "🔨 Banea a un usuario permanentemente del servidor",
-      "en": "🔨 Permanently ban a user from the server"
-    },
-    "options": {
-      "usuario": {
-        "description": {
-          "es": "Usuario a banear",
-          "en": "User to ban"
-        },
-        "$label": "usuario"
-      },
-      "razon": {
-        "description": {
-          "es": "Razón del ban",
-          "en": "Reason for the ban"
-        },
-        "$label": "razon"
-      }
-    }
-  },
-  "banremove": {
-    "description": {
-      "es": "🔓 Desbanea a un usuario previamente baneado",
-      "en": "🔓 Unban a previously banned user"
-    },
-    "options": {
-      "userid": {
-        "description": {
-          "es": "ID del usuario a desbanear",
-          "en": "ID of the user to unban"
-        },
-        "$label": "userid"
-      },
-      "razon": {
-        "description": {
-          "es": "Razón del desbaneo",
-          "en": "Reason for the unban"
-        },
-        "$label": "razon"
-      }
-    }
-  },
-  "banlist": {
-    "description": {
-      "es": "📜 Muestra la lista de usuarios baneados",
-      "en": "📜 Show the list of banned users"
-    }
-  },
   "kick": {
     "description": {
       "es": "👢 Expulsa a un usuario del servidor",
@@ -68,65 +18,6 @@
           "en": "Reason for the kick"
         },
         "$label": "motivo"
-      }
-    }
-  },
-  "warnadd": {
-    "description": {
-      "es": "⚠️ Advierte a un usuario por romper una regla",
-      "en": "⚠️ Warn a user for breaking a rule"
-    },
-    "options": {
-      "usuario": {
-        "description": {
-          "es": "Usuario a advertir",
-          "en": "User to warn"
-        },
-        "$label": "usuario"
-      },
-      "motivo": {
-        "description": {
-          "es": "Motivo de la advertencia",
-          "en": "Reason for the warning"
-        },
-        "$label": "motivo"
-      }
-    }
-  },
-  "warnremove": {
-    "description": {
-      "es": "🩹 Quita una advertencia a un usuario",
-      "en": "🩹 Remove a warning from a user"
-    },
-    "options": {
-      "usuario": {
-        "description": {
-          "es": "Usuario al que se le quitarán advertencias",
-          "en": "User to remove warnings from"
-        },
-        "$label": "usuario"
-      },
-      "cantidad": {
-        "description": {
-          "es": "Cantidad de advertencias a quitar (por defecto 1)",
-          "en": "Number of warnings to remove (default 1)"
-        },
-        "$label": "cantidad"
-      }
-    }
-  },
-  "warncheck": {
-    "description": {
-      "es": "📋 Revisa el historial de advertencias de un usuario",
-      "en": "📋 Review a user's warning history"
-    },
-    "options": {
-      "usuario": {
-        "description": {
-          "es": "Usuario para revisar las advertencias",
-          "en": "User to check warnings for"
-        },
-        "$label": "usuario"
       }
     }
   },
@@ -228,42 +119,6 @@
           "en": "Duration (e.g. 10m, 1h, 7d)"
         },
         "$label": "duracion"
-      }
-    }
-  },
-  "analyzeusers": {
-    "description": {
-      "es": "🔍 Busca cuentas sospechosas (bots o alts)",
-      "en": "🔍 Search for suspicious accounts (bots or alts)"
-    }
-  },
-  "configlogs": {
-    "description": {
-      "es": "📝 Configura el canal de registros (logs)",
-      "en": "📝 Configure the logs channel"
-    },
-    "options": {
-      "canal": {
-        "description": {
-          "es": "El canal de texto para los logs",
-          "en": "The text channel for logs"
-        },
-        "$label": "canal"
-      }
-    }
-  },
-  "configconfessions": {
-    "description": {
-      "es": "⚙️ Configura el canal para enviar las confesiones",
-      "en": "⚙️ Configure the channel for confessions"
-    },
-    "options": {
-      "canal": {
-        "description": {
-          "es": "El canal de texto para las confesiones",
-          "en": "The text channel for confessions"
-        },
-        "$label": "canal"
       }
     }
   },
@@ -386,42 +241,6 @@
       }
     }
   },
-  "serverinfo": {
-    "description": {
-      "es": "🖥️ Muestra estadísticas e información de este servidor",
-      "en": "🖥️ Shows statistics and information about this server"
-    }
-  },
-  "userinfo": {
-    "description": {
-      "es": "👤 Muestra información detallada de un usuario",
-      "en": "👤 Shows detailed information about a user"
-    },
-    "options": {
-      "usuario": {
-        "description": {
-          "es": "Usuario para ver su información (opcional)",
-          "en": "User to view info for (optional)"
-        },
-        "$label": "usuario"
-      }
-    }
-  },
-  "roleinfo": {
-    "description": {
-      "es": "🎭 Muestra información detallada sobre un rol",
-      "en": "🎭 Shows detailed information about a role"
-    },
-    "options": {
-      "rol": {
-        "description": {
-          "es": "El rol del que quieres ver información",
-          "en": "The role you want to view information about"
-        },
-        "$label": "rol"
-      }
-    }
-  },
   "cat": {
     "description": {
       "es": "😺 Muestra una foto aleatoria de un gato",
@@ -497,36 +316,6 @@
           "en": "The user you want to kiss"
         },
         "$label": "usuario"
-      }
-    }
-  },
-  "analyzeurl": {
-    "description": {
-      "es": "🔗 Analiza un enlace web malicioso",
-      "en": "🔗 Analyze a potentially malicious web link"
-    },
-    "options": {
-      "url": {
-        "description": {
-          "es": "La URL a analizar (ej. https://losperris.dev)",
-          "en": "The URL to analyze (e.g. https://example.com)"
-        },
-        "$label": "url"
-      }
-    }
-  },
-  "analyzefile": {
-    "description": {
-      "es": "🛡️ Analiza un archivo en busca de virus",
-      "en": "🛡️ Scan a file for viruses"
-    },
-    "options": {
-      "archivo": {
-        "description": {
-          "es": "Archivo a analizar",
-          "en": "File to analyze"
-        },
-        "$label": "archivo"
       }
     }
   },
@@ -687,82 +476,6 @@
       }
     }
   },
-  "ticketpanel": {
-    "description": {
-      "es": "🎫 Crea un panel interactivo para abrir tickets",
-      "en": "🎫 Create an interactive panel to open tickets"
-    },
-    "options": {
-      "rol_staff1": {
-        "description": {
-          "es": "Rol principal del staff",
-          "en": "Primary staff role"
-        },
-        "$label": "rol_staff1"
-      },
-      "rol_staff2": {
-        "description": {
-          "es": "Rol secundario del staff (opcional)",
-          "en": "Secondary staff role (optional)"
-        },
-        "$label": "rol_staff2"
-      },
-      "canal_logs": {
-        "description": {
-          "es": "Canal de logs",
-          "en": "Logs channel"
-        },
-        "$label": "canal_logs"
-      },
-      "color_embed": {
-        "description": {
-          "es": "Color del embed (Hex, ej: #2ecc71)",
-          "en": "Embed color (hex, e.g. #2ecc71)"
-        },
-        "$label": "color_embed"
-      },
-      "pedir_valoracion": {
-        "description": {
-          "es": "¿Enviar menú de valoración de 5 estrellas por DM al cerrar?",
-          "en": "Send a 5-star rating menu via DM when closing?"
-        },
-        "$label": "pedir_valoracion"
-      }
-    }
-  },
-  "ticketlist": {
-    "description": {
-      "es": "📋 Lista todos los paneles de tickets activos",
-      "en": "📋 List all active ticket panels"
-    }
-  },
-  "ticketinfo": {
-    "description": {
-      "es": "🔍 Consulta toda la información de un ticket por su Ticket ID",
-      "en": "🔍 Look up all ticket information by Ticket ID"
-    },
-    "options": {
-      "ticket_id": {
-        "description": {
-          "es": "Ticket ID (el número del pie del log, ej: 1277447981343813640)",
-          "en": "Ticket ID (the number in the log footer, e.g. 1277447981343813640)"
-        },
-        "$label": "ticket_id"
-      }
-    }
-  },
-  "ttsjoin": {
-    "description": {
-      "es": "Conéctame a voz para leer el chat (TTS)",
-      "en": "Join a voice channel and read chat messages aloud (TTS)"
-    }
-  },
-  "ttsleave": {
-    "description": {
-      "es": "Desconéctame de voz y detén la lectura",
-      "en": "Disconnect from voice and stop TTS reading"
-    }
-  },
   "tts": {
     "description": {
       "es": "Configura tu perfil personal de Texto a Voz",
@@ -800,6 +513,26 @@
           }
         },
         "$label": "nickname"
+      },
+      "join": {
+        "description": {
+          "es": "Conéctame a voz para leer el chat (TTS)",
+          "en": "Join a voice channel and read chat messages aloud (TTS)"
+        },
+        "label": {
+          "es": "join",
+          "en": "join"
+        }
+      },
+      "leave": {
+        "description": {
+          "es": "Desconéctame de voz y detén la lectura",
+          "en": "Disconnect from voice and stop TTS reading"
+        },
+        "label": {
+          "es": "leave",
+          "en": "leave"
+        }
       }
     }
   },
@@ -1007,6 +740,397 @@
     "reroll": {
       "es": "repetir",
       "en": "reroll"
+    }
+  },
+  "ban": {
+    "description": {
+      "es": "Comandos de ban",
+      "en": "ban commands"
+    },
+    "subcommands": {
+      "add": {
+        "description": {
+          "es": "🔨 Banea a un usuario permanentemente del servidor",
+          "en": "🔨 Permanently ban a user from the server"
+        },
+        "options": {
+          "usuario": {
+            "description": {
+              "es": "Usuario a banear",
+              "en": "User to ban"
+            },
+            "$label": "usuario"
+          },
+          "razon": {
+            "description": {
+              "es": "Razón del ban",
+              "en": "Reason for the ban"
+            },
+            "$label": "razon"
+          }
+        },
+        "label": {
+          "es": "add",
+          "en": "add"
+        }
+      },
+      "remove": {
+        "description": {
+          "es": "🔓 Desbanea a un usuario previamente baneado",
+          "en": "🔓 Unban a previously banned user"
+        },
+        "options": {
+          "userid": {
+            "description": {
+              "es": "ID del usuario a desbanear",
+              "en": "ID of the user to unban"
+            },
+            "$label": "userid"
+          },
+          "razon": {
+            "description": {
+              "es": "Razón del desbaneo",
+              "en": "Reason for the unban"
+            },
+            "$label": "razon"
+          }
+        },
+        "label": {
+          "es": "remove",
+          "en": "remove"
+        }
+      },
+      "list": {
+        "description": {
+          "es": "📜 Muestra la lista de usuarios baneados",
+          "en": "📜 Show the list of banned users"
+        },
+        "label": {
+          "es": "list",
+          "en": "list"
+        }
+      }
+    }
+  },
+  "warn": {
+    "description": {
+      "es": "Comandos de warn",
+      "en": "warn commands"
+    },
+    "subcommands": {
+      "add": {
+        "description": {
+          "es": "⚠️ Advierte a un usuario por romper una regla",
+          "en": "⚠️ Warn a user for breaking a rule"
+        },
+        "options": {
+          "usuario": {
+            "description": {
+              "es": "Usuario a advertir",
+              "en": "User to warn"
+            },
+            "$label": "usuario"
+          },
+          "motivo": {
+            "description": {
+              "es": "Motivo de la advertencia",
+              "en": "Reason for the warning"
+            },
+            "$label": "motivo"
+          }
+        },
+        "label": {
+          "es": "add",
+          "en": "add"
+        }
+      },
+      "remove": {
+        "description": {
+          "es": "🩹 Quita una advertencia a un usuario",
+          "en": "🩹 Remove a warning from a user"
+        },
+        "options": {
+          "usuario": {
+            "description": {
+              "es": "Usuario al que se le quitarán advertencias",
+              "en": "User to remove warnings from"
+            },
+            "$label": "usuario"
+          },
+          "cantidad": {
+            "description": {
+              "es": "Cantidad de advertencias a quitar (por defecto 1)",
+              "en": "Number of warnings to remove (default 1)"
+            },
+            "$label": "cantidad"
+          }
+        },
+        "label": {
+          "es": "remove",
+          "en": "remove"
+        }
+      },
+      "check": {
+        "description": {
+          "es": "📋 Revisa el historial de advertencias de un usuario",
+          "en": "📋 Review a user's warning history"
+        },
+        "options": {
+          "usuario": {
+            "description": {
+              "es": "Usuario para revisar las advertencias",
+              "en": "User to check warnings for"
+            },
+            "$label": "usuario"
+          }
+        },
+        "label": {
+          "es": "check",
+          "en": "check"
+        }
+      }
+    }
+  },
+  "info": {
+    "description": {
+      "es": "Comandos de info",
+      "en": "info commands"
+    },
+    "subcommands": {
+      "server": {
+        "description": {
+          "es": "🖥️ Muestra estadísticas e información de este servidor",
+          "en": "🖥️ Shows statistics and information about this server"
+        },
+        "label": {
+          "es": "server",
+          "en": "server"
+        }
+      },
+      "user": {
+        "description": {
+          "es": "👤 Muestra información detallada de un usuario",
+          "en": "👤 Shows detailed information about a user"
+        },
+        "options": {
+          "usuario": {
+            "description": {
+              "es": "Usuario para ver su información (opcional)",
+              "en": "User to view info for (optional)"
+            },
+            "$label": "usuario"
+          }
+        },
+        "label": {
+          "es": "user",
+          "en": "user"
+        }
+      },
+      "role": {
+        "description": {
+          "es": "🎭 Muestra información detallada sobre un rol",
+          "en": "🎭 Shows detailed information about a role"
+        },
+        "options": {
+          "rol": {
+            "description": {
+              "es": "El rol del que quieres ver información",
+              "en": "The role you want to view information about"
+            },
+            "$label": "rol"
+          }
+        },
+        "label": {
+          "es": "role",
+          "en": "role"
+        }
+      }
+    }
+  },
+  "config": {
+    "description": {
+      "es": "Comandos de config",
+      "en": "config commands"
+    },
+    "subcommands": {
+      "logs": {
+        "description": {
+          "es": "📝 Configura el canal de registros (logs)",
+          "en": "📝 Configure the logs channel"
+        },
+        "options": {
+          "canal": {
+            "description": {
+              "es": "El canal de texto para los logs",
+              "en": "The text channel for logs"
+            },
+            "$label": "canal"
+          }
+        },
+        "label": {
+          "es": "logs",
+          "en": "logs"
+        }
+      },
+      "confessions": {
+        "description": {
+          "es": "⚙️ Configura el canal para enviar las confesiones",
+          "en": "⚙️ Configure the channel for confessions"
+        },
+        "options": {
+          "canal": {
+            "description": {
+              "es": "El canal de texto para las confesiones",
+              "en": "The text channel for confessions"
+            },
+            "$label": "canal"
+          }
+        },
+        "label": {
+          "es": "confessions",
+          "en": "confessions"
+        }
+      }
+    }
+  },
+  "analyze": {
+    "description": {
+      "es": "Comandos de analyze",
+      "en": "analyze commands"
+    },
+    "subcommands": {
+      "users": {
+        "description": {
+          "es": "🔍 Busca cuentas sospechosas (bots o alts)",
+          "en": "🔍 Search for suspicious accounts (bots or alts)"
+        },
+        "label": {
+          "es": "users",
+          "en": "users"
+        }
+      },
+      "url": {
+        "description": {
+          "es": "🔗 Analiza un enlace web malicioso",
+          "en": "🔗 Analyze a potentially malicious web link"
+        },
+        "options": {
+          "url": {
+            "description": {
+              "es": "La URL a analizar (ej. https://losperris.dev)",
+              "en": "The URL to analyze (e.g. https://example.com)"
+            },
+            "$label": "url"
+          }
+        },
+        "label": {
+          "es": "url",
+          "en": "url"
+        }
+      },
+      "file": {
+        "description": {
+          "es": "🛡️ Analiza un archivo en busca de virus",
+          "en": "🛡️ Scan a file for viruses"
+        },
+        "options": {
+          "archivo": {
+            "description": {
+              "es": "Archivo a analizar",
+              "en": "File to analyze"
+            },
+            "$label": "archivo"
+          }
+        },
+        "label": {
+          "es": "file",
+          "en": "file"
+        }
+      }
+    }
+  },
+  "ticket": {
+    "description": {
+      "es": "Comandos de ticket",
+      "en": "ticket commands"
+    },
+    "subcommands": {
+      "panel": {
+        "description": {
+          "es": "🎫 Crea un panel interactivo para abrir tickets",
+          "en": "🎫 Create an interactive panel to open tickets"
+        },
+        "options": {
+          "rol_staff1": {
+            "description": {
+              "es": "Rol principal del staff",
+              "en": "Primary staff role"
+            },
+            "$label": "rol_staff1"
+          },
+          "rol_staff2": {
+            "description": {
+              "es": "Rol secundario del staff (opcional)",
+              "en": "Secondary staff role (optional)"
+            },
+            "$label": "rol_staff2"
+          },
+          "canal_logs": {
+            "description": {
+              "es": "Canal de logs",
+              "en": "Logs channel"
+            },
+            "$label": "canal_logs"
+          },
+          "color_embed": {
+            "description": {
+              "es": "Color del embed (Hex, ej: #2ecc71)",
+              "en": "Embed color (hex, e.g. #2ecc71)"
+            },
+            "$label": "color_embed"
+          },
+          "pedir_valoracion": {
+            "description": {
+              "es": "¿Enviar menú de valoración de 5 estrellas por DM al cerrar?",
+              "en": "Send a 5-star rating menu via DM when closing?"
+            },
+            "$label": "pedir_valoracion"
+          }
+        },
+        "label": {
+          "es": "panel",
+          "en": "panel"
+        }
+      },
+      "list": {
+        "description": {
+          "es": "📋 Lista todos los paneles de tickets activos",
+          "en": "📋 List all active ticket panels"
+        },
+        "label": {
+          "es": "list",
+          "en": "list"
+        }
+      },
+      "info": {
+        "description": {
+          "es": "🔍 Consulta toda la información de un ticket por su Ticket ID",
+          "en": "🔍 Look up all ticket information by Ticket ID"
+        },
+        "options": {
+          "ticket_id": {
+            "description": {
+              "es": "Ticket ID (el número del pie del log, ej: 1277447981343813640)",
+              "en": "Ticket ID (the number in the log footer, e.g. 1277447981343813640)"
+            },
+            "$label": "ticket_id"
+          }
+        },
+        "label": {
+          "es": "info",
+          "en": "info"
+        }
+      }
     }
   }
 }

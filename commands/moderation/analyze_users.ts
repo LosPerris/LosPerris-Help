@@ -6,7 +6,7 @@ import { t } from '../../utils/i18n';
 import { slashDesc } from '../../utils/slashI18n';
 
 export default {
-    data: slashDesc(
+    _data: slashDesc(
         new SlashCommandBuilder()
             .setName('analyzeusers')
             .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),

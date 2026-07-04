@@ -6,7 +6,7 @@ import { slashDesc, slashSubName, slashSubDesc, slashSubOpt } from '../../utils/
 
 export default {
     category: '🗣️ TTS',
-    data: slashDesc(
+    _data: slashDesc(
         new SlashCommandBuilder()
             .setName('tts')
             .addSubcommand(subcommand =>

@@ -8,7 +8,7 @@ import { t } from '../../utils/i18n';
 import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
-    data: slashDesc(
+    _data: slashDesc(
         new SlashCommandBuilder()
             .setName('warnadd')
             .addUserOption(option =>

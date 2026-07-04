@@ -6,7 +6,7 @@ import { slashDesc } from '../../utils/slashI18n';
 
 export default {
     category: '🗣️ TTS',
-    data: slashDesc(
+    _data: slashDesc(
         new SlashCommandBuilder().setName('ttsleave'),
         'ttsleave'
     ),

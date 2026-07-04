@@ -5,7 +5,7 @@ import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
     // Datos del comando Slash
-    data: slashDesc(
+    _data: slashDesc(
         new SlashCommandBuilder()
             .setName('userinfo')
             .addUserOption(option =>

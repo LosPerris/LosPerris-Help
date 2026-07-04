@@ -7,7 +7,7 @@ import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
     category: '🛡️ Moderación',
-    data: slashDesc(
+    _data: slashDesc(
         new SlashCommandBuilder()
             .setName('banremove')
             .addStringOption(option =>

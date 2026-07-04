@@ -357,7 +357,7 @@
       "errGeneric": "❌ An error occurred while translating. Make sure you use a valid language code (e.g. `en`, `es`, `fr`)."
     },
     "ticket_panel": {
-      "errLimit": "❌ You've reached the maximum of **3 active ticket panels** on this server. Delete old panel messages using `/ticketlist` to free up space.",
+      "errLimit": "❌ You've reached the maximum of **3 active ticket panels** on this server. Delete old panel messages using `/ticket list` to free up space.",
       "errInvalidColor": "❌ Invalid color. Use HEX format (e.g. #2ecc71).",
       "title": "🎫 Ticket System",
       "desc": "Welcome to the support panel for {{guild}}!\n\nClick the button below if you'd like to talk to the support team.",
@@ -464,7 +464,7 @@
     },
     "voice_join": {
       "successTitle": "🎙️ Connected and Listening",
-      "successDesc": "{{message}}\n\nThe bot will read aloud all messages sent in <#{{textChannel}}>.\n\nTo stop this, use the `/ttsleave` command."
+      "successDesc": "{{message}}\n\nThe bot will read aloud all messages sent in <#{{textChannel}}>.\n\nTo stop this, use the `/tts leave` command."
     },
     "voice_leave": {
       "errNotActive": "❌ The bot is not actively reading messages on this server.",
@@ -590,7 +590,7 @@
   },
   "tts": {
     "inactivityTitle": "💤 Inactivity Detected",
-    "inactivityDesc": "I have disconnected from the voice channel because I haven't received any messages in the last **5 minutes**.\nUse the `/ttsjoin` command to reconnect me and start reading again.",
+    "inactivityDesc": "I have disconnected from the voice channel because I haven't received any messages in the last **5 minutes**.\nUse the `/tts join` command to reconnect me and start reading again.",
     "alreadyConnected": "The bot is already connected and reading messages.",
     "missingConfig": "❌ **Channels are not configured.** An administrator must use `/ttsadmin text` and `/ttsadmin voice` first.",
     "invalidVoiceChannel": "The configured voice channel no longer exists or is invalid.",

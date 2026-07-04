@@ -4,7 +4,7 @@ import { slashDesc, slashOpt } from '../../utils/slashI18n';
 
 export default {
     category: '❓ Información',
-    data: slashDesc(
+    _data: slashDesc(
         new SlashCommandBuilder()
             .setName('roleinfo')
             .addRoleOption(option =>
