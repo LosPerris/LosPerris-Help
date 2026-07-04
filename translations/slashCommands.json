@@ -368,9 +368,10 @@
             "$label": "voice"
           }
         },
+        "$label": "voice",
         "label": {
-          "es": "voice",
-          "en": "voice"
+          "en": "voice",
+          "es": "voz"
         }
       },
       "nickname": {
@@ -387,9 +388,10 @@
             "$label": "nickname"
           }
         },
+        "$label": "nickname",
         "label": {
-          "es": "nickname",
-          "en": "nickname"
+          "en": "nickname",
+          "es": "apodo"
         }
       },
       "join": {
@@ -398,7 +400,7 @@
           "en": "Join a voice channel and read chat messages aloud (TTS)"
         },
         "label": {
-          "es": "join",
+          "es": "entrar",
           "en": "join"
         }
       },
@@ -408,7 +410,7 @@
           "en": "Disconnect from voice and stop TTS reading"
         },
         "label": {
-          "es": "leave",
+          "es": "salir",
           "en": "leave"
         }
       }
@@ -434,10 +436,7 @@
             "$label": "channel"
           }
         },
-        "label": {
-          "es": "text",
-          "en": "text"
-        }
+        "$label": "texto"
       },
       "voice": {
         "description": {
@@ -453,10 +452,7 @@
             "$label": "channel"
           }
         },
-        "label": {
-          "es": "voice",
-          "en": "voice"
-        }
+        "$label": "voice"
       }
     }
   },
