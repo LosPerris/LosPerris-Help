@@ -86,9 +86,6 @@ export const handleModal = async (interaction: ModalSubmitInteraction) => {
 
     try {
         await confessionChannel.send({ embeds: [embed] });
-        
-        // Guardar en el historial
-        await db.addConfessionHistory(guildId, interaction.user.id, confessionText, isAnonymous);
 
         const successEmbed = new EmbedBuilder()
             .setDescription(await t(guildId, 'confessions.successSent'))

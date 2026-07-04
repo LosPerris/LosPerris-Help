@@ -10,14 +10,28 @@ if (!supabaseConfig.isValid()) {
 class DatabaseManager {
     public supabase: SupabaseClient;
     private configCache: Map<string, { value: any, expires: number }> = new Map();
+    private userCache: Map<string, { value: any, expires: number }> = new Map();
 
     constructor() {
         this.supabase = createClient(supabaseConfig.url, supabaseConfig.key);
         console.log('✅ Supabase initialized');
     }
 
+    private async ensureGuild(guildId: string) {
+        // Upsert guild to avoid foreign key constraints errors
+        await this.supabase.from('guilds').upsert({ id: guildId }, { onConflict: 'id', ignoreDuplicates: true });
+    }
+
+    private async ensureUser(userId: string) {
+        // Upsert user to avoid foreign key constraints errors
+        await this.supabase.from('users').upsert({ id: userId }, { onConflict: 'id', ignoreDuplicates: true });
+    }
+
     // Warning methods (Async)
     async addWarning(userId: string, guildId: string, moderatorId: string, reason: string) {
+        await this.ensureGuild(guildId);
+        await this.ensureUser(userId);
+        
         const { data, error } = await this.supabase
             .from('warnings')
             .insert({
@@ -81,31 +95,51 @@ class DatabaseManager {
 
     // User data methods (Async)
     async setUserData(userId: string, guildId: string, key: string, value: any) {
-        const { error } = await this.supabase
-            .from('user_data')
-            .upsert({ user_id: userId, guild_id: guildId, data_key: key, data_value: value });
+        await this.ensureUser(userId);
+        
+        // Construct unique key per guild for user setting to keep old behavior
+        const compoundKey = `${guildId}_${key}`;
 
+        const { data } = await this.supabase.from('users').select('settings').eq('id', userId).single();
+        const settings = data?.settings || {};
+        settings[compoundKey] = value;
+        
+        const { error } = await this.supabase.from('users').upsert({ id: userId, settings: settings });
         if (error) console.error('Error setting user data:', error);
+        else this.userCache.set(`${userId}_${compoundKey}`, { value, expires: Date.now() + config.CACHE_TTL });
     }
 
     async getUserData(userId: string, guildId: string, key: string): Promise<any> {
+        const compoundKey = `${guildId}_${key}`;
+        const cacheKey = `${userId}_${compoundKey}`;
+        const cached = this.userCache.get(cacheKey);
+        
+        if (cached && cached.expires > Date.now()) {
+            return cached.value;
+        }
+
         const { data, error } = await this.supabase
-            .from('user_data')
-            .select('data_value')
-            .eq('user_id', userId)
-            .eq('guild_id', guildId)
-            .eq('data_key', key)
+            .from('users')
+            .select('settings')
+            .eq('id', userId)
             .single();
 
-        if (error) return null;
-        return data ? data.data_value : null;
+        if (error || !data) return null;
+        
+        const value = data.settings && data.settings[compoundKey] !== undefined ? data.settings[compoundKey] : null;
+        this.userCache.set(cacheKey, { value, expires: Date.now() + config.CACHE_TTL });
+        return value;
     }
 
     // Guild config methods (Async)
     async setGuildConfig(guildId: string, key: string, value: any) {
-        const { error } = await this.supabase
-            .from('guild_config')
-            .upsert({ guild_id: guildId, config_key: key, config_value: value });
+        await this.ensureGuild(guildId);
+        
+        const { data } = await this.supabase.from('guilds').select('settings').eq('id', guildId).single();
+        const settings = data?.settings || {};
+        settings[key] = value;
+        
+        const { error } = await this.supabase.from('guilds').upsert({ id: guildId, settings: settings });
 
         if (error) {
             console.error('Error setting guild config:', error);
@@ -123,63 +157,72 @@ class DatabaseManager {
         }
 
         const { data, error } = await this.supabase
-            .from('guild_config')
-            .select('config_value')
-            .eq('guild_id', guildId)
-            .eq('config_key', key)
+            .from('guilds')
+            .select('settings')
+            .eq('id', guildId)
             .single();
 
-        if (error) return null;
+        if (error || !data) return null;
         
-        const value = data ? data.config_value : null;
+        const value = data.settings && data.settings[key] !== undefined ? data.settings[key] : null;
         this.configCache.set(cacheKey, { value, expires: Date.now() + config.CACHE_TTL });
         return value;
     }
 
     async countGuildConfigsByPrefix(guildId: string, prefix: string): Promise<number> {
-        const { count, error } = await this.supabase
-            .from('guild_config')
-            .select('*', { count: 'exact', head: true })
-            .eq('guild_id', guildId)
-            .like('config_key', `${prefix}%`);
+        const { data, error } = await this.supabase
+            .from('guilds')
+            .select('settings')
+            .eq('id', guildId)
+            .single();
 
-        if (error) {
-            console.error('Error counting guild configs:', error);
-            return 0;
+        if (error || !data || !data.settings) return 0;
+        
+        let count = 0;
+        for (const k in data.settings) {
+            if (k.startsWith(prefix)) count++;
         }
-        return count || 0;
+        return count;
     }
 
     async getGuildConfigsByPrefix(guildId: string, prefix: string): Promise<any[]> {
         const { data, error } = await this.supabase
-            .from('guild_config')
-            .select('*')
-            .eq('guild_id', guildId)
-            .like('config_key', `${prefix}%`);
+            .from('guilds')
+            .select('settings')
+            .eq('id', guildId)
+            .single();
 
-        if (error) {
-            console.error('Error getting guild configs by prefix:', error);
-            return [];
+        if (error || !data || !data.settings) return [];
+        
+        let results = [];
+        for (const k in data.settings) {
+            if (k.startsWith(prefix)) {
+                // simulate EAV response format
+                results.push({ guild_id: guildId, config_key: k, config_value: data.settings[k] });
+            }
         }
-        return data || [];
+        return results;
     }
 
     async deleteGuildConfig(guildId: string, key: string) {
-        const { error } = await this.supabase
-            .from('guild_config')
-            .delete()
-            .eq('guild_id', guildId)
-            .eq('config_key', key);
-
-        if (error) {
-            console.error('Error deleting guild config:', error);
-        } else {
-            this.configCache.delete(`${guildId}_${key}`);
+        await this.ensureGuild(guildId);
+        const { data } = await this.supabase.from('guilds').select('settings').eq('id', guildId).single();
+        if (data && data.settings && data.settings[key] !== undefined) {
+            delete data.settings[key];
+            const { error } = await this.supabase.from('guilds').upsert({ id: guildId, settings: data.settings });
+            if (error) {
+                console.error('Error deleting guild config:', error);
+            } else {
+                this.configCache.delete(`${guildId}_${key}`);
+            }
         }
     }
 
     // Ticket methods (Async)
     async createTicket(userId: string, guildId: string, channelId: string) {
+        await this.ensureGuild(guildId);
+        await this.ensureUser(userId);
+        
         const { error } = await this.supabase
             .from('tickets')
             .insert({
@@ -232,14 +275,81 @@ class DatabaseManager {
     async closeTicket(ticketId: string) {
         const { error } = await this.supabase
             .from('tickets')
-            .update({ status: 'closed', closed_at: Date.now() })
+            .delete()
             .eq('ticket_id', ticketId);
 
         if (error) console.error('Error closing ticket:', error);
     }
 
+    // Ticket Archive methods (Async)
+    async saveTicketArchive(guildId: string, archiveData: any) {
+        await this.ensureGuild(guildId);
+        if (archiveData.ownerId) {
+            await this.ensureUser(archiveData.ownerId);
+        }
+
+        const { error } = await this.supabase
+            .from('ticket_archives')
+            .upsert({
+                channel_id: archiveData.channelId,
+                guild_id: guildId,
+                channel_name: archiveData.channelName,
+                subject: archiveData.subject,
+                owner_id: archiveData.ownerId,
+                claimed_by_id: archiveData.claimedById,
+                closed_by_id: archiveData.closedById,
+                closed_by_is_owner: archiveData.closedByIsOwner,
+                close_reason: archiveData.closeReason,
+                open_time: archiveData.openTime,
+                close_time: archiveData.closeTime,
+                rating: archiveData.rating,
+                status: archiveData.status
+            });
+
+        if (error) console.error('Error saving ticket archive:', error);
+    }
+
+    async getTicketArchive(guildId: string, channelId: string): Promise<any> {
+        const { data, error } = await this.supabase
+            .from('ticket_archives')
+            .select('*')
+            .eq('guild_id', guildId)
+            .eq('channel_id', channelId)
+            .single();
+
+        if (error || !data) return null;
+
+        return {
+            channelId: data.channel_id,
+            channelName: data.channel_name,
+            subject: data.subject,
+            ownerId: data.owner_id,
+            claimedById: data.claimed_by_id,
+            closedById: data.closed_by_id,
+            closedByIsOwner: data.closed_by_is_owner,
+            closeReason: data.close_reason,
+            openTime: data.open_time,
+            closeTime: data.close_time,
+            rating: data.rating,
+            status: data.status
+        };
+    }
+
+    async updateTicketArchiveRating(guildId: string, channelId: string, rating: number) {
+        const { error } = await this.supabase
+            .from('ticket_archives')
+            .update({ rating: rating })
+            .eq('guild_id', guildId)
+            .eq('channel_id', channelId);
+
+        if (error) console.error('Error updating ticket archive rating:', error);
+    }
+
     // Mod action methods (Async)
     async addModAction(type: string, guildId: string, userId: string, moderatorId: string, reason: string) {
+        await this.ensureGuild(guildId);
+        await this.ensureUser(userId);
+        
         const { error } = await this.supabase
             .from('mod_actions')
             .insert({
@@ -256,6 +366,7 @@ class DatabaseManager {
 
     // Giveaway methods (Async)
     async createGiveaway(data: any): Promise<boolean> {
+        if (data.guild_id) await this.ensureGuild(data.guild_id);
         const { error } = await this.supabase
             .from('giveaways')
             .insert(data);
@@ -359,6 +470,7 @@ class DatabaseManager {
 
     // Poll methods (Async)
     async createPoll(data: any): Promise<boolean> {
+        if (data.guild_id) await this.ensureGuild(data.guild_id);
         const { error } = await this.supabase.from('polls').insert(data);
         if (error) console.error('Error creating poll:', error);
         return !error;
@@ -380,28 +492,23 @@ class DatabaseManager {
 
         let voters = poll.voters || {};
         if (Array.isArray(voters)) {
-            // Migrar sobre la marcha si es un array viejo
             voters = {};
         }
 
         let action = 'voted';
 
         if (voters[userId] === optionIndex) {
-            // Mismo voto: quitar
             delete voters[userId];
             action = 'removed';
         } else {
-            // Cambiar o añadir
             if (voters[userId] !== undefined) action = 'changed';
             voters[userId] = optionIndex;
         }
 
         let options = poll.options || [];
         
-        // Reset votes
         options.forEach((opt: any) => opt.votes = 0);
         
-        // Recalculate
         for (const uid in voters) {
             const optIdx = voters[uid];
             if (options[optIdx]) {
@@ -460,23 +567,11 @@ class DatabaseManager {
         if (error) console.error('Error ending poll:', error);
     }
 
-    // Confession methods (Async)
-    async addConfessionHistory(guildId: string, userId: string, text: string, isAnonymous: boolean) {
-        const { error } = await this.supabase
-            .from('confessions_history')
-            .insert({
-                guild_id: guildId,
-                user_id: userId,
-                confession_text: text,
-                is_anonymous: isAnonymous,
-                timestamp: Date.now()
-            });
-
-        if (error) console.error('Error saving confession history:', error);
-    }
-
     // --- Temp Roles ---
     async addTempRole(guildId: string, userId: string, roleId: string, expiresAt: number) {
+        await this.ensureGuild(guildId);
+        await this.ensureUser(userId);
+        
         const { error } = await this.supabase
             .from('temp_roles')
             .insert({ guild_id: guildId, user_id: userId, role_id: roleId, expires_at: expiresAt });
@@ -502,6 +597,9 @@ class DatabaseManager {
 
     // --- Reminders ---
     async addReminder(userId: string, guildId: string, channelId: string, message: string, remindAt: number) {
+        await this.ensureGuild(guildId);
+        await this.ensureUser(userId);
+        
         const { error } = await this.supabase
             .from('reminders')
             .insert({ user_id: userId, guild_id: guildId, channel_id: channelId, message, remind_at: remindAt });
@@ -539,6 +637,9 @@ class DatabaseManager {
 
     // --- Temp Voice Channels ---
     async addTempVoiceChannel(guildId: string, channelId: string, ownerId: string) {
+        await this.ensureGuild(guildId);
+        await this.ensureUser(ownerId);
+        
         const { error } = await this.supabase
             .from('temp_voice_channels')
             .upsert({ guild_id: guildId, channel_id: channelId, owner_id: ownerId, created_at: Date.now() });

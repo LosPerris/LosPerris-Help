@@ -674,12 +674,6 @@ export async function closeTicket(interaction: ButtonInteraction, ticketConfig: 
                         logChannelId: ticketConfig.canal_logs
                     };
                     const ratingUI = await UI.getRatingMenu(guild, ratingCtx);
-                    await db.setGuildConfig(guild.id, `ticket_rating_${textChannel.id}`, JSON.stringify({
-                        channelName: ratingCtx.channelName,
-                        subject: ratingCtx.subject,
-                        claimedById: ratingCtx.claimedById,
-                        ownerId: ticketOwner.user.id
-                    }));
                     await ticketOwner.send({
                         embeds: ratingUI.embeds,
                         components: ratingUI.components as any
@@ -735,30 +729,31 @@ export async function handleInteraction(interaction: any) {
             });
         }
 
-        const alreadyRated = await db.getGuildConfig(guildId, `ticket_rated_${channelId}`);
-        if (alreadyRated) {
+        const archive = await db.getTicketArchive(guildId, channelId);
+
+        if (!archive) {
+             return interaction.update({
+                 embeds: [UI.createErrorEmbed(await t(guildId, 'tickets.errRatingExpired'))],
+                 components: []
+             });
+        }
+
+        if (archive.rating !== null) {
             return interaction.update({
                 embeds: [UI.createErrorEmbed(await t(guildId, 'tickets.errAlreadyRated'))],
                 components: []
             });
         }
 
-        const storedRaw = await db.getGuildConfig(guildId, `ticket_rating_${channelId}`);
-        if (storedRaw) {
-            try {
-                const stored = JSON.parse(storedRaw);
-                if (stored.ownerId && stored.ownerId !== interaction.user.id) {
-                    return interaction.update({
-                        embeds: [UI.createErrorEmbed(await t(guildId, 'tickets.errNotTicketOwner'))],
-                        components: []
-                    });
-                }
-            } catch { /* continue */ }
+        if (archive.ownerId && archive.ownerId !== interaction.user.id) {
+            return interaction.update({
+                embeds: [UI.createErrorEmbed(await t(guildId, 'tickets.errNotTicketOwner'))],
+                components: []
+            });
         }
         
         await interaction.update({ embeds: [await UI.getRatingReceivedEmbed(guildId, rating)], components: [] });
-        await db.setGuildConfig(guildId, `ticket_rated_${channelId}`, String(rating));
-        await updateTicketArchiveRating(guildId, channelId, rating);
+        await db.updateTicketArchiveRating(guildId, channelId, rating);
 
         if (logChannelId && logChannelId !== 'none') {
             try {
@@ -767,21 +762,11 @@ export async function handleInteraction(interaction: any) {
                 if (logChannel) {
                     const ratingCtx: TicketRatingContext = {
                         channelId: channelId,
-                        channelName: await t(guildId, 'tickets.unknown'),
-                        subject: await t(guildId, 'tickets.unknown'),
-                        claimedById,
+                        channelName: archive.channelName,
+                        subject: archive.subject,
+                        claimedById: archive.claimedById,
                         logChannelId
                     };
-
-                    if (storedRaw) {
-                        try {
-                            const stored = JSON.parse(storedRaw);
-                            ratingCtx.channelName = stored.channelName || ratingCtx.channelName;
-                            ratingCtx.subject = stored.subject || ratingCtx.subject;
-                            ratingCtx.claimedById = stored.claimedById ?? ratingCtx.claimedById;
-                        } catch { /* use defaults */ }
-                        await db.deleteGuildConfig(guildId, `ticket_rating_${channelId}`);
-                    }
 
                     await logChannel.send({ embeds: [await UI.getRatingLogEmbed(targetGuild, interaction.user, rating, ratingCtx)] });
                 }
