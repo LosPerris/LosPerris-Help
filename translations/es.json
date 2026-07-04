@@ -592,7 +592,7 @@
     "inactivityTitle": "💤 Inactividad Detectada",
     "inactivityDesc": "Me he desconectado del canal de voz porque no he recibido mensajes en los últimos **5 minutos**.\nUsa el comando `/tts join` para reconectarme y empezar a leer de nuevo.",
     "alreadyConnected": "El bot ya está conectado y leyendo mensajes.",
-    "missingConfig": "❌ **Falta configurar los canales.** Un administrador debe usar `/ttsadmin text` y `/ttsadmin voice` primero.",
+    "missingConfig": "**Falta configurar los canales.** Debes usar `/ttssetup texto` y `/ttssetup voice` primero.",
     "invalidVoiceChannel": "El canal de voz configurado ya no existe o es inválido.",
     "invalidTextChannel": "El canal de texto configurado ya no existe o es inválido.",
     "connectionFailed": "No pude conectarme al canal de voz. Por favor revisa mis permisos (Conectar / Hablar) o si el canal está lleno.",

@@ -4,6 +4,7 @@ import config from '../../config/config';
 import db from '../../config/database';
 import { t } from '../../utils/i18n';
 import { slashDesc } from '../../utils/slashI18n';
+import { Colors } from '../../utils/colors';
 
 export default {
     category: '🗣️ TTS',
@@ -17,7 +18,10 @@ export default {
         const configuredVoiceChannel = await db.getGuildConfig(guildId, 'tts_voice_channel');
 
         if (!configuredTextChannel || !configuredVoiceChannel) {
-            return interaction.editReply(await t(guildId, 'tts.missingConfig'));
+            const embed = new EmbedBuilder()
+                .setDescription(await t(guildId, 'tts.missingConfig'))
+                .setColor(Colors.ERROR);
+            return interaction.editReply({ embeds: [embed] });
         }
 
         const result = await bindTTS(interaction.guild);
@@ -30,7 +34,10 @@ export default {
             
             await interaction.editReply({ embeds: [embed] });
         } else {
-            await interaction.editReply(`❌ **${result.message}**`);
+            const errEmbed = new EmbedBuilder()
+                .setDescription(`❌ **${result.message}**`)
+                .setColor(Colors.ERROR);
+            await interaction.editReply({ embeds: [errEmbed] });
         }
     }
 };

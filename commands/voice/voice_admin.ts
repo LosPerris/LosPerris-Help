@@ -1,4 +1,4 @@
-import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, ChannelType, MessageFlags } from 'discord.js';
+import { SlashCommandBuilder, EmbedBuilder, ChannelType, MessageFlags } from 'discord.js';
 import db from '../../config/database';
 import { t } from '../../utils/i18n';
 import { Colors } from '../../utils/colors';
@@ -8,45 +8,41 @@ export default {
     category: '🗣️ TTS',
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('ttsadmin')
-            .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
+            .setName('ttssetup')
             .addSubcommand(subcommand =>
                 slashSubDesc(
-                    slashSubName(subcommand.setName('text'), 'ttsadmin', 'text'),
-                    'ttsadmin', 'text'
+                    slashSubName(subcommand.setName('text'), 'ttssetup', 'text'),
+                    'ttssetup', 'text'
                 )
                 .addChannelOption(option =>
                     slashSubOpt(
                         option.setName('channel')
                             .addChannelTypes(ChannelType.GuildText)
                             .setRequired(true),
-                        'ttsadmin', 'text', 'channel'
+                        'ttssetup', 'text', 'channel'
                     )
                 )
         )
         .addSubcommand(subcommand =>
             slashSubDesc(
-                slashSubName(subcommand.setName('voice'), 'ttsadmin', 'voice'),
-                'ttsadmin', 'voice'
+                slashSubName(subcommand.setName('voice'), 'ttssetup', 'voice'),
+                'ttssetup', 'voice'
             )
             .addChannelOption(option =>
                 slashSubOpt(
                     option.setName('channel')
                         .addChannelTypes(ChannelType.GuildVoice)
                         .setRequired(true),
-                    'ttsadmin', 'voice', 'channel'
+                    'ttssetup', 'voice', 'channel'
                 )
             )
         ),
-        'ttsadmin'
+        'ttssetup'
     ),
 
     async execute(interaction: any) {
         const guildId = interaction.guildId || 'es';
 
-        if (!interaction.memberPermissions?.has(PermissionFlagsBits.Administrator)) {
-            return interaction.reply({ content: await t(guildId, 'common.onlyAdmin'), flags: MessageFlags.Ephemeral });
-        }
         await interaction.deferReply();
 
         if (interaction.options.getSubcommand() === 'text') {
