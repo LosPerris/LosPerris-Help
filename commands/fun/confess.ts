@@ -6,14 +6,14 @@ export default {
     category: '🎉 Diversión',
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('confesar')
+            .setName('confess')
             .addStringOption(option =>
                 slashOpt(
                     option.setName('tipo').setRequired(true)
-                        .addChoices(...slashChoiceEntries('confesar', 'tipo', ['anonimo', 'publico'])),
-                    'confesar', 'tipo')
+                        .addChoices(...slashChoiceEntries('confess', 'tipo', ['anonimo', 'publico'])),
+                    'confess', 'tipo')
             ),
-        'confesar'
+        'confess'
     ),
 
     async execute(interaction: any, client: any) {

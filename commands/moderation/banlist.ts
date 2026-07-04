@@ -8,9 +8,9 @@ export default {
     category: '🛡️ Moderación',
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('ban_list')
+            .setName('banlist')
             .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
-        'ban_list'
+        'banlist'
     ),
 
     async execute(interaction: any, client: any) {

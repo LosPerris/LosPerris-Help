@@ -7,26 +7,26 @@ import { slashDesc, slashOpt, slashChoiceEntries } from '../../utils/slashI18n';
 export default {
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('verificacion_setup')
+            .setName('verificationsetup')
             .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
             .addChannelOption(option =>
                 slashOpt(
                     option.setName('canal').setRequired(true),
-                    'verificacion_setup', 'canal'))
+                    'verificationsetup', 'canal'))
             .addRoleOption(option =>
                 slashOpt(
                     option.setName('rol').setRequired(true),
-                    'verificacion_setup', 'rol'))
+                    'verificationsetup', 'rol'))
             .addStringOption(option =>
                 slashOpt(
                     option.setName('proveedor').setRequired(true)
-                        .addChoices(...slashChoiceEntries('verificacion_setup', 'proveedor', ['cloudflare', 'google'])),
-                    'verificacion_setup', 'proveedor'))
+                        .addChoices(...slashChoiceEntries('verificationsetup', 'proveedor', ['cloudflare', 'google'])),
+                    'verificationsetup', 'proveedor'))
             .addRoleOption(option =>
                 slashOpt(
                     option.setName('rol_remover').setRequired(false),
-                    'verificacion_setup', 'rol_remover')),
-        'verificacion_setup'
+                    'verificationsetup', 'rol_remover')),
+        'verificationsetup'
     ),
 
     async execute(interaction: any, client: any) {

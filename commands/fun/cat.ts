@@ -6,8 +6,8 @@ import { slashDesc } from '../../utils/slashI18n';
 
 export default {
     data: slashDesc(
-        new SlashCommandBuilder().setName('gato'),
-        'gato'
+        new SlashCommandBuilder().setName('cat'),
+        'cat'
     ),
 
     async execute(interactionOrMessage: any, ...args: any[]) {
@@ -49,6 +49,6 @@ export default {
         }
     },
 
-    name: 'gato',
+    name: 'cat',
     category: '🎉 Diversión'
 };

@@ -8,9 +8,9 @@ export default {
     category: '🎫 Tickets',
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('ticket_list')
+            .setName('ticketlist')
             .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
-        'ticket_list'
+        'ticketlist'
     ),
 
     async execute(interaction: any, client: any) {

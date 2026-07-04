@@ -10,17 +10,17 @@ import { slashDesc, slashOpt } from '../../utils/slashI18n';
 export default {
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('ban_add')
+            .setName('banadd')
             .addUserOption(option =>
                 slashOpt(
                     option.setName('usuario').setRequired(true),
-                    'ban_add', 'usuario'))
+                    'banadd', 'usuario'))
             .addStringOption(option =>
                 slashOpt(
                     option.setName('razon').setRequired(false),
-                    'ban_add', 'razon'))
+                    'banadd', 'razon'))
             .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
-        'ban_add'
+        'banadd'
     ),
 
     async execute(interactionOrMessage: any, ...args: any[]) {
@@ -124,6 +124,6 @@ export default {
         }
     },
 
-    name: 'ban_add',
+    name: 'banadd',
     category: '🛡️ Moderación'
 };

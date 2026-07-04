@@ -8,8 +8,8 @@ import { slashDesc } from '../../utils/slashI18n';
 export default {
     category: '🗣️ TTS',
     data: slashDesc(
-        new SlashCommandBuilder().setName('tts_join'),
-        'tts_join'
+        new SlashCommandBuilder().setName('ttsjoin'),
+        'ttsjoin'
     ),
 
     async execute(interaction: any) {

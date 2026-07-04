@@ -8,9 +8,9 @@ import { slashDesc } from '../../utils/slashI18n';
 export default {
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('analizar_usuarios')
+            .setName('analyzeusers')
             .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
-        'analizar_usuarios'
+        'analyzeusers'
     ),
 
     async execute(interaction: any, client: any) {
@@ -174,7 +174,7 @@ export default {
         }
     },
 
-    name: 'analizar_usuarios',
+    name: 'analyzeusers',
     description: '🔍 Escanea el servidor en busca de cuentas sospechosas (posibles bots o raiders)',
     category: '🛡️ Moderación'
 };

@@ -8,13 +8,13 @@ export default {
     category: '🔊 Temp Channels',
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('tc_setup')
+            .setName('tcsetup')
             .addChannelOption(option =>
                 slashOpt(
                     option.setName('channel').addChannelTypes(ChannelType.GuildVoice).setRequired(true),
-                    'tc_setup', 'channel'))
+                    'tcsetup', 'channel'))
             .setDefaultMemberPermissions(PermissionFlagsBits.Administrator),
-        'tc_setup'
+        'tcsetup'
     ),
 
     async execute(interaction: any, client: any) {

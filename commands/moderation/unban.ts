@@ -9,17 +9,17 @@ export default {
     category: '🛡️ Moderación',
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('ban_remove')
+            .setName('banremove')
             .addStringOption(option =>
                 slashOpt(
                     option.setName('userid').setAutocomplete(true).setRequired(true),
-                    'ban_remove', 'userid'))
+                    'banremove', 'userid'))
             .addStringOption(option =>
                 slashOpt(
                     option.setName('razon').setRequired(false),
-                    'ban_remove', 'razon'))
+                    'banremove', 'razon'))
             .setDefaultMemberPermissions(PermissionFlagsBits.BanMembers),
-        'ban_remove'
+        'banremove'
     ),
 
     async autocomplete(interaction: any) {

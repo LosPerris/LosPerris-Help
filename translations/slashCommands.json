@@ -1,5 +1,5 @@
 {
-  "ban_add": {
+  "banadd": {
     "description": {
       "es": "🔨 Banea a un usuario permanentemente del servidor",
       "en": "🔨 Permanently ban a user from the server"
@@ -21,7 +21,7 @@
       }
     }
   },
-  "ban_remove": {
+  "banremove": {
     "description": {
       "es": "🔓 Desbanea a un usuario previamente baneado",
       "en": "🔓 Unban a previously banned user"
@@ -43,7 +43,7 @@
       }
     }
   },
-  "ban_list": {
+  "banlist": {
     "description": {
       "es": "📜 Muestra la lista de usuarios baneados",
       "en": "📜 Show the list of banned users"
@@ -71,7 +71,7 @@
       }
     }
   },
-  "warn_add": {
+  "warnadd": {
     "description": {
       "es": "⚠️ Advierte a un usuario por romper una regla",
       "en": "⚠️ Warn a user for breaking a rule"
@@ -93,7 +93,7 @@
       }
     }
   },
-  "warn_remove": {
+  "warnremove": {
     "description": {
       "es": "🩹 Quita una advertencia a un usuario",
       "en": "🩹 Remove a warning from a user"
@@ -115,7 +115,7 @@
       }
     }
   },
-  "warn_check": {
+  "warncheck": {
     "description": {
       "es": "📋 Revisa el historial de advertencias de un usuario",
       "en": "📋 Review a user's warning history"
@@ -231,13 +231,13 @@
       }
     }
   },
-  "analizar_usuarios": {
+  "analyzeusers": {
     "description": {
       "es": "🔍 Busca cuentas sospechosas (bots o alts)",
       "en": "🔍 Search for suspicious accounts (bots or alts)"
     }
   },
-  "config_logs": {
+  "configlogs": {
     "description": {
       "es": "📝 Configura el canal de registros (logs)",
       "en": "📝 Configure the logs channel"
@@ -252,7 +252,7 @@
       }
     }
   },
-  "config_confesiones": {
+  "configconfessions": {
     "description": {
       "es": "⚙️ Configura el canal para enviar las confesiones",
       "en": "⚙️ Configure the channel for confessions"
@@ -392,7 +392,7 @@
       "en": "🖥️ Shows statistics and information about this server"
     }
   },
-  "usuarioinfo": {
+  "userinfo": {
     "description": {
       "es": "👤 Muestra información detallada de un usuario",
       "en": "👤 Shows detailed information about a user"
@@ -422,13 +422,13 @@
       }
     }
   },
-  "gato": {
+  "cat": {
     "description": {
       "es": "😺 Muestra una foto aleatoria de un gato",
       "en": "😺 Show a random cat picture"
     }
   },
-  "confesar": {
+  "confess": {
     "description": {
       "es": "🤫 Envía una confesión anónima al servidor",
       "en": "🤫 Send an anonymous confession to the server"
@@ -455,7 +455,7 @@
       }
     }
   },
-  "saludo": {
+  "greet": {
     "description": {
       "es": "👋 Saluda amigablemente a alguien en el chat",
       "en": "👋 Friendly greet someone in chat"
@@ -470,7 +470,7 @@
       }
     }
   },
-  "abrazo": {
+  "hug": {
     "description": {
       "es": "🫂 Dale un cálido abrazo a otro usuario",
       "en": "🫂 Give a warm hug to another user"
@@ -485,7 +485,7 @@
       }
     }
   },
-  "beso": {
+  "kiss": {
     "description": {
       "es": "💋 Dale un dulce beso a otro usuario",
       "en": "💋 Give a sweet kiss to another user"
@@ -500,7 +500,7 @@
       }
     }
   },
-  "analizar_url": {
+  "analyzeurl": {
     "description": {
       "es": "🔗 Analiza un enlace web malicioso",
       "en": "🔗 Analyze a potentially malicious web link"
@@ -515,7 +515,7 @@
       }
     }
   },
-  "analizar_archivo": {
+  "analyzefile": {
     "description": {
       "es": "🛡️ Analiza un archivo en busca de virus",
       "en": "🛡️ Scan a file for viruses"
@@ -530,7 +530,7 @@
       }
     }
   },
-  "generar_password": {
+  "generatepassword": {
     "description": {
       "es": "🔑 Genera una contraseña segura por DM",
       "en": "🔑 Generate a secure password via DM"
@@ -545,7 +545,7 @@
       }
     }
   },
-  "verificacion_setup": {
+  "verificationsetup": {
     "description": {
       "es": "✅ Configura el sistema de verificación anti-bots",
       "en": "✅ Set up the anti-bot verification system"
@@ -593,13 +593,13 @@
       }
     }
   },
-  "embed_builder": {
+  "embedbuilder": {
     "description": {
       "es": "🎨 Abre el creador interactivo de mensajes Embed",
       "en": "🎨 Open the interactive Embed message builder"
     }
   },
-  "encuesta": {
+  "poll": {
     "description": {
       "es": "📊 Crea una encuesta interactiva con botones",
       "en": "📊 Create an interactive poll with buttons"
@@ -628,7 +628,7 @@
       }
     }
   },
-  "recordar": {
+  "remind": {
     "description": {
       "es": "⏰ Programa un recordatorio para ti mismo",
       "en": "⏰ Schedule a reminder for yourself"
@@ -650,7 +650,7 @@
       }
     }
   },
-  "traducir": {
+  "translate": {
     "description": {
       "es": "🌍 Traduce un texto de un idioma a otro",
       "en": "🌍 Translate text from one language to another"
@@ -672,7 +672,7 @@
       }
     }
   },
-  "tc_setup": {
+  "tcsetup": {
     "description": {
       "es": "Configura canales de voz temporales (Join to Create)",
       "en": "Set up temporary voice channels (Join to Create)"
@@ -687,7 +687,7 @@
       }
     }
   },
-  "ticket_panel": {
+  "ticketpanel": {
     "description": {
       "es": "🎫 Crea un panel interactivo para abrir tickets",
       "en": "🎫 Create an interactive panel to open tickets"
@@ -730,13 +730,13 @@
       }
     }
   },
-  "ticket_list": {
+  "ticketlist": {
     "description": {
       "es": "📋 Lista todos los paneles de tickets activos",
       "en": "📋 List all active ticket panels"
     }
   },
-  "ticket_info": {
+  "ticketinfo": {
     "description": {
       "es": "🔍 Consulta toda la información de un ticket por su Ticket ID",
       "en": "🔍 Look up all ticket information by Ticket ID"
@@ -751,13 +751,13 @@
       }
     }
   },
-  "tts_join": {
+  "ttsjoin": {
     "description": {
       "es": "Conéctame a voz para leer el chat (TTS)",
       "en": "Join a voice channel and read chat messages aloud (TTS)"
     }
   },
-  "tts_leave": {
+  "ttsleave": {
     "description": {
       "es": "Desconéctame de voz y detén la lectura",
       "en": "Disconnect from voice and stop TTS reading"
@@ -803,7 +803,7 @@
       }
     }
   },
-  "tts_admin": {
+  "ttsadmin": {
     "description": {
       "es": "Configuración administrativa del sistema de Texto a Voz",
       "en": "Administrative TTS system configuration"

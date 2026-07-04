@@ -8,18 +8,18 @@ export default {
     category: '🛠️ Utilidad',
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('traducir')
+            .setName('translate')
             .addStringOption(option =>
                 slashOpt(
                     option.setName('texto').setRequired(true),
-                    'traducir', 'texto')
+                    'translate', 'texto')
             )
             .addStringOption(option =>
                 slashOpt(
                     option.setName('idioma').setRequired(true),
-                    'traducir', 'idioma')
+                    'translate', 'idioma')
             ),
-        'traducir'
+        'translate'
     ),
 
     async execute(interaction: ChatInputCommandInteraction) {

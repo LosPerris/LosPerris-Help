@@ -8,13 +8,13 @@ export default {
     category: '🎉 Diversión',
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('abrazo')
+            .setName('hug')
             .addUserOption(option =>
                 slashOpt(
                     option.setName('usuario').setRequired(true),
-                    'abrazo', 'usuario')
+                    'hug', 'usuario')
             ),
-        'abrazo'
+        'hug'
     ),
 
     async execute(interaction: ChatInputCommandInteraction) {

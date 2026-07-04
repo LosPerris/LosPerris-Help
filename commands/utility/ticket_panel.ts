@@ -8,29 +8,29 @@ export default {
     category: '🎫 Tickets',
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('ticket_panel')
+            .setName('ticketpanel')
             .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
             .addRoleOption(option =>
                 slashOpt(
                     option.setName('rol_staff1').setRequired(true),
-                    'ticket_panel', 'rol_staff1'))
+                    'ticketpanel', 'rol_staff1'))
             .addRoleOption(option =>
                 slashOpt(
                     option.setName('rol_staff2').setRequired(false),
-                    'ticket_panel', 'rol_staff2'))
+                    'ticketpanel', 'rol_staff2'))
             .addChannelOption(option =>
                 slashOpt(
                     option.setName('canal_logs').setRequired(false),
-                    'ticket_panel', 'canal_logs'))
+                    'ticketpanel', 'canal_logs'))
             .addStringOption(option =>
                 slashOpt(
                     option.setName('color_embed').setRequired(false),
-                    'ticket_panel', 'color_embed'))
+                    'ticketpanel', 'color_embed'))
             .addBooleanOption(option =>
                 slashOpt(
                     option.setName('pedir_valoracion').setRequired(false),
-                    'ticket_panel', 'pedir_valoracion')),
-        'ticket_panel'
+                    'ticketpanel', 'pedir_valoracion')),
+        'ticketpanel'
     ),
 
     async execute(interaction: any, client: any) {

@@ -8,12 +8,12 @@ import { slashDesc, slashOpt } from '../../utils/slashI18n';
 export default {
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('warn_check')
+            .setName('warncheck')
             .addUserOption(option =>
                 slashOpt(
                     option.setName('usuario').setRequired(false),
-                    'warn_check', 'usuario')),
-        'warn_check'
+                    'warncheck', 'usuario')),
+        'warncheck'
     ),
 
     async execute(interactionOrMessage: any, ...args: any[]) {
@@ -102,6 +102,6 @@ export default {
         }
     },
 
-    name: 'warn_check',
+    name: 'warncheck',
     category: '🛡️ Moderación'
 };

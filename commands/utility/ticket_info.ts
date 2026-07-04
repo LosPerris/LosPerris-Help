@@ -9,12 +9,12 @@ export default {
     category: '🎫 Tickets',
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('ticket_info')
+            .setName('ticketinfo')
             .addStringOption(option =>
                 slashOpt(
                     option.setName('ticket_id').setRequired(true).setMinLength(17).setMaxLength(20),
-                    'ticket_info', 'ticket_id')),
-        'ticket_info'
+                    'ticketinfo', 'ticket_id')),
+        'ticketinfo'
     ),
 
     async execute(interaction: any) {

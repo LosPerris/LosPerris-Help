@@ -5,20 +5,20 @@ import { slashDesc, slashOpt } from '../../utils/slashI18n';
 export default {
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('encuesta')
+            .setName('poll')
             .addStringOption(option =>
                 slashOpt(
                     option.setName('pregunta').setRequired(true),
-                    'encuesta', 'pregunta'))
+                    'poll', 'pregunta'))
             .addStringOption(option =>
                 slashOpt(
                     option.setName('opciones').setRequired(true),
-                    'encuesta', 'opciones'))
+                    'poll', 'opciones'))
             .addIntegerOption(option =>
                 slashOpt(
                     option.setName('duracion').setMinValue(1).setMaxValue(1440).setRequired(false),
-                    'encuesta', 'duracion')),
-        'encuesta'
+                    'poll', 'duracion')),
+        'poll'
     ),
 
     async execute(interaction: any, client: any) {
@@ -26,7 +26,7 @@ export default {
         await pollSystem.createPollCommand(interaction);
     },
 
-    name: 'encuesta',
+    name: 'poll',
     description: '📊 Crea una encuesta con botones',
     category: '🛠️ Utilidad'
 };

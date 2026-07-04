@@ -8,17 +8,17 @@ import { slashDesc, slashOpt } from '../../utils/slashI18n';
 export default {
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('warn_remove')
+            .setName('warnremove')
             .addUserOption(option =>
                 slashOpt(
                     option.setName('usuario').setRequired(true),
-                    'warn_remove', 'usuario'))
+                    'warnremove', 'usuario'))
             .addIntegerOption(option =>
                 slashOpt(
                     option.setName('cantidad').setRequired(false).setMinValue(1),
-                    'warn_remove', 'cantidad'))
+                    'warnremove', 'cantidad'))
             .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
-        'warn_remove'
+        'warnremove'
     ),
 
     async execute(interactionOrMessage: any, ...args: any[]) {
@@ -98,6 +98,6 @@ export default {
         }
     },
 
-    name: 'warn_remove',
+    name: 'warnremove',
     category: '🛡️ Moderación'
 };

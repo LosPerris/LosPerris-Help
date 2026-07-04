@@ -8,14 +8,14 @@ export default {
     category: '🛡️ Moderación',
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('config_confesiones')
+            .setName('configconfessions')
             .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
             .addChannelOption(option =>
                 slashOpt(
                     option.setName('canal').addChannelTypes(ChannelType.GuildText).setRequired(true),
-                    'config_confesiones', 'canal')
+                    'configconfessions', 'canal')
             ),
-        'config_confesiones'
+        'configconfessions'
     ),
 
     async execute(interaction: any, client: any) {

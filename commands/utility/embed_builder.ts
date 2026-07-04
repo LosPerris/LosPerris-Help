@@ -6,9 +6,9 @@ export default {
     category: '🛠️ Utilidad',
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('embed_builder')
+            .setName('embedbuilder')
             .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
-        'embed_builder'
+        'embedbuilder'
     ),
 
     async execute(interaction: any, client: any) {

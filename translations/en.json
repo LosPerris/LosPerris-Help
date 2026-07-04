@@ -33,7 +33,7 @@
       "desc": "Hello! I am **{{botName}}**, your multifunctional Discord assistant.\n\nI am here to help you manage your server with powerful and easy-to-use tools. From moderation and security, to giveaways, tickets and automatic voice channels.\n\n📊 **I currently have:**\n• **{{total}} commands** available\n• **{{categories}} categories** organized\n\n👇 **Select a category** from the menu below to see all available commands and their descriptions.\n\n💡 *Use `/command` to execute a command, or click the menu to explore all options.*",
       "errNotAuthor": "❌ Only the one who asked for help can use this menu.",
       "catTitle": "{{category}} - Commands",
-      "catDesc": "*{{desc}}*\n\n📋 **List of available commands:**\n\n{{commands}}\n\n💡 *Use `/command_name` to execute a command*",
+      "catDesc": "*{{desc}}*\n\n📋 **List of available commands:**\n\n{{commands}}\n\n💡 *Use `/commandname` to execute a command*",
       "catFooter": "{{count}} command(s) in this category • {{botName}}",
       "timeout": "Time out...",
       "selectPlaceholder": "Select a category...",
@@ -357,7 +357,7 @@
       "errGeneric": "❌ An error occurred while translating. Make sure you use a valid language code (e.g. `en`, `es`, `fr`)."
     },
     "ticket_panel": {
-      "errLimit": "❌ You've reached the maximum of **3 active ticket panels** on this server. Delete old panel messages using `/ticket_list` to free up space.",
+      "errLimit": "❌ You've reached the maximum of **3 active ticket panels** on this server. Delete old panel messages using `/ticketlist` to free up space.",
       "errInvalidColor": "❌ Invalid color. Use HEX format (e.g. #2ecc71).",
       "title": "🎫 Ticket System",
       "desc": "Welcome to the support panel for {{guild}}!\n\nClick the button below if you'd like to talk to the support team.",
@@ -464,7 +464,7 @@
     },
     "voice_join": {
       "successTitle": "🎙️ Connected and Listening",
-      "successDesc": "{{message}}\n\nThe bot will read aloud all messages sent in <#{{textChannel}}>.\n\nTo stop this, use the `/tts_leave` command."
+      "successDesc": "{{message}}\n\nThe bot will read aloud all messages sent in <#{{textChannel}}>.\n\nTo stop this, use the `/ttsleave` command."
     },
     "voice_leave": {
       "errNotActive": "❌ The bot is not actively reading messages on this server.",
@@ -522,12 +522,12 @@
     }
   },
   "events": {
-    "welcome": "Welcome {user} to **{server}**! 🎉",
-    "farewell": "Goodbye {user}! We'll miss you 😢",
+    "welcome": "Welcome {{user}} to **{{server}}**! 🎉",
+    "farewell": "Goodbye {{user}}! We'll miss you 😢",
     "messageDeleted": "🗑️ Message Deleted",
     "messageEdited": "✏️ Message Edited",
-    "userJoined": "👋 {user} joined",
-    "userLeft": "👋 {user} left",
+    "userJoined": "👋 {{user}} joined",
+    "userLeft": "👋 {{user}} left",
     "logs": {
       "messageDeleted": {
         "title": "🗑️ Message Deleted",
@@ -590,13 +590,13 @@
   },
   "tts": {
     "inactivityTitle": "💤 Inactivity Detected",
-    "inactivityDesc": "I have disconnected from the voice channel because I haven't received any messages in the last **5 minutes**.\nUse the `/tts_join` command to reconnect me and start reading again.",
+    "inactivityDesc": "I have disconnected from the voice channel because I haven't received any messages in the last **5 minutes**.\nUse the `/ttsjoin` command to reconnect me and start reading again.",
     "alreadyConnected": "The bot is already connected and reading messages.",
-    "missingConfig": "❌ **Channels are not configured.** An administrator must use `/tts_admin text` and `/tts_admin voice` first.",
+    "missingConfig": "❌ **Channels are not configured.** An administrator must use `/ttsadmin text` and `/ttsadmin voice` first.",
     "invalidVoiceChannel": "The configured voice channel no longer exists or is invalid.",
     "invalidTextChannel": "The configured text channel no longer exists or is invalid.",
     "connectionFailed": "Could not connect to the voice channel. Please check my permissions (Connect / Speak) or if the channel is full.",
-    "connectedSuccess": "Successfully connected to <#{channelId}>.",
+    "connectedSuccess": "Successfully connected to <#{{channelId}}>.",
     "internalError": "An internal error occurred while trying to connect to voice.",
     "attachmentSent": "sent an attachment",
     "imageSent": "sent an image",

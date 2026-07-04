@@ -191,11 +191,10 @@ async function startBuilder(interaction: any) {
     
     const state = getBuilderState(interaction.user.id);
     const embed = await buildPreviewEmbed(state, interaction);
-    const variablesEmbed = await getVariablesEmbed(guildId);
     
     await interaction.reply({
         content: await t(guildId, 'embedBuilder.panelContent'),
-        embeds: [embed, variablesEmbed],
+        embeds: [embed],
         components: await getBuilderComponents(state, guildId),
         flags: MessageFlags.Ephemeral
     });
@@ -521,9 +520,8 @@ async function handleInteraction(interaction: any) {
         }
 
         const embed = await buildPreviewEmbed(state, interaction);
-        const variablesEmbed = await getVariablesEmbed(guildId);
         await interaction.update({
-            embeds: [embed, variablesEmbed],
+            embeds: [embed],
             components: await getBuilderComponents(state, guildId)
         });
     }

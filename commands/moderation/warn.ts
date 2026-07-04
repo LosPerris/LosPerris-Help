@@ -10,17 +10,17 @@ import { slashDesc, slashOpt } from '../../utils/slashI18n';
 export default {
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('warn_add')
+            .setName('warnadd')
             .addUserOption(option =>
                 slashOpt(
                     option.setName('usuario').setRequired(true),
-                    'warn_add', 'usuario'))
+                    'warnadd', 'usuario'))
             .addStringOption(option =>
                 slashOpt(
                     option.setName('motivo').setRequired(false),
-                    'warn_add', 'motivo'))
+                    'warnadd', 'motivo'))
             .setDefaultMemberPermissions(PermissionFlagsBits.ManageMessages),
-        'warn_add'
+        'warnadd'
     ),
 
     async execute(interactionOrMessage: any, ...args: any[]) {
@@ -148,7 +148,7 @@ export default {
         }
     },
 
-    name: 'warn_add',
+    name: 'warnadd',
     description: `⚠️ Advierte a un usuario. A las ${config.AUTO_BAN_THRESHOLD} advertencias será baneado.`,
     category: '🛡️ Moderación'
 };

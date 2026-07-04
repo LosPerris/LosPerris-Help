@@ -8,12 +8,12 @@ import { slashDesc, slashOpt } from '../../utils/slashI18n';
 export default {
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('analizar_url')
+            .setName('analyzeurl')
             .addStringOption(option =>
                 slashOpt(
                     option.setName('url').setRequired(true),
-                    'analizar_url', 'url')),
-        'analizar_url'
+                    'analyzeurl', 'url')),
+        'analyzeurl'
     ),
     cooldown: 10,
 
@@ -95,6 +95,6 @@ export default {
     },
 
     category: '🔐 Seguridad',
-    name: 'analizar_url',
+    name: 'analyzeurl',
     description: '🔍 Analiza una URL para verificar su seguridad con VirusTotal'
 };

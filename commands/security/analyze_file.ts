@@ -9,12 +9,12 @@ import { slashDesc, slashOpt } from '../../utils/slashI18n';
 export default {
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('analizar_archivo')
+            .setName('analyzefile')
             .addAttachmentOption(option =>
                 slashOpt(
                     option.setName('archivo').setRequired(true),
-                    'analizar_archivo', 'archivo')),
-        'analizar_archivo'
+                    'analyzefile', 'archivo')),
+        'analyzefile'
     ),
 
     async execute(interaction: any, client: any) {
@@ -86,6 +86,6 @@ export default {
     },
 
     category: '🔐 Seguridad',
-    name: 'analizar_archivo',
+    name: 'analyzefile',
     description: '🔍 Analiza un archivo adjunto con VirusTotal'
 };

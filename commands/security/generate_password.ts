@@ -8,7 +8,7 @@ import { slashDesc, slashOpt } from '../../utils/slashI18n';
 export default {
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('generar_password')
+            .setName('generatepassword')
             .addIntegerOption(option =>
                 slashOpt(
                     option.setName('longitud').setRequired(false)
@@ -20,8 +20,8 @@ export default {
                             { name: '24', value: 24 },
                             { name: '32', value: 32 }
                         ),
-                    'generar_password', 'longitud')),
-        'generar_password'
+                    'generatepassword', 'longitud')),
+        'generatepassword'
     ),
 
     async execute(interaction: any, client: any) {

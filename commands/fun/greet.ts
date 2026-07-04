@@ -6,12 +6,12 @@ import { slashDesc, slashOpt } from '../../utils/slashI18n';
 export default {
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('saludo')
+            .setName('greet')
             .addUserOption(option =>
                 slashOpt(
                     option.setName('usuario').setRequired(false),
-                    'saludo', 'usuario')),
-        'saludo'
+                    'greet', 'usuario')),
+        'greet'
     ),
 
     async execute(interactionOrMessage: any, ...args: any[]) {
@@ -43,6 +43,6 @@ export default {
         return interactionOrMessage.reply({ embeds: [embed] });
     },
 
-    name: 'saludo',
+    name: 'greet',
     category: '🎉 Diversión'
 };

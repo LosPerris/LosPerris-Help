@@ -7,12 +7,12 @@ export default {
     // Datos del comando Slash
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('usuarioinfo')
+            .setName('userinfo')
             .addUserOption(option =>
                 slashOpt(
                     option.setName('usuario').setRequired(false),
-                    'usuarioinfo', 'usuario')),
-        'usuarioinfo'
+                    'userinfo', 'usuario')),
+        'userinfo'
     ),
 
     // Ejecución unificada (Slash y Prefijo)
@@ -88,6 +88,6 @@ export default {
     },
 
     // Metadatos del comando de prefijo
-    name: 'usuarioinfo',
+    name: 'userinfo',
     category: '❓ Información'
 };

@@ -23,16 +23,16 @@ const MAX_DURATION_MS = 7 * 24 * 60 * 60 * 1000;
 export default {
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('recordar')
+            .setName('remind')
             .addStringOption(opt =>
                 slashOpt(
                     opt.setName('duracion').setRequired(true),
-                    'recordar', 'duracion'))
+                    'remind', 'duracion'))
             .addStringOption(opt =>
                 slashOpt(
                     opt.setName('mensaje').setRequired(true).setMaxLength(500),
-                    'recordar', 'mensaje')),
-        'recordar'
+                    'remind', 'mensaje')),
+        'remind'
     ),
 
     async execute(interaction: any, client: any) {
@@ -82,7 +82,7 @@ export default {
         return interaction.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
     },
 
-    name: 'recordar',
+    name: 'remind',
     description: '⏰ Programa un recordatorio por DM',
     category: '🛠️ Utilidad'
 };

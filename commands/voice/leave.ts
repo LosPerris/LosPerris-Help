@@ -7,8 +7,8 @@ import { slashDesc } from '../../utils/slashI18n';
 export default {
     category: '🗣️ TTS',
     data: slashDesc(
-        new SlashCommandBuilder().setName('tts_leave'),
-        'tts_leave'
+        new SlashCommandBuilder().setName('ttsleave'),
+        'ttsleave'
     ),
 
     async execute(interaction: any) {

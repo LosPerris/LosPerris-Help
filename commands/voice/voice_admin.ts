@@ -8,37 +8,37 @@ export default {
     category: '🗣️ TTS',
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('tts_admin')
+            .setName('ttsadmin')
             .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
             .addSubcommand(subcommand =>
                 slashSubDesc(
-                    slashSubName(subcommand.setName('text'), 'tts_admin', 'text'),
-                    'tts_admin', 'text'
+                    slashSubName(subcommand.setName('text'), 'ttsadmin', 'text'),
+                    'ttsadmin', 'text'
                 )
                 .addChannelOption(option =>
                     slashSubOpt(
                         option.setName('channel')
                             .addChannelTypes(ChannelType.GuildText)
                             .setRequired(true),
-                        'tts_admin', 'text', 'channel'
+                        'ttsadmin', 'text', 'channel'
                     )
                 )
         )
         .addSubcommand(subcommand =>
             slashSubDesc(
-                slashSubName(subcommand.setName('voice'), 'tts_admin', 'voice'),
-                'tts_admin', 'voice'
+                slashSubName(subcommand.setName('voice'), 'ttsadmin', 'voice'),
+                'ttsadmin', 'voice'
             )
             .addChannelOption(option =>
                 slashSubOpt(
                     option.setName('channel')
                         .addChannelTypes(ChannelType.GuildVoice)
                         .setRequired(true),
-                    'tts_admin', 'voice', 'channel'
+                    'ttsadmin', 'voice', 'channel'
                 )
             )
         ),
-        'tts_admin'
+        'ttsadmin'
     ),
 
     async execute(interaction: any) {

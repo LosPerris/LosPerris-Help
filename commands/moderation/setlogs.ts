@@ -9,14 +9,14 @@ export default {
     category: '🛡️ Moderación',
     data: slashDesc(
         new SlashCommandBuilder()
-            .setName('config_logs')
+            .setName('configlogs')
             .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
             .addChannelOption(option =>
                 slashOpt(
                     option.setName('canal').addChannelTypes(ChannelType.GuildText).setRequired(true),
-                    'config_logs', 'canal')
+                    'configlogs', 'canal')
             ),
-        'config_logs'
+        'configlogs'
     ),
 
     async execute(interaction: any) {
