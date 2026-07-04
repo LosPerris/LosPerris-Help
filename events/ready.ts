@@ -27,6 +27,6 @@ export default {
         console.log(`   Usuarios: ${client.guilds.cache.reduce((acc: number, guild: any) => acc + guild.memberCount, 0)}`);
         console.log(`   Comandos prefix: ${client.commands.size}`);
         console.log(`   Comandos slash: ${client.slashCommands.size}`);
-        console.log(`\n🤖 Bot listo para usar!\n`);
+        console.log(`\n🚀 Bot 100% optimizado y listo para usar!\n`);
     }
 };
