@@ -46,3 +46,6 @@ scratch/
 # Documentación y flujos locales
 docs/
 Flujo/
+
+# Scripts de servidor
+deploy.sh
