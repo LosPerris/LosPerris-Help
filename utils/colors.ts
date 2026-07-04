@@ -2,7 +2,7 @@
  * Paleta de colores centralizada para el bot
  */
 export const Colors = {
-    // Color principal del bot (configurable desde .env)
+    // Color principal del bot  :) (configurable desde .env)
     GENERAL: 0xb1443f,
 
     // Estados principales
