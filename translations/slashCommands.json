@@ -490,14 +490,14 @@
   },
   "ttssetup": {
     "description": {
-      "es": "Configuración del sistema de Texto a Voz",
-      "en": "TTS system configuration"
+      "es": "🗣️ Configuración del sistema de Texto a Voz",
+      "en": "🗣️ TTS system configuration"
     },
     "subcommands": {
       "text": {
         "description": {
-          "es": "Configura el canal de texto que el bot va a vigilar",
-          "en": "Set the text channel the bot will read"
+          "es": "🗣️ Configura el canal de texto que el bot va a vigilar",
+          "en": "🗣️ Set the text channel the bot will read"
         },
         "options": {
           "channel": {
@@ -512,8 +512,8 @@
       },
       "voice": {
         "description": {
-          "es": "Configura el canal de voz al que el bot se conectará",
-          "en": "Set the voice channel the bot will join"
+          "es": "🗣️ Configura el canal de voz al que el bot se conectará",
+          "en": "🗣️ Set the voice channel the bot will join"
         },
         "options": {
           "channel": {
@@ -917,14 +917,14 @@
   },
   "config": {
     "description": {
-      "es": "🛠️ Configuración del servidor",
-      "en": "🛠️ Server configuration"
+      "es": "📌 Configuración del servidor",
+      "en": "📌 Server configuration"
     },
     "subcommands": {
       "logs": {
         "description": {
-          "es": "📝 Configura el canal de registros (logs)",
-          "en": "📝 Configure the logs channel"
+          "es": "✅ Configura el canal de registros (logs)",
+          "en": "✅ Configure the logs channel"
         },
         "options": {
           "canal": {
@@ -942,8 +942,8 @@
       },
       "confessions": {
         "description": {
-          "es": "🛠️ Configura el canal para enviar las confesiones",
-          "en": "🛠️ Configure the channel for confessions"
+          "es": "📌 Configura el canal para enviar las confesiones",
+          "en": "📌 Configure the channel for confessions"
         },
         "options": {
           "canal": {
