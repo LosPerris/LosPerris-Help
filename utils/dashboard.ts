@@ -265,6 +265,85 @@ export class Dashboard {
                 case 'invite':
                     console.log(`\x1b[36m🔗 Enlace de Invitación:\x1b[0m https://discord.com/api/oauth2/authorize?client_id=${this.client.user?.id}&permissions=8&scope=bot%20applications.commands`);
                     break;
+                case 'setstatus':
+                    {
+                        const typeStr = args.shift()?.toLowerCase();
+                        const statusMsg = args.join(' ');
+                        if (!typeStr || !statusMsg) {
+                            console.log('\x1b[31mUsage: setstatus <playing|watching|listening|competing> <message>\x1b[0m');
+                            return;
+                        }
+                        const types: any = { playing: 0, watching: 3, listening: 2, competing: 5 };
+                        if (!(typeStr in types)) {
+                            console.log('\x1b[31mInvalid type. Use: playing, watching, listening, competing\x1b[0m');
+                            return;
+                        }
+                        this.client.user?.setActivity(statusMsg, { type: types[typeStr] });
+                        console.log(`\x1b[32m✅ Status changed to:\x1b[0m ${typeStr} ${statusMsg}`);
+                    }
+                    break;
+                case 'dm':
+                    {
+                        const userId = args.shift();
+                        const dmMsg = args.join(' ');
+                        if (!userId || !dmMsg) {
+                            console.log('\x1b[31mUsage: dm <user_id> <message>\x1b[0m');
+                            return;
+                        }
+                        this.client.users.fetch(userId).then(user => {
+                            user.send(dmMsg)
+                                .then(() => console.log(`\x1b[32m✅ DM sent to ${user.tag}\x1b[0m`))
+                                .catch(err => console.error(`\x1b[31m❌ Could not DM user:\x1b[0m`, err.message));
+                        }).catch(() => console.log(`\x1b[31m❌ User not found\x1b[0m`));
+                    }
+                    break;
+                case 'guilds':
+                    {
+                        console.log(`\x1b[36m--- Lista Completa de Servidores (${this.client.guilds.cache.size}) ---\x1b[0m`);
+                        this.client.guilds.cache.forEach(g => {
+                            console.log(`> ${g.name} | ID: ${g.id} | Users: ${g.memberCount}`);
+                        });
+                        console.log('\x1b[36m----------------------------------------\x1b[0m');
+                    }
+                    break;
+                case 'ban':
+                    {
+                        const gId = args.shift();
+                        const uId = args.shift();
+                        const reason = args.join(' ') || 'Baneado desde el Panel de Control';
+                        if (!gId || !uId) {
+                            console.log('\x1b[31mUsage: ban <guild_id> <user_id> [reason]\x1b[0m');
+                            return;
+                        }
+                        const guild = this.client.guilds.cache.get(gId);
+                        if (!guild) {
+                            console.log(`\x1b[31m❌ Guild not found\x1b[0m`);
+                            return;
+                        }
+                        guild.members.ban(uId, { reason })
+                            .then(() => console.log(`\x1b[32m✅ User ${uId} banned from ${guild.name}\x1b[0m`))
+                            .catch(err => console.error(`\x1b[31m❌ Error banning user:\x1b[0m`, err.message));
+                    }
+                    break;
+                case 'broadcast':
+                    {
+                        const bMsg = args.join(' ');
+                        if (!bMsg) {
+                            console.log('\x1b[31mUsage: broadcast <message>\x1b[0m');
+                            return;
+                        }
+                        let sent = 0;
+                        console.log(`\x1b[33mBroadcasting message to all guilds...\x1b[0m`);
+                        this.client.guilds.cache.forEach(g => {
+                            const channel = g.channels.cache.find(c => c.isTextBased() && c.permissionsFor(g.members.me!)?.has('SendMessages')) as TextChannel;
+                            if (channel) {
+                                channel.send(`\x1b[1m[BROADCAST ADMIN]\x1b[0m\n${bMsg}`).catch(() => {});
+                                sent++;
+                            }
+                        });
+                        console.log(`\x1b[32m✅ Broadcast sent to ${sent} servers.\x1b[0m`);
+                    }
+                    break;
                 case 'stop':
                 case 'exit':
                     console.log('\x1b[31mShutting down bot...\x1b[0m');
@@ -273,7 +352,7 @@ export class Dashboard {
                     break;
                 default:
                     console.log(`\x1b[31mUnknown command: ${command}\x1b[0m`);
-                    console.log('Available commands: \x1b[32mping\x1b[0m, \x1b[32mstats\x1b[0m, \x1b[32mleave <id>\x1b[0m, \x1b[32msend <id> <msg>\x1b[0m, \x1b[32meval <code>\x1b[0m, \x1b[32mclear\x1b[0m, \x1b[32minvite\x1b[0m, \x1b[32mstop\x1b[0m');
+                    console.log('Available commands: \x1b[32mping, stats, leave, send, eval, clear, invite, setstatus, dm, guilds, ban, broadcast, stop\x1b[0m');
             }
         } catch (error) {
             console.error(error);
