@@ -160,8 +160,25 @@ export class Dashboard {
     }
 
     private setupEvents() {
-        this.screen.key(['escape', 'C-c'], () => process.exit(0));
+        // C-c para cerrar el bot por completo
+        this.screen.key(['C-c'], () => process.exit(0));
 
+        // Escape quita el enfoque de la caja de texto para poder navegar
+        this.commandBox.key(['escape'], () => {
+            this.commandBox.cancel();
+            this.screen.focusNext();
+        });
+
+        // Tabulador para cambiar de panel (para poder usar las flechas)
+        this.screen.key(['tab'], () => {
+            this.screen.focusNext();
+        });
+
+        this.screen.key(['S-tab'], () => {
+            this.screen.focusPrevious();
+        });
+
+        // Enter para escribir comandos
         this.screen.key(['enter'], () => {
             this.commandBox.focus();
         });
@@ -205,11 +222,15 @@ export class Dashboard {
         const guilds = this.client.guilds.cache
             .sort((a, b) => b.memberCount - a.memberCount)
             .first(20)
-            .map(g => [
-                g.name.length > 15 ? g.name.substring(0, 12) + '...' : g.name,
-                g.memberCount.toString(),
-                g.id
-            ]);
+            .map(g => {
+                // Strip emojis and non-ASCII chars for SSH compatibility
+                let cleanName = g.name.replace(/[^\x00-\x7F]/g, '').trim() || 'Servidor Sin Nombre';
+                return [
+                    cleanName.length > 15 ? cleanName.substring(0, 12) + '...' : cleanName,
+                    g.memberCount.toString(),
+                    g.id
+                ];
+            });
             
         this.serverTable.setData({ headers: ['Name', 'Members', 'ID'], data: guilds });
 
