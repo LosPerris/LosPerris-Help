@@ -140,8 +140,8 @@
       "end": {
         "$label": "end",
         "description": {
-          "es": "🎊 🎉 Forzar el fin de un sorteo",
-          "en": "🎊 🎉 Force end a giveaway"
+          "es": "🎉 Forzar el fin de un sorteo",
+          "en": "🎉 Force end a giveaway"
         },
         "options": {
           "id": {
@@ -156,8 +156,8 @@
       "reroll": {
         "$label": "reroll",
         "description": {
-          "es": "🎊 🎉 Volver a elegir ganador",
-          "en": "🎊 🎉 Reroll a winner"
+          "es": "🎉 Volver a elegir ganador",
+          "en": "🎉 Reroll a winner"
         },
         "options": {
           "id": {
