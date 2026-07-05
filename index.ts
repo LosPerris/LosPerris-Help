@@ -1,5 +1,6 @@
-import { Client, GatewayIntentBits, Collection, Options } from 'discord.js';
+import { Client, GatewayIntentBits, Collection, Options, Partials } from 'discord.js';
 import config from './config/config';
+import { Dashboard } from './utils/dashboard';
 
 // Create Discord client with strict memory limits for 1GB VPS
 const client: any = new Client({
@@ -11,6 +12,7 @@ const client: any = new Client({
         GatewayIntentBits.GuildModeration, // Previously GuildBans, renamed in discord.js v14
         GatewayIntentBits.GuildVoiceStates
     ],
+    partials: [Partials.Message, Partials.Channel, Partials.Reaction],
     // Options is required to drastically limit what the discord.js library caches
     makeCache: Options.cacheWithLimits({
         ...Options.DefaultMakeCacheSettings,
@@ -68,6 +70,11 @@ preloadEmojis();
 
 commandHandler(client);
 eventHandler(client);
+
+// Iniciar Dashboard si fue solicitado
+if (process.env.DASHBOARD === 'true') {
+    new Dashboard(client);
+}
 
 // Login
 client.login(config.TOKEN).catch((error: any) => {
