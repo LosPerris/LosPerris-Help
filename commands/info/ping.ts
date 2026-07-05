@@ -12,7 +12,8 @@ export default {
 
     async execute(interaction: ChatInputCommandInteraction) {
         const guildId = interaction.guildId || 'es';
-        const sent = await interaction.reply({ content: await t(guildId, 'commands.ping.calculating'), fetchReply: true });
+        await interaction.reply({ content: await t(guildId, 'commands.ping.calculating') });
+        const sent = await interaction.fetchReply();
 
         const apiLatency = sent.createdTimestamp - interaction.createdTimestamp;
         const wsLatency = interaction.client.ws.ping;

@@ -112,7 +112,8 @@ export default {
         let responseMessage: any;
 
         if (isSlash) {
-            responseMessage = await interactionOrMessage.reply({ embeds: [initialEmbed], components: [row], fetchReply: true, flags: MessageFlags.Ephemeral });
+            await interactionOrMessage.reply({ embeds: [initialEmbed], components: [row], flags: MessageFlags.Ephemeral });
+            responseMessage = await interactionOrMessage.fetchReply();
         } else {
             responseMessage = await interactionOrMessage.reply({ embeds: [initialEmbed], components: [row] });
         }
