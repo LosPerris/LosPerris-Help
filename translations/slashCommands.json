@@ -103,8 +103,8 @@
       "start": {
         "$label": "start",
         "description": {
-          "es": "🎉 Iniciar un nuevo sorteo",
-          "en": "🎉 Start a new giveaway"
+          "es": "🎊 🎉 Iniciar un nuevo sorteo",
+          "en": "🎊 🎉 Start a new giveaway"
         },
         "options": {
           "tiempo": {
@@ -140,8 +140,8 @@
       "end": {
         "$label": "end",
         "description": {
-          "es": "🎉 Forzar el fin de un sorteo",
-          "en": "🎉 Force end a giveaway"
+          "es": "🎊 🎉 Forzar el fin de un sorteo",
+          "en": "🎊 🎉 Force end a giveaway"
         },
         "options": {
           "id": {
@@ -156,8 +156,8 @@
       "reroll": {
         "$label": "reroll",
         "description": {
-          "es": "🎉 Volver a elegir ganador",
-          "en": "🎉 Reroll a winner"
+          "es": "🎊 🎉 Volver a elegir ganador",
+          "en": "🎊 🎉 Reroll a winner"
         },
         "options": {
           "id": {
@@ -187,8 +187,8 @@
   },
   "ping": {
     "description": {
-      "es": "Comprueba mi latencia y conexión con Discord",
-      "en": "Check my latency and connection to Discord"
+      "es": "⚡ Comprueba mi latencia y conexión con Discord",
+      "en": "⚡ Check my latency and connection to Discord"
     },
     "label": {
       "es": "ping",
@@ -276,8 +276,8 @@
   },
   "greet": {
     "description": {
-      "es": "Saluda amigablemente a alguien en el chat",
-      "en": "Friendly greet someone in chat"
+      "es": "💬 Saluda amigablemente a alguien en el chat",
+      "en": "💬 Friendly greet someone in chat"
     },
     "options": {
       "usuario": {
@@ -366,8 +366,8 @@
   },
   "remind": {
     "description": {
-      "es": "Programa un recordatorio para ti mismo",
-      "en": "Schedule a reminder for yourself"
+      "es": "⏳ Programa un recordatorio para ti mismo",
+      "en": "⏳ Schedule a reminder for yourself"
     },
     "options": {
       "duracion": {
@@ -706,8 +706,8 @@
     "subcommands": {
       "add": {
         "description": {
-          "es": "Banea a un usuario permanentemente del servidor",
-          "en": "Permanently ban a user from the server"
+          "es": "🚫 Banea a un usuario permanentemente del servidor",
+          "en": "🚫 Permanently ban a user from the server"
         },
         "options": {
           "usuario": {
@@ -758,8 +758,8 @@
       },
       "list": {
         "description": {
-          "es": "Muestra la lista de usuarios baneados",
-          "en": "Show the list of banned users"
+          "es": "📋 Muestra la lista de usuarios baneados",
+          "en": "📋 Show the list of banned users"
         },
         "label": {
           "es": "lista",
@@ -863,8 +863,8 @@
     "subcommands": {
       "server": {
         "description": {
-          "es": "Muestra estadísticas e información de este servidor",
-          "en": "Shows statistics and information about this server"
+          "es": "💻 Muestra estadísticas e información de este servidor",
+          "en": "💻 Shows statistics and information about this server"
         },
         "label": {
           "es": "servidor",
@@ -873,8 +873,8 @@
       },
       "user": {
         "description": {
-          "es": "Muestra información detallada de un usuario",
-          "en": "Shows detailed information about a user"
+          "es": "🆔 Muestra información detallada de un usuario",
+          "en": "🆔 Shows detailed information about a user"
         },
         "options": {
           "usuario": {
@@ -892,8 +892,8 @@
       },
       "role": {
         "description": {
-          "es": "Muestra información detallada sobre un rol",
-          "en": "Shows detailed information about a role"
+          "es": "📌 Muestra información detallada sobre un rol",
+          "en": "📌 Shows detailed information about a role"
         },
         "options": {
           "rol": {
@@ -983,8 +983,8 @@
       },
       "url": {
         "description": {
-          "es": "Analiza un enlace web malicioso",
-          "en": "Analyze a potentially malicious web link"
+          "es": "🌐 Analiza un enlace web malicioso",
+          "en": "🌐 Analyze a potentially malicious web link"
         },
         "options": {
           "url": {
@@ -1002,8 +1002,8 @@
       },
       "file": {
         "description": {
-          "es": "Analiza un archivo en busca de virus",
-          "en": "Scan a file for viruses"
+          "es": "📁 Analiza un archivo en busca de virus",
+          "en": "📁 Scan a file for viruses"
         },
         "options": {
           "archivo": {
