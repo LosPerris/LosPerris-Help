@@ -7,9 +7,9 @@
     "success": "✅ Éxito",
     "error": "❌ Error",
     "loading": "⏳ Cargando...",
-    "noPermission": "⛔ No tienes permiso para usar este comando.",
-    "onlyAdmin": "⛔ Solo administradores pueden usar este comando.",
-    "notFound": "❌ No encontrado.",
+    "noPermission": "⛔ No tienes los permisos necesarios para usar este comando.",
+    "onlyAdmin": "⛔ Este comando es exclusivo para los Administradores del servidor.",
+    "notFound": "❌ No pudimos encontrar lo que buscabas.",
     "done": "✅ Hecho.",
     "canceled": "❌ Cancelado.",
     "confirm": "✅ Confirmado.",
@@ -18,7 +18,7 @@
     "enabled": "Activado",
     "disabled": "Desactivado",
     "unknown": "Desconocido",
-    "errOnlyServer": "❌ Este comando solo puede usarse en un servidor.",
+    "errOnlyServer": "❌ Este comando solo funciona dentro de un servidor, no por mensajes privados.",
     "btnEnd": "Finalizar 🛑",
     "logUser": "Usuario",
     "logModerator": "Moderador",
@@ -30,7 +30,7 @@
   "commands": {
     "help": {
       "title": "Menú de Ayuda",
-      "desc": "¡Hola! Soy **{{botName}}**, tu asistente multifuncional para Discord.\n\nEstoy aquí para ayudarte a gestionar tu servidor con herramientas potentes y fáciles de usar. Desde moderación y seguridad, hasta sorteos, tickets y canales de voz automáticos.\n\n📊 **Tengo actualmente:**\n• **{{total}} comandos** disponibles\n• **{{categories}} categorías** organizadas\n\n👇 **Selecciona una categoría** del menú abajo para ver todos los comandos disponibles y su descripción.\n\n💡 *Usa `/comando` para ejecutar un comando, o haz clic en el menú para explorar todas las opciones.*",
+      "desc": "¡Hola! Soy **{{botName}}**, tu asistente todo en uno para Discord.\n\nEstoy aquí para ayudarte a administrar tu servidor con herramientas poderosas pero fáciles de usar. Ya sea que necesites moderación, sorteos, tickets de soporte o canales de voz automáticos, lo tengo todo.\n\n📊 **Un vistazo rápido:**\n• **{{total}} comandos** disponibles\n• **{{categories}} categorías** organizadas\n\n👇 **Selecciona una categoría** del menú desplegable para explorar mis funciones.\n\n💡 *Tip: Usa `/comando` para empezar rápidamente.*",
       "errNotAuthor": "❌ Solo quien pidió ayuda puede usar este menú.",
       "catTitle": "{{category}} - Comandos",
       "catDesc": "*{{desc}}*\n\n📋 **Lista de comandos disponibles:**\n\n{{commands}}\n\n💡 *Usa `/nombredelcomando` para ejecutar un comando*",
@@ -57,7 +57,8 @@
       "calculating": "Calculando ping...",
       "title": "🏓 Pong!",
       "apiLatency": "📡 Latencia de la API",
-      "wsLatency": "🔌 Latencia del WebSocket"
+      "wsLatency": "🔌 Latencia del WebSocket",
+      "dbLatency": "🗄️ Latencia Base de Datos"
     },
     "greet": {
       "greetings": [
@@ -102,7 +103,7 @@
       "title": "👤 Información de {{user}}",
       "id": "🆔 ID",
       "nickname": "📛 Apodo",
-      "noNickname": "Sin apodo",
+      "noNickname": "Ninguno (Usa su nombre base)",
       "bot": "🤖 Bot",
       "yes": "Sí",
       "no": "No",
@@ -110,8 +111,8 @@
       "joined": "📥 Se unió",
       "roleColor": "🎨 Color de rol",
       "noColor": "Sin color",
-      "roles": "🔰 Roles [{{count}}]",
-      "noRoles": "Sin roles"
+      "roles": "🔰 Roles del usuario [{{count}}]",
+      "noRoles": "No tiene roles asignados"
     },
     "serverinfo": {
       "title": "🏠 Información del servidor: {{guild}}",
@@ -151,7 +152,7 @@
       "votes": "votos",
       "winners": "Ganadores",
       "noVotes": "Sin votos",
-      "expired": "Esta encuesta ha expirado."
+      "expired": "Esta encuesta ya ha concluido y no acepta más votos."
     },
     "giveaway": {
       "title": "🎰 Sorteo",
@@ -163,7 +164,7 @@
       "join": "Participar",
       "ended": "Sorteo finalizado",
       "winner": "🏆 ¡Tenemos ganador!",
-      "noParticipants": "No hubo participantes para este sorteo 😢",
+      "noParticipants": "Vaya, parece que nadie participó en este sorteo 😢",
       "reroll": "🔄 Nuevo ganador (Reroll)",
       "started": "¡Sorteo iniciado!",
       "endedSuccess": "¡Sorteo finalizado!",
@@ -197,9 +198,9 @@
       "issuedTitle": "⚠️ Advertencia emitida",
       "issuedDesc": "{{user}} ha sido advertido.\nMotivo: `{{reason}}`\nTotal de warns: `{{count}}`",
       "dmTitle": "⚠️ Has sido advertid@",
-      "dmDesc": "Has recibido una advertencia en **{{guild}}**.",
+      "dmDesc": "🚨 **ATENCIÓN** 🚨\\nHas recibido una advertencia oficial en el servidor **{{guild}}**.",
       "totalWarningsLabel": "Total de advertencias",
-      "dmFooter": "Evita seguir incumpliendo las normas.",
+      "dmFooter": "Por favor, lee las reglas para evitar futuras sanciones.",
       "autoBanDmTitle": "🚫 Has sido baneado",
       "autoBanDmDesc": "Fuiste baneado de **{{guild}}** por acumular {{threshold}} advertencias.",
       "autoBanReason": "{{threshold}} advertencias acumuladas",
@@ -230,7 +231,7 @@
       "errNoUser": "Debes mencionar a un usuario para expulsar.",
       "errKickSelf": "No puedes expulsarte a ti mismo.",
       "dmTitle": "🚪 Has sido expulsado",
-      "dmDesc": "Has sido expulsado de **{{guild}}**.\n**Motivo:** {{reason}}",
+      "dmDesc": "🚨 **EXPULSIÓN OFICIAL** 🚨\\nHas sido expulsado del servidor **{{guild}}**.\\n\\n**Motivo:** {{reason}}",
       "successTitle": "✅ Usuario expulsado",
       "successDesc": "{{user}} ha sido expulsado del servidor.",
       "reasonLabel": "Motivo",
@@ -249,9 +250,9 @@
       "errInvalidDuration": "❌ Formato de duración inválido. Usa formatos como: `10m`, `1h`, `1d`.",
       "errNoPermission": "❌ No tengo permisos para aislar a este usuario. Revisa la jerarquía de roles.",
       "successTitle": "🔇 Usuario Aislado",
-      "successDesc": "**{{user}}** ha sido aislado.\n**Duración:** {{duration}}\n**Motivo:** {{reason}}",
+      "successDesc": "🔇 **{{user}}** ha sido aislado temporalmente.\n\n> **Duración:** {{duration}}\n> **Motivo:** {{reason}}",
       "dmTitle": "🔇 Has sido aislado",
-      "dmDesc": "Has sido puesto en timeout en **{{guild}}**.",
+      "dmDesc": "🚨 **AISLAMIENTO OFICIAL** 🚨\nHas sido puesto en aislamiento (timeout) en el servidor **{{guild}}**.\n\nDurante este tiempo no podrás enviar mensajes, reaccionar ni conectarte a canales de voz.",
       "reasonLabel": "Motivo",
       "actionFooter": "Acción ejecutada por {{mod}}",
       "logTitle": "🔇 Aislamiento (Timeout)",
@@ -336,7 +337,7 @@
     },
     "setlogs": {
       "successTitle": "✅ Canal de Logs Configurado",
-      "successDesc": "Todos los reportes de auditoría (mensajes borrados, cambios de roles, uniones a canales de voz) se enviarán a partir de ahora al canal {{channel}}.",
+      "successDesc": "¡Todo listo! A partir de ahora enviaré todos los reportes de auditoría (mensajes borrados, cambios de rol, entradas a voz) en {{channel}}.",
       "errGeneric": "❌ Hubo un error al guardar la configuración en la base de datos."
     },
     "remind": {
@@ -391,7 +392,7 @@
       "levelSecure": "🟢 Segura",
       "levelVerySecure": "🛡️ Muy Segura",
       "dmTitle": "🔐 Tu nueva contraseña segura",
-      "dmDesc": "Se ha generado exitosamente una contraseña de **{{length}} caracteres**.\n\n**Nivel de Seguridad:** {{level}}\n\n||```{{password}}```||\n\n💡 *Tip: Para copiarla más fácil desde un celular, toca la caja negra para revelarla y luego mantén presionado el texto.*",
+      "dmDesc": "Se ha generado tu nueva contraseña de **{{length}} caracteres** exitosamente.\n\n**Nivel de Seguridad:** {{level}}\n\n||```{{password}}```||\n\n💡 *Tip: Si estás en celular, toca la caja negra para revelarla y mantén presionado el texto para copiarlo.*",
       "dmFooter": "Mantén esta contraseña en un lugar seguro y privado.",
       "success": "📩 Te envié la contraseña por mensaje directo.",
       "errDm": "No pude enviarte un mensaje directo. Asegúrate de tener los DMs habilitados.",
@@ -639,7 +640,7 @@
     "errorCategory": "No se pudo crear la categoría. Revisa mis permisos.",
     "errorChannel": "No se pudo crear el canal de ticket.",
     "welcomeTitle": "🎫 Ticket: {{asunto}}",
-    "welcomeDesc": "¡Hola {{user}}! 👋\n\nGracias por contactar con nuestro equipo. Un miembro del **Staff** te atenderá en breve.\n\n📝 **Problema detallado:**\n```\n{{descripcion}}\n```",
+    "welcomeDesc": "¡Hola {{user}}! 👋\\n\\nGracias por abrir este ticket. Nuestro equipo de **Soporte** ha sido notificado y te atenderá a la brevedad posible.\\n\\n> 💡 **Mientras esperas:**\\n> Intenta aportar toda la información adicional posible (fotos, pruebas o enlaces) para agilizar tu caso.\\n\\n📝 **Tu descripción del problema:**\\n>>> {{descripcion}}",
     "btnClaim": "Reclamar",
     "btnInvite": "Invitar",
     "btnVoice": "Voz",

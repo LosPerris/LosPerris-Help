@@ -1,21 +1,21 @@
 {
   "kick": {
     "description": {
-      "es": "👢 Expulsa a un usuario del servidor",
-      "en": "👢 Kick a user from the server"
+      "es": "👢 Expulsa a un usuario del servidor (puede volver a entrar)",
+      "en": "👢 Kick a user from the server (they can rejoin)"
     },
     "options": {
       "usuario": {
         "description": {
-          "es": "Usuario a expulsar",
-          "en": "User to kick"
+          "es": "Selecciona el miembro del servidor",
+          "en": "Select a server member"
         },
         "$label": "usuario"
       },
       "motivo": {
         "description": {
-          "es": "Motivo de la expulsión",
-          "en": "Reason for the kick"
+          "es": "Razón o motivo de esta acción (opcional)",
+          "en": "Reason for this action (optional)"
         },
         "$label": "motivo"
       }
@@ -27,28 +27,28 @@
   },
   "timeout": {
     "description": {
-      "es": "⌛ Aísla (timeout) a un usuario temporalmente",
-      "en": "⌛ Temporarily timeout a user"
+      "es": "⌛ Aísla temporalmente a un usuario (no podrá escribir ni hablar)",
+      "en": "⌛ Temporarily timeout a user (mute and deafen)"
     },
     "options": {
       "usuario": {
         "description": {
-          "es": "Usuario a aislar",
-          "en": "User to timeout"
+          "es": "Selecciona el miembro del servidor",
+          "en": "Select a server member"
         },
         "$label": "usuario"
       },
       "duracion": {
         "description": {
-          "es": "Duración del aislamiento (ej: 10m, 1h, 1d)",
-          "en": "Timeout duration (e.g. 10m, 1h, 1d)"
+          "es": "Duración (ej: 10m, 1h, 2d)",
+          "en": "Duration (e.g., 10m, 1h, 2d)"
         },
         "$label": "duracion"
       },
       "motivo": {
         "description": {
-          "es": "Motivo del aislamiento",
-          "en": "Reason for the timeout"
+          "es": "Razón o motivo de esta acción (opcional)",
+          "en": "Reason for this action (optional)"
         },
         "$label": "motivo"
       }
@@ -60,21 +60,21 @@
   },
   "purge": {
     "description": {
-      "es": "🧹 Borra una cantidad masiva de mensajes a la vez",
-      "en": "🧹 Bulk delete a large number of messages at once"
+      "es": "🧹 Elimina de forma masiva los mensajes recientes del canal",
+      "en": "🧹 Bulk delete recent messages in the current channel"
     },
     "options": {
       "cantidad": {
         "description": {
-          "es": "Cantidad de mensajes a borrar (1-100)",
-          "en": "Number of messages to delete (1-100)"
+          "es": "Número de elementos (ej: 1, 10, 50)",
+          "en": "Number of items (e.g., 1, 10, 50)"
         },
         "$label": "cantidad"
       },
       "usuario": {
         "description": {
-          "es": "Usuario específico para borrarle los mensajes (Opcional)",
-          "en": "Specific user whose messages to delete (optional)"
+          "es": "Selecciona el miembro del servidor",
+          "en": "Select a server member"
         },
         "$label": "usuario"
       }
@@ -86,8 +86,8 @@
   },
   "nuke": {
     "description": {
-      "es": "💥 Borra y recrea el canal actual para limpiarlo totalmente",
-      "en": "💥 Delete and recreate the current channel to fully clean it"
+      "es": "💥 Elimina y recrea el canal por completo (¡Borra todo!)",
+      "en": "💥 Delete and recreate the channel completely (Wipes everything!)"
     },
     "label": {
       "es": "nuke",
@@ -96,35 +96,35 @@
   },
   "giveaway": {
     "description": {
-      "es": "Sistema avanzado para crear y gestionar sorteos",
-      "en": "Advanced system to create and manage giveaways"
+      "es": "Crea y administra sorteos interactivos en el servidor",
+      "en": "Create and manage interactive server giveaways"
     },
     "subcommands": {
       "start": {
         "$label": "start",
         "description": {
-          "es": "🎉 Iniciar un nuevo sorteo",
-          "en": "🎉 Start a new giveaway"
+          "es": "🎉 Inicia un nuevo sorteo interactivo",
+          "en": "🎉 Start a new interactive giveaway"
         },
         "options": {
           "tiempo": {
             "description": {
-              "es": "Duración (ej: 10m, 1h, 2d)",
-              "en": "Duration (e.g. 10m, 1h, 2d)"
+              "es": "Duración total (ej: 10m, 1h, 1d)",
+              "en": "Total duration (e.g., 10m, 1h, 1d)"
             },
             "$label": "tiempo"
           },
           "ganadores": {
             "description": {
-              "es": "Cantidad de ganadores",
-              "en": "Number of winners"
+              "es": "Número de usuarios que ganarán",
+              "en": "Number of users that will win"
             },
             "$label": "ganadores"
           },
           "premio": {
             "description": {
-              "es": "Premio a sortear",
-              "en": "Prize to give away"
+              "es": "Qué es lo que vas a sortear",
+              "en": "What exactly are you giving away"
             },
             "$label": "premio"
           },
@@ -140,8 +140,8 @@
       "end": {
         "$label": "end",
         "description": {
-          "es": "🎉 Forzar el fin de un sorteo",
-          "en": "🎉 Force end a giveaway"
+          "es": "🛑 Finaliza un sorteo activo inmediatamente",
+          "en": "🛑 End an active giveaway immediately"
         },
         "options": {
           "id": {
@@ -156,8 +156,8 @@
       "reroll": {
         "$label": "reroll",
         "description": {
-          "es": "🎉 Volver a elegir ganador",
-          "en": "🎉 Reroll a winner"
+          "es": "🎲 Escoge a otro ganador si el anterior falló",
+          "en": "🎲 Pick a new winner if the last one failed"
         },
         "options": {
           "id": {
@@ -177,8 +177,8 @@
   },
   "help": {
     "description": {
-      "es": "📖 Muestra el menú interactivo con todos mis comandos",
-      "en": "📖 Shows the interactive command menu with all commands"
+      "es": "📖 Abre el menú interactivo de ayuda con todos mis comandos",
+      "en": "📖 Open the interactive help menu with all my commands"
     },
     "label": {
       "es": "help",
@@ -187,8 +187,8 @@
   },
   "ping": {
     "description": {
-      "es": "⚡ Comprueba mi latencia y conexión con Discord",
-      "en": "⚡ Check my latency and connection to Discord"
+      "es": "⚡ Comprueba mi velocidad de conexión y estado actual",
+      "en": "⚡ Check my current connection speed and status"
     },
     "label": {
       "es": "ping",
@@ -203,8 +203,8 @@
     "options": {
       "idioma": {
         "description": {
-          "es": "Selecciona el idioma",
-          "en": "Select the language"
+          "es": "Código del idioma (ej: en, es, fr)",
+          "en": "Language code (e.g., en, es, fr)"
         },
         "$label": "idioma"
       }
@@ -216,8 +216,8 @@
   },
   "avatar": {
     "description": {
-      "es": "🖼️ Muestra la foto de perfil en alta resolución",
-      "en": "🖼️ Shows the profile picture in high resolution"
+      "es": "🖼️ Obtén la foto de perfil en alta calidad de un usuario",
+      "en": "🖼️ Get the high-quality profile picture of a user"
     },
     "options": {
       "miembro": {
@@ -249,8 +249,8 @@
       "en": "confess"
     },
     "description": {
-      "es": "🤫 Envía una confesión anónima al servidor",
-      "en": "🤫 Send an anonymous confession to the server"
+      "es": "🤫 Envía una confesión (puede ser pública o 100% anónima)",
+      "en": "🤫 Submit a confession (can be public or 100% anonymous)"
     },
     "options": {
       "tipo": {
@@ -282,8 +282,8 @@
     "options": {
       "usuario": {
         "description": {
-          "es": "Usuario a saludar",
-          "en": "User to greet"
+          "es": "Selecciona el miembro del servidor",
+          "en": "Select a server member"
         },
         "$label": "usuario"
       }
@@ -301,8 +301,8 @@
     "options": {
       "usuario": {
         "description": {
-          "es": "El usuario al que quieres abrazar",
-          "en": "The user you want to hug"
+          "es": "Selecciona el miembro del servidor",
+          "en": "Select a server member"
         },
         "$label": "usuario"
       }
@@ -320,8 +320,8 @@
     "options": {
       "usuario": {
         "description": {
-          "es": "El usuario al que quieres besar",
-          "en": "The user you want to kiss"
+          "es": "Selecciona el miembro del servidor",
+          "en": "Select a server member"
         },
         "$label": "usuario"
       }
@@ -333,28 +333,28 @@
   },
   "poll": {
     "description": {
-      "es": "📊 Crea una encuesta interactiva con botones",
-      "en": "📊 Create an interactive poll with buttons"
+      "es": "📊 Crea una encuesta rápida para que la comunidad vote",
+      "en": "📊 Create a quick community poll for users to vote on"
     },
     "options": {
       "pregunta": {
         "description": {
-          "es": "La pregunta de la encuesta",
-          "en": "The poll question"
+          "es": "Pregunta o tema principal de la encuesta",
+          "en": "Main question or topic of the poll"
         },
         "$label": "pregunta"
       },
       "opciones": {
         "description": {
-          "es": "Opciones separadas por coma (ej: Rojo, Azul)",
-          "en": "Comma-separated options (e.g. Red, Blue)"
+          "es": "Escribe las opciones separadas por comas (ej: Si, No, Tal vez)",
+          "en": "Write the options separated by commas (e.g., Yes, No, Maybe)"
         },
         "$label": "opciones"
       },
       "duracion": {
         "description": {
-          "es": "Duración en minutos (Opcional, min: 1, max: 1440)",
-          "en": "Duration in minutes (optional, min: 1, max: 1440)"
+          "es": "Duración (ej: 10m, 1h, 2d)",
+          "en": "Duration (e.g., 10m, 1h, 2d)"
         },
         "$label": "duracion"
       }
@@ -366,21 +366,21 @@
   },
   "remind": {
     "description": {
-      "es": "⏳ Programa un recordatorio para ti mismo",
-      "en": "⏳ Schedule a reminder for yourself"
+      "es": "⏳ Pídemelo y te recordaré cualquier cosa más tarde",
+      "en": "⏳ Ask me and I'll remind you about anything later"
     },
     "options": {
       "duracion": {
         "description": {
-          "es": "¿Cuándo? (ej: 30m, 2h, 1d)",
-          "en": "When? (e.g. 30m, 2h, 1d)"
+          "es": "Duración (ej: 10m, 1h, 2d)",
+          "en": "Duration (e.g., 10m, 1h, 2d)"
         },
         "$label": "duracion"
       },
       "mensaje": {
         "description": {
-          "es": "¿Qué quieres recordar?",
-          "en": "What do you want to be reminded about?"
+          "es": "Lo que quieres que te recuerde",
+          "en": "What you want me to remind you of"
         },
         "$label": "mensaje"
       }
@@ -392,21 +392,21 @@
   },
   "translate": {
     "description": {
-      "es": "🌍 Traduce un texto de un idioma a otro",
-      "en": "🌍 Translate text from one language to another"
+      "es": "🌍 Traduce texto de cualquier idioma al que necesites",
+      "en": "🌍 Translate text from any language to the one you need"
     },
     "options": {
       "texto": {
         "description": {
-          "es": "El texto que quieres traducir",
-          "en": "The text you want to translate"
+          "es": "El texto que deseas procesar",
+          "en": "The text you want to process"
         },
         "$label": "texto"
       },
       "idioma": {
         "description": {
-          "es": "El idioma al que quieres traducir (ej: en, es, fr, de, it, pt, ja, ko)",
-          "en": "Target language (e.g. en, es, fr, de, it, pt, ja, ko)"
+          "es": "Código del idioma (ej: en, es, fr)",
+          "en": "Language code (e.g., en, es, fr)"
         },
         "$label": "idioma"
       }
@@ -418,8 +418,8 @@
   },
   "tts": {
     "description": {
-      "es": "🗣️ Configura tu perfil personal de Texto a Voz",
-      "en": "🗣️ Configure your personal Text-to-Speech profile"
+      "es": "🗣️ Controla el sistema de voz que lee los mensajes del chat",
+      "en": "🗣️ Control the Text-to-Speech system that reads chat messages"
     },
     "subcommands": {
       "voice": {
@@ -490,8 +490,8 @@
   },
   "ttssetup": {
     "description": {
-      "es": "🗣️ Configuración del sistema de Texto a Voz",
-      "en": "🗣️ TTS system configuration"
+      "es": "🗣️ Configura qué canales usará el bot para leer los mensajes",
+      "en": "🗣️ Set up which channels the bot will use for Text-to-Speech"
     },
     "subcommands": {
       "text": {
@@ -700,8 +700,8 @@
   },
   "ban": {
     "description": {
-      "es": "Sistema de baneos",
-      "en": "Ban system"
+      "es": "Banea permanentemente a un usuario del servidor",
+      "en": "Permanently ban a user from the server"
     },
     "subcommands": {
       "add": {
@@ -712,8 +712,8 @@
         "options": {
           "usuario": {
             "description": {
-              "es": "Usuario a banear",
-              "en": "User to ban"
+              "es": "Selecciona el miembro del servidor",
+              "en": "Select a server member"
             },
             "$label": "usuario"
           },
@@ -774,27 +774,27 @@
   },
   "warn": {
     "description": {
-      "es": "❗ Sistema de advertencias",
-      "en": "❗ Warning system"
+      "es": "❗ Sistema oficial de advertencias para moderar usuarios",
+      "en": "❗ Official warning system to moderate users"
     },
     "subcommands": {
       "add": {
         "description": {
-          "es": "❗ Advierte a un usuario por romper una regla",
-          "en": "❗ Warn a user for breaking a rule"
+          "es": "❗ Ponle una advertencia oficial a un usuario",
+          "en": "❗ Issue an official warning to a user"
         },
         "options": {
           "usuario": {
             "description": {
-              "es": "Usuario a advertir",
-              "en": "User to warn"
+              "es": "Selecciona el miembro del servidor",
+              "en": "Select a server member"
             },
             "$label": "usuario"
           },
           "motivo": {
             "description": {
-              "es": "Motivo de la advertencia",
-              "en": "Reason for the warning"
+              "es": "Razón o motivo de esta acción (opcional)",
+              "en": "Reason for this action (optional)"
             },
             "$label": "motivo"
           }
@@ -806,21 +806,21 @@
       },
       "remove": {
         "description": {
-          "es": "❌ Quita una advertencia a un usuario",
-          "en": "❌ Remove a warning from a user"
+          "es": "❌ Quítale advertencias a un usuario",
+          "en": "❌ Remove warnings from a user"
         },
         "options": {
           "usuario": {
             "description": {
-              "es": "Usuario al que se le quitarán advertencias",
-              "en": "User to remove warnings from"
+              "es": "Selecciona el miembro del servidor",
+              "en": "Select a server member"
             },
             "$label": "usuario"
           },
           "cantidad": {
             "description": {
-              "es": "Cantidad de advertencias a quitar (por defecto 1)",
-              "en": "Number of warnings to remove (default 1)"
+              "es": "Número de elementos (ej: 1, 10, 50)",
+              "en": "Number of items (e.g., 1, 10, 50)"
             },
             "$label": "cantidad"
           }
@@ -832,20 +832,20 @@
       },
       "check": {
         "description": {
-          "es": "🔍 Revisa el historial de advertencias de un usuario",
-          "en": "🔍 Review a user's warning history"
+          "es": "🔍 Revisa el historial de advertencias de alguien",
+          "en": "🔍 Check a user's warning history"
         },
         "options": {
           "usuario": {
             "description": {
-              "es": "Usuario para revisar las advertencias",
-              "en": "User to check warnings for"
+              "es": "Selecciona el miembro del servidor",
+              "en": "Select a server member"
             },
             "$label": "usuario"
           }
         },
         "label": {
-          "es": "revisar",
+          "es": "info",
           "en": "check"
         }
       }
@@ -879,8 +879,8 @@
         "options": {
           "usuario": {
             "description": {
-              "es": "Usuario para ver su información (opcional)",
-              "en": "User to view info for (optional)"
+              "es": "Selecciona el miembro del servidor",
+              "en": "Select a server member"
             },
             "$label": "usuario"
           }
@@ -898,8 +898,8 @@
         "options": {
           "rol": {
             "description": {
-              "es": "El rol del que quieres ver información",
-              "en": "The role you want to view information about"
+              "es": "Rol obligatorio para participar (opcional)",
+              "en": "Required role to participate (optional)"
             },
             "$label": "rol"
           }
@@ -929,8 +929,8 @@
         "options": {
           "canal": {
             "description": {
-              "es": "El canal de texto para los logs",
-              "en": "The text channel for logs"
+              "es": "Selecciona el canal de texto o voz",
+              "en": "Select the text or voice channel"
             },
             "$label": "canal"
           }
@@ -948,8 +948,8 @@
         "options": {
           "canal": {
             "description": {
-              "es": "El canal de texto para las confesiones",
-              "en": "The text channel for confessions"
+              "es": "Selecciona el canal de texto o voz",
+              "en": "Select the text or voice channel"
             },
             "$label": "canal"
           }
@@ -967,8 +967,8 @@
   },
   "analyze": {
     "description": {
-      "es": "Herramientas de análisis de seguridad",
-      "en": "Security analysis tools"
+      "es": "Escáner de seguridad para buscar virus en enlaces y usuarios",
+      "en": "Security scanner to check for viruses in links and users"
     },
     "subcommands": {
       "users": {
@@ -989,8 +989,8 @@
         "options": {
           "url": {
             "description": {
-              "es": "La URL a analizar (ej. https://losperris.dev)",
-              "en": "The URL to analyze (e.g. https://example.com)"
+              "es": "Enlace o link que deseas analizar",
+              "en": "Link or URL you want to scan"
             },
             "$label": "url"
           }
@@ -1008,8 +1008,8 @@
         "options": {
           "archivo": {
             "description": {
-              "es": "Archivo a analizar",
-              "en": "File to analyze"
+              "es": "Archivo que deseas subir y analizar",
+              "en": "File you want to upload and scan"
             },
             "$label": "archivo"
           }
@@ -1027,8 +1027,8 @@
   },
   "ticket": {
     "description": {
-      "es": "🎫 Sistema de tickets de soporte",
-      "en": "🎫 Support ticket system"
+      "es": "🎫 Sistema avanzado de soporte y atención mediante tickets",
+      "en": "🎫 Advanced support and ticketing system"
     },
     "subcommands": {
       "panel": {
@@ -1080,8 +1080,8 @@
       },
       "list": {
         "description": {
-          "es": "📋 Lista todos los paneles de tickets activos",
-          "en": "📋 List all active ticket panels"
+          "es": "📋 Administra y elimina tus paneles activos",
+          "en": "📋 Manage and delete your active panels"
         },
         "label": {
           "es": "lista",
@@ -1184,15 +1184,15 @@
         "options": {
           "canal": {
             "description": {
-              "es": "Canal donde enviar el panel",
-              "en": "Channel to send the panel to"
+              "es": "Canal donde se enviará el panel de verificación",
+              "en": "Channel where the verification panel will be sent"
             },
             "$label": "canal"
           },
           "rol": {
             "description": {
-              "es": "Rol que se dará al verificar",
-              "en": "Role to grant upon verification"
+              "es": "Rol que se otorgará al completar la verificación",
+              "en": "Role granted upon successful verification"
             },
             "$label": "rol"
           },
@@ -1310,22 +1310,22 @@
         "options": {
           "usuario": {
             "description": {
-              "es": "Usuario al que asignar el rol",
-              "en": "User to assign the role to"
+              "es": "Selecciona el miembro del servidor",
+              "en": "Select a server member"
             },
             "$label": "usuario"
           },
           "rol": {
             "description": {
-              "es": "Rol a asignar temporalmente",
-              "en": "Role to assign temporarily"
+              "es": "Rol que deseas asignar temporalmente al usuario",
+              "en": "Role you want to assign temporarily to the user"
             },
             "$label": "rol"
           },
           "duracion": {
             "description": {
-              "es": "Duración (ej: 10m, 1h, 7d)",
-              "en": "Duration (e.g. 10m, 1h, 7d)"
+              "es": "Duración (ej: 10m, 1h, 2d)",
+              "en": "Duration (e.g., 10m, 1h, 2d)"
             },
             "$label": "duracion"
           }

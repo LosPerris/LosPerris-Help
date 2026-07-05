@@ -25,15 +25,15 @@ export default {
             if (iconUrl) embed.setThumbnail(iconUrl);
 
             embed.addFields(
-                    { name: await t(guildId, 'commands.serverinfo.id'), value: guild.id, inline: true },
+                    { name: await t(guildId, 'commands.serverinfo.id'), value: `\`${guild.id}\``, inline: true },
                     { name: await t(guildId, 'commands.serverinfo.owner'), value: owner.toString(), inline: true },
-                    { name: await t(guildId, 'commands.serverinfo.region'), value: guild.preferredLocale.toUpperCase(), inline: true },
-                    { name: await t(guildId, 'commands.serverinfo.created'), value: `<t:${Math.floor(guild.createdTimestamp / 1000)}:D>`, inline: true },
-                    { name: await t(guildId, 'commands.serverinfo.members'), value: guild.memberCount.toString(), inline: true },
-                    { name: await t(guildId, 'commands.serverinfo.channels'), value: guild.channels.cache.size.toString(), inline: true },
-                    { name: await t(guildId, 'commands.serverinfo.roles'), value: guild.roles.cache.size.toString(), inline: true },
-                    { name: await t(guildId, 'commands.serverinfo.emojis'), value: guild.emojis.cache.size.toString(), inline: true },
-                    { name: await t(guildId, 'commands.serverinfo.verification'), value: guild.verificationLevel.toString(), inline: true }
+                    { name: await t(guildId, 'commands.serverinfo.region'), value: `\`${guild.preferredLocale.toUpperCase()}\``, inline: true },
+                    { name: await t(guildId, 'commands.serverinfo.created'), value: `<t:${Math.floor(guild.createdTimestamp / 1000)}:f>\n(<t:${Math.floor(guild.createdTimestamp / 1000)}:R>)`, inline: true },
+                    { name: await t(guildId, 'commands.serverinfo.members'), value: `\`${guild.memberCount}\``, inline: true },
+                    { name: await t(guildId, 'commands.serverinfo.channels'), value: `\`${guild.channels.cache.size}\``, inline: true },
+                    { name: await t(guildId, 'commands.serverinfo.roles'), value: `\`${guild.roles.cache.size}\``, inline: true },
+                    { name: await t(guildId, 'commands.serverinfo.emojis'), value: `\`${guild.emojis.cache.size}\``, inline: true },
+                    { name: await t(guildId, 'commands.serverinfo.verification'), value: `\`Nivel ${guild.verificationLevel}\``, inline: true }
                 )
                 .setFooter({ text: await t(guildId, 'common.requestedBy', { user: interaction.user.tag }), iconURL: interaction.user.displayAvatarURL() })
                 .setTimestamp();
@@ -55,12 +55,15 @@ export default {
             if (iconUrl) embed.setThumbnail(iconUrl);
 
             embed.addFields(
-                    { name: await t(guildId, 'commands.serverinfo.id'), value: guild.id, inline: true },
+                    { name: await t(guildId, 'commands.serverinfo.id'), value: `\`${guild.id}\``, inline: true },
                     { name: await t(guildId, 'commands.serverinfo.owner'), value: owner.toString(), inline: true },
-                    { name: await t(guildId, 'commands.serverinfo.created'), value: `<t:${Math.floor(guild.createdTimestamp / 1000)}:D>`, inline: true },
-                    { name: await t(guildId, 'commands.serverinfo.members'), value: guild.memberCount.toString(), inline: true },
-                    { name: await t(guildId, 'commands.serverinfo.channels'), value: guild.channels.cache.size.toString(), inline: true },
-                    { name: await t(guildId, 'commands.serverinfo.roles'), value: guild.roles.cache.size.toString(), inline: true }
+                    { name: await t(guildId, 'commands.serverinfo.region'), value: `\`${guild.preferredLocale.toUpperCase()}\``, inline: true },
+                    { name: await t(guildId, 'commands.serverinfo.created'), value: `<t:${Math.floor(guild.createdTimestamp / 1000)}:f>\n(<t:${Math.floor(guild.createdTimestamp / 1000)}:R>)`, inline: true },
+                    { name: await t(guildId, 'commands.serverinfo.members'), value: `\`${guild.memberCount}\``, inline: true },
+                    { name: await t(guildId, 'commands.serverinfo.channels'), value: `\`${guild.channels.cache.size}\``, inline: true },
+                    { name: await t(guildId, 'commands.serverinfo.roles'), value: `\`${guild.roles.cache.size}\``, inline: true },
+                    { name: await t(guildId, 'commands.serverinfo.emojis'), value: `\`${guild.emojis.cache.size}\``, inline: true },
+                    { name: await t(guildId, 'commands.serverinfo.verification'), value: `\`Nivel ${guild.verificationLevel}\``, inline: true }
                 )
                 .setFooter({ text: await t(guildId, 'common.requestedBy', { user: message.author.tag }), iconURL: message.author.displayAvatarURL() })
                 .setTimestamp();

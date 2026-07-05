@@ -33,12 +33,12 @@ export default {
                 .setThumbnail(usuario.displayAvatarURL({ size: 256 }))
                 .setColor(usuario.displayHexColor || config.COLOR_GENERAL)
                 .addFields(
-                    { name: await t(guildId, 'commands.userinfo.id'), value: usuario.id, inline: true },
-                    { name: await t(guildId, 'commands.userinfo.nickname'), value: usuario.nickname || await t(guildId, 'commands.userinfo.noNickname'), inline: true },
+                    { name: await t(guildId, 'commands.userinfo.id'), value: `\`${usuario.id}\``, inline: true },
+                    { name: await t(guildId, 'commands.userinfo.nickname'), value: usuario.nickname ? `\`${usuario.nickname}\`` : await t(guildId, 'commands.userinfo.noNickname'), inline: true },
                     { name: await t(guildId, 'commands.userinfo.bot'), value: usuario.user.bot ? await t(guildId, 'commands.userinfo.yes') : await t(guildId, 'commands.userinfo.no'), inline: true },
-                    { name: await t(guildId, 'commands.userinfo.created'), value: `<t:${Math.floor(usuario.user.createdTimestamp / 1000)}:D>`, inline: true },
-                    { name: await t(guildId, 'commands.userinfo.joined'), value: `<t:${Math.floor(usuario.joinedTimestamp / 1000)}:D>`, inline: true },
-                    { name: await t(guildId, 'commands.userinfo.roleColor'), value: usuario.displayHexColor || await t(guildId, 'commands.userinfo.noColor'), inline: true },
+                    { name: await t(guildId, 'commands.userinfo.created'), value: `<t:${Math.floor(usuario.user.createdTimestamp / 1000)}:f>\n(<t:${Math.floor(usuario.user.createdTimestamp / 1000)}:R>)`, inline: true },
+                    { name: await t(guildId, 'commands.userinfo.joined'), value: `<t:${Math.floor(usuario.joinedTimestamp / 1000)}:f>\n(<t:${Math.floor(usuario.joinedTimestamp / 1000)}:R>)`, inline: true },
+                    { name: await t(guildId, 'commands.userinfo.roleColor'), value: `\`${usuario.displayHexColor || '#000000'}\``, inline: true },
                     { name: await t(guildId, 'commands.userinfo.roles', { count: usuario.roles.cache.size - 1 }), value: roles.length > 0 ? roles.join(', ') : await t(guildId, 'commands.userinfo.noRoles'), inline: false }
                 )
                 .setFooter({ text: await t(guildId, 'common.requestedBy', { user: user.tag }), iconURL: user.displayAvatarURL() })
@@ -66,10 +66,11 @@ export default {
                 .setThumbnail(usuario.displayAvatarURL({ size: 256 }))
                 .setColor(usuario.displayHexColor || config.COLOR_GENERAL)
                 .addFields(
-                    { name: await t(guildId, 'commands.userinfo.id'), value: usuario.id, inline: true },
-                    { name: await t(guildId, 'commands.userinfo.nickname'), value: usuario.nickname || await t(guildId, 'commands.userinfo.noNickname'), inline: true },
-                    { name: await t(guildId, 'commands.userinfo.created'), value: `<t:${Math.floor(usuario.user.createdTimestamp / 1000)}:D>`, inline: true },
-                    { name: await t(guildId, 'commands.userinfo.joined'), value: `<t:${Math.floor(usuario.joinedTimestamp / 1000)}:D>`, inline: true },
+                    { name: await t(guildId, 'commands.userinfo.id'), value: `\`${usuario.id}\``, inline: true },
+                    { name: await t(guildId, 'commands.userinfo.nickname'), value: usuario.nickname ? `\`${usuario.nickname}\`` : await t(guildId, 'commands.userinfo.noNickname'), inline: true },
+                    { name: await t(guildId, 'commands.userinfo.bot'), value: usuario.user.bot ? await t(guildId, 'commands.userinfo.yes') : await t(guildId, 'commands.userinfo.no'), inline: true },
+                    { name: await t(guildId, 'commands.userinfo.created'), value: `<t:${Math.floor(usuario.user.createdTimestamp / 1000)}:f>\n(<t:${Math.floor(usuario.user.createdTimestamp / 1000)}:R>)`, inline: true },
+                    { name: await t(guildId, 'commands.userinfo.joined'), value: `<t:${Math.floor(usuario.joinedTimestamp / 1000)}:f>\n(<t:${Math.floor(usuario.joinedTimestamp / 1000)}:R>)`, inline: true },
                     { name: await t(guildId, 'commands.userinfo.roles', { count: usuario.roles.cache.size - 1 }), value: roles.length > 0 ? roles.join(', ') : await t(guildId, 'commands.userinfo.noRoles'), inline: false }
                 )
                 .setFooter({ text: await t(guildId, 'common.requestedBy', { user: user.tag }), iconURL: user.displayAvatarURL() })

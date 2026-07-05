@@ -22,8 +22,8 @@ export const giveawayUI = {
         return new EmbedBuilder()
             .setTitle(await t(guildId, 'giveaways.newTitle'))
             .setDescription(await t(guildId, 'giveaways.newDesc', { prize: data.prize, end: endTimestamp, host: data.host_id, winners: data.winners_count, req: roleReqText }))
-            .addFields({ name: await t(guildId, 'giveaways.participants'), value: `${participantCount}`, inline: true })
-            .setColor(Colors.GENERAL)
+            .addFields({ name: await t(guildId, 'giveaways.participants'), value: `\`${participantCount}\``, inline: true })
+            .setColor(Colors.GOLD)
             .setThumbnail('https://cdn-icons-png.flaticon.com/512/4213/4213958.png')
             .setFooter({ text: await t(guildId, 'giveaways.footer') })
             .setTimestamp(data.end_time);
@@ -31,11 +31,12 @@ export const giveawayUI = {
 
     getGiveawayEndedEmbed: async (guildId: string, data: GiveawayData, winners: string[]) => {
         const winnerMentions = winners.length > 0 ? winners.map(id => `<@${id}>`).join(', ') : await t(guildId, 'giveaways.noWinners');
+        const endColor = winners.length > 0 ? Colors.SUCCESS : Colors.ERROR;
 
         return new EmbedBuilder()
             .setTitle(await t(guildId, 'giveaways.endedTitle'))
             .setDescription(await t(guildId, 'giveaways.endedDesc', { prize: data.prize, winners: winnerMentions, host: data.host_id }))
-            .setColor('Grey')
+            .setColor(endColor)
             .setFooter({ text: await t(guildId, 'giveaways.endedFooter') })
             .setTimestamp();
     },

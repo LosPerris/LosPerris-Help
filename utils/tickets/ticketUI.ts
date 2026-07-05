@@ -37,7 +37,7 @@ export const ticketUI = {
         const embed = new EmbedBuilder()
             .setTitle(await t(guild.id, 'tickets.welcomeTitle', { asunto }))
             .setDescription(await t(guild.id, 'tickets.welcomeDesc', { user: user.toString(), descripcion }))
-            .setColor(ticketConfig.color_embed || config.COLOR_THEME)
+            .setColor(ticketConfig.color_embed || Colors.TICKET)
             .setThumbnail(guild.iconURL({ forceStatic: false }))
             .setTimestamp()
             .setFooter({ text: await t(guild.id, 'tickets.footerPending'), iconURL: guild.iconURL() || undefined });
