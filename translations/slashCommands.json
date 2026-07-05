@@ -27,8 +27,8 @@
   },
   "timeout": {
     "description": {
-      "es": "⏱️ Aísla (timeout) a un usuario temporalmente",
-      "en": "⏱️ Temporarily timeout a user"
+      "es": "⌛ Aísla (timeout) a un usuario temporalmente",
+      "en": "⌛ Temporarily timeout a user"
     },
     "options": {
       "usuario": {
@@ -86,8 +86,8 @@
   },
   "nuke": {
     "description": {
-      "es": "☢️ Borra y recrea el canal actual para limpiarlo totalmente",
-      "en": "☢️ Delete and recreate the current channel to fully clean it"
+      "es": "💥 Borra y recrea el canal actual para limpiarlo totalmente",
+      "en": "💥 Delete and recreate the current channel to fully clean it"
     },
     "label": {
       "es": "nuke",
@@ -917,8 +917,8 @@
   },
   "config": {
     "description": {
-      "es": "⚙️ Configuración del servidor",
-      "en": "⚙️ Server configuration"
+      "es": "🛠️ Configuración del servidor",
+      "en": "🛠️ Server configuration"
     },
     "subcommands": {
       "logs": {
@@ -942,8 +942,8 @@
       },
       "confessions": {
         "description": {
-          "es": "⚙️ Configura el canal para enviar las confesiones",
-          "en": "⚙️ Configure the channel for confessions"
+          "es": "🛠️ Configura el canal para enviar las confesiones",
+          "en": "🛠️ Configure the channel for confessions"
         },
         "options": {
           "canal": {
