@@ -6,7 +6,7 @@ import confessionsLogic from './setconfessions';
 
 export default {
     category: '⚙️ Configuración',
-    _data: slashDesc(
+    data: slashDesc(
         new SlashCommandBuilder()
             .setName('config')
             .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)

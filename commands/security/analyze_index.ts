@@ -7,7 +7,7 @@ import fileLogic from './analyze_file';
 
 export default {
     category: '🛡️ Moderación',
-    _data: slashDesc(
+    data: slashDesc(
         new SlashCommandBuilder()
             .setName('analyze')
             .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)

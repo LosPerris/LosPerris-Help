@@ -7,7 +7,7 @@ import infoLogic from './ticket_info';
 
 export default {
     category: '🎫 Tickets',
-    _data: slashDesc(
+    data: slashDesc(
         new SlashCommandBuilder()
             .setName('ticket')
             .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)

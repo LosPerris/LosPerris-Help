@@ -7,7 +7,7 @@ import checkLogic from './checkwarns';
 
 export default {
     category: '🛡️ Moderación',
-    _data: slashDesc(
+    data: slashDesc(
         new SlashCommandBuilder()
             .setName('warn')
             .setDefaultMemberPermissions(PermissionFlagsBits.ModerateMembers)
