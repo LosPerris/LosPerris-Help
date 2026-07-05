@@ -23,6 +23,7 @@ import { banCommand } from './ban';
 import { broadcastCommand } from './broadcast';
 import { leaveCommand } from './leave';
 import { sendCommand } from './send';
+import { serverinfoCommand } from './serverinfo';
 
 export const allCommands: DashboardCommand[] = [
     pingCommand,
@@ -42,5 +43,6 @@ export const allCommands: DashboardCommand[] = [
     banCommand,
     broadcastCommand,
     leaveCommand,
-    sendCommand
+    sendCommand,
+    serverinfoCommand
 ];
