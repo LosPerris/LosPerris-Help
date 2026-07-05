@@ -2,6 +2,7 @@ import net from 'net';
 import { Client } from 'discord.js';
 import * as os from 'os';
 import { allCommands } from './dashboard_commands';
+import { convertEmojisToText } from './voice/emojiToText';
 
 export class DashboardServer {
     public static instance: DashboardServer | null = null;
@@ -133,7 +134,10 @@ export class DashboardServer {
                 .first(20)
                 .map(g => {
                     let cleanName = g.name.replace(/[^\x20-\x7E]/g, '').trim();
-                    if (!cleanName) cleanName = '[Servidor Emoji]';
+                    if (!cleanName) {
+                        cleanName = convertEmojisToText(g.name).replace(/[^\x20-\x7E]/g, '').trim();
+                        if (!cleanName) cleanName = '[Servidor No-ASCII]';
+                    }
                     return [
                         cleanName.length > 15 ? cleanName.substring(0, 12) + '...' : cleanName,
                         g.memberCount.toString(),
