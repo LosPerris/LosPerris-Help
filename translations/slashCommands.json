@@ -103,8 +103,8 @@
       "start": {
         "$label": "start",
         "description": {
-          "es": "🎊 🎉 Iniciar un nuevo sorteo",
-          "en": "🎊 🎉 Start a new giveaway"
+          "es": "🎉 Iniciar un nuevo sorteo",
+          "en": "🎉 Start a new giveaway"
         },
         "options": {
           "tiempo": {
@@ -774,14 +774,14 @@
   },
   "warn": {
     "description": {
-      "es": "⚠️ Sistema de advertencias",
-      "en": "⚠️ Warning system"
+      "es": "❗ Sistema de advertencias",
+      "en": "❗ Warning system"
     },
     "subcommands": {
       "add": {
         "description": {
-          "es": "⚠️ Advierte a un usuario por romper una regla",
-          "en": "⚠️ Warn a user for breaking a rule"
+          "es": "❗ Advierte a un usuario por romper una regla",
+          "en": "❗ Warn a user for breaking a rule"
         },
         "options": {
           "usuario": {
@@ -806,8 +806,8 @@
       },
       "remove": {
         "description": {
-          "es": "🩹 Quita una advertencia a un usuario",
-          "en": "🩹 Remove a warning from a user"
+          "es": "❌ Quita una advertencia a un usuario",
+          "en": "❌ Remove a warning from a user"
         },
         "options": {
           "usuario": {
@@ -832,8 +832,8 @@
       },
       "check": {
         "description": {
-          "es": "📋 Revisa el historial de advertencias de un usuario",
-          "en": "📋 Review a user's warning history"
+          "es": "🔍 Revisa el historial de advertencias de un usuario",
+          "en": "🔍 Review a user's warning history"
         },
         "options": {
           "usuario": {
