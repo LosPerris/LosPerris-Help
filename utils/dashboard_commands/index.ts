@@ -1,8 +1,9 @@
-import { Dashboard } from '../dashboard';
+import { DashboardServer } from '../dashboard_server';
+import net from 'net';
 
 export interface DashboardCommand {
     name: string;
-    execute(dashboard: Dashboard, args: string[]): void;
+    execute(server: DashboardServer, args: string[], socket: net.Socket): void;
 }
 import { pingCommand } from './ping';
 import { statsCommand } from './stats';

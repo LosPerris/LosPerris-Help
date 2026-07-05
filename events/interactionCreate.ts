@@ -7,13 +7,13 @@ import verificationSystem from '../utils/verification/verificationSystem';
 import confessionSystem from '../utils/confessions/confessionSystem';
 import embedBuilderSystem from '../utils/embeds/embedBuilderSystem';
 import { t } from '../utils/i18n';
-import { Dashboard } from '../utils/dashboard';
+import { DashboardServer } from '../utils/dashboard_server';
 import config from '../config/config';
 
 export default {
     name: 'interactionCreate',
     async execute(client: any, interaction: any) {
-        if (Dashboard.instance && Dashboard.instance.isMaintenance) {
+        if (DashboardServer.instance && DashboardServer.instance.isMaintenance) {
             if (interaction.user.id !== config.OWNER_ID) {
                 if (interaction.isRepliable()) {
                     return interaction.reply({ content: '🛠️ El bot se encuentra actualmente en mantenimiento temporal. Vuelve más tarde.', flags: MessageFlags.Ephemeral });
@@ -23,8 +23,8 @@ export default {
         }
 
         if (interaction.isChatInputCommand()) {
-            if (Dashboard.instance) {
-                Dashboard.instance.logDiscordCommand(interaction.user.username, interaction.commandName, interaction.guild?.name || 'MD');
+            if (DashboardServer.instance) {
+                DashboardServer.instance.logDiscordCommand(interaction.user.username, interaction.commandName, interaction.guild?.name || 'MD');
             }
             
             const command = client.slashCommands.get(interaction.commandName);

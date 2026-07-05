@@ -1,18 +1,19 @@
-import { Dashboard } from '../dashboard';
+import { DashboardServer } from '../dashboard_server';
+import net from 'net';
 import { DashboardCommand } from './index';
 
 export const evalCommand: DashboardCommand = {
     name: 'eval',
-    execute(dashboard, args) {
+    execute(server, args, socket) {
         const code = args.join(' ');
-        if (!code) return console.log('\x1b[31mUsage: eval <code>\x1b[0m');
+        if (!code) return server.sendToSocket(socket, { type: 'log', message: '\x1b[31mUsage: eval <code>\x1b[0m' });
         try {
-            const client = dashboard.client; 
+            const client = server.client; 
             const result = eval(code);
             const util = require('util');
-            console.log(`\x1b[32mEval Result:\x1b[0m`, util.inspect(result, { depth: 0 }));
+            server.sendToSocket(socket, { type: 'log', message: `\x1b[32mEval Result:\x1b[0m ` + util.inspect(result, { depth: 0 }) });
         } catch (err) {
-            console.error(`\x1b[31mEval Error:\x1b[0m`, err);
+            server.sendToSocket(socket, { type: 'log', message: `\x1b[31mEval Error:\x1b[0m ` + err });
         }
     }
 };

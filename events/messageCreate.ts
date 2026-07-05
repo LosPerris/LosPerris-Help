@@ -3,7 +3,7 @@ import config from '../config/config';
 import { handleAntiSpam } from './antiSpam';
 import { handleIncomingMessage } from '../utils/voice/ttsSystem';
 import { t } from '../utils/i18n';
-import { Dashboard } from '../utils/dashboard';
+import { DashboardServer } from '../utils/dashboard_server';
 
 export default {
     name: 'messageCreate',
@@ -23,14 +23,14 @@ export default {
         const command = client.commands.get(commandName);
         if (!command) return;
 
-        if (Dashboard.instance && Dashboard.instance.isMaintenance) {
+        if (DashboardServer.instance && DashboardServer.instance.isMaintenance) {
             if (message.author.id !== config.OWNER_ID) {
                 return message.reply('🛠️ El bot se encuentra actualmente en mantenimiento temporal. Vuelve más tarde.').catch(() => null);
             }
         }
 
-        if (Dashboard.instance) {
-            Dashboard.instance.logDiscordCommand(message.author.username, commandName, message.guild?.name || 'MD');
+        if (DashboardServer.instance) {
+            DashboardServer.instance.logDiscordCommand(message.author.username, commandName, message.guild?.name || 'MD');
         }
 
         const guildId = message.guild?.id || 'es';

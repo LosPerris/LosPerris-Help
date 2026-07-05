@@ -1,17 +1,18 @@
-import { Dashboard } from '../dashboard';
+import { DashboardServer } from '../dashboard_server';
+import net from 'net';
 import { DashboardCommand } from './index';
 
 export const sendCommand: DashboardCommand = {
     name: 'send',
-    execute(dashboard, args) {
+    execute(server, args, socket) {
         const channelId = args.shift();
         const message = args.join(' ');
-        if (!channelId || !message) return console.log('\x1b[31mUsage: send <channel_id> <message>\x1b[0m');
-        const channel = dashboard.client.channels.cache.get(channelId);
+        if (!channelId || !message) return server.sendToSocket(socket, { type: 'log', message: '\x1b[31mUsage: send <channel_id> <message>\x1b[0m' });
+        const channel = server.client.channels.cache.get(channelId);
         if (channel && channel.isTextBased()) {
-            (channel as any).send(message).then(() => console.log(`Message sent to ${channelId}`)).catch(console.error);
+            (channel as any).send(message).then(() => server.sendToSocket(socket, { type: 'log', message: `Message sent to ${channelId}` })).catch((err: any) => server.sendToSocket(socket, { type: 'log', message: String(err) }));
         } else {
-            console.log(`Text channel not found: ${channelId}`);
+            server.sendToSocket(socket, { type: 'log', message: `Text channel not found: ${channelId}` });
         }
     }
 };

@@ -1,9 +1,10 @@
-import { Dashboard } from '../dashboard';
+import { DashboardServer } from '../dashboard_server';
+import net from 'net';
 import { DashboardCommand } from './index';
 
 export const cacheCommand: DashboardCommand = {
     name: 'cache',
-    execute(dashboard, args) {
-        console.log(`Cache: ${dashboard.client.users.cache.size} Users | ${dashboard.client.guilds.cache.size} Guilds | ${dashboard.client.channels.cache.size} Channels`);
+    execute(server, args, socket) {
+        server.sendToSocket(socket, { type: 'log', message: `Cache: ${server.client.users.cache.size} Users | ${server.client.guilds.cache.size} Guilds | ${server.client.channels.cache.size} Channels` });
     }
 };

@@ -1,161 +1,188 @@
-/// <reference types="blessed" />
-declare module 'blessed-contrib';
-
-import * as blessed from 'blessed';
-import { Widgets } from 'blessed';
+import blessed, { Widgets } from 'blessed';
 import contrib from 'blessed-contrib';
-import { Client, TextChannel, EmbedBuilder } from 'discord.js';
-import * as util from 'util';
-import * as os from 'os';
-import { allCommands, DashboardCommand } from './dashboard_commands';
+import net from 'net';
 
 export class Dashboard {
-    public static instance: Dashboard | null = null;
-    public isMaintenance: boolean = false;
-    public commands: Map<string, DashboardCommand> = new Map();
-
     private screen!: Widgets.Screen;
     private grid!: any;
-    
-    // Widgets
+
     private serverTable!: any;
-    private cpuRamLine!: any;
-    private statsDonut!: any;
     private systemLogs!: any;
     private commandLogs!: any;
+    private resourceGraph!: any;
+    private statsDonut!: any;
     private commandBox!: Widgets.TextboxElement;
     
-    // Internal data
-    public client: Client;
-    private cpuHistory: number[] = [];
-    private ramHistory: number[] = [];
-    
-    // Store original console methods
-    private originalConsoleLog = console.log;
-    private originalConsoleError = console.error;
-    private originalConsoleWarn = console.warn;
-    private originalConsoleInfo = console.info;
+    private socket!: net.Socket;
 
-    // To calculate CPU usage
-    private lastCpuCpus: os.CpuInfo[] = os.cpus();
+    constructor() {
+        this.initUI();
+        this.connectToServer();
+    }
 
-    constructor(client: Client) {
-        this.client = client;
-        Dashboard.instance = this;
-        
-        // Initialize blessed screen
+    private initUI() {
         this.screen = blessed.screen({
             smartCSR: true,
-            title: 'Command Hub - Advanced'
+            title: 'LosPerris Command Hub'
         });
-
-        // Load Commands
-        for (const cmd of allCommands) {
-            this.commands.set(cmd.name, cmd);
-        }
 
         // Initialize grid (12 rows, 12 columns)
         this.grid = new contrib.grid({ rows: 12, cols: 12, screen: this.screen });
 
-        this.createWidgets();
-        this.interceptConsole();
-        this.setupEvents();
-        this.screen.render();
-        
-        setInterval(() => this.updateStats(), 1000);
-    }
+        // SUNSET COLORS: red, yellow, magenta, white
 
-    private createWidgets() {
-        // [Top Left] Server table (spans 4 rows, 4 cols)
         this.serverTable = this.grid.set(0, 0, 4, 4, contrib.table, {
             keys: true,
             fg: 'white',
             selectedFg: 'white',
-            selectedBg: 'blue',
+            selectedBg: 'red',
             interactive: true,
             label: ' Top Servers (Live) ',
-            border: { type: 'line', fg: 'cyan' },
-            columnSpacing: 1,
-            columnWidth: [15, 6, 18]
+            width: '30%',
+            height: '30%',
+            border: { type: 'line', fg: 'red' },
+            columnSpacing: 2,
+            columnWidth: [15, 8, 19]
         });
 
-        // [Top Middle] CPU & RAM Line Chart (spans 4 rows, 4 cols)
-        this.cpuRamLine = this.grid.set(0, 4, 4, 4, contrib.line, {
-            style: { line: "yellow", text: "green", baseline: "black" },
+        this.resourceGraph = this.grid.set(0, 4, 4, 4, contrib.line, {
+            style: {
+                line: 'yellow',
+                text: 'white',
+                baseline: 'red'
+            },
             xLabelPadding: 3,
             xPadding: 5,
             showLegend: true,
             wholeNumbersOnly: false,
-            label: ' Resource Usage (%) '
+            label: ' Resource Usage (%) ',
+            border: { type: 'line', fg: 'yellow' }
         });
 
-        // [Top Right] Stats donut (spans 4 rows, 4 cols)
         this.statsDonut = this.grid.set(0, 8, 4, 4, contrib.donut, {
             label: ' Live Stats ',
             radius: 8,
-            arcWidth: 2,
-            spacing: 1,
-            yPadding: 1,
-            data: [{percent: 0, label: 'MEM', color: 'cyan'}]
+            arcWidth: 3,
+            remainColor: 'black',
+            yPadding: 2,
+            border: { type: 'line', fg: 'red' }
         });
 
-        // [Middle Left] System Logs (spans 5 rows, 6 cols)
-        this.systemLogs = this.grid.set(4, 0, 5, 6, contrib.log, {
-            fg: 'green',
-            selectedFg: 'green',
+        this.systemLogs = this.grid.set(4, 0, 6, 6, contrib.log, {
             label: ' System Logs ',
-            scrollable: true,
+            fg: 'white',
+            selectedFg: 'white',
+            border: { type: 'line', fg: 'yellow' },
             keys: true,
-            bufferLength: 200,
-            border: { type: 'line', fg: 'cyan' }
+            mouse: true,
+            scrollable: true,
+            scrollbar: { bg: 'red' }
         });
 
-        // [Middle Right] Command Activity Logs (spans 5 rows, 6 cols)
-        this.commandLogs = this.grid.set(4, 6, 5, 6, contrib.log, {
+        this.commandLogs = this.grid.set(4, 6, 6, 6, contrib.log, {
+            label: ' Discord Command Activity ',
             fg: 'yellow',
             selectedFg: 'yellow',
-            label: ' Discord Command Activity ',
-            scrollable: true,
+            border: { type: 'line', fg: 'red' },
             keys: true,
-            bufferLength: 100,
-            border: { type: 'line', fg: 'magenta' }
+            mouse: true,
+            scrollable: true
         });
 
-        // [Bottom Right] Command box (spans 3 rows, 12 cols)
-        this.commandBox = this.grid.set(9, 0, 3, 12, blessed.textbox, {
+        this.commandBox = this.grid.set(10, 0, 2, 12, blessed.textbox, {
             label: ' Command Input (Press Enter) ',
             inputOnFocus: true,
-            border: { type: 'line', fg: 'yellow' },
+            keys: true,
+            mouse: true,
             style: {
                 fg: 'white',
-                focus: { border: { fg: 'red' } }
+                focus: { border: { fg: 'red' } },
+                border: { fg: 'yellow' }
             }
         });
-        
-        this.screen.append(this.commandBox);
-        
-        this.systemLogs.log('========================================');
-        this.systemLogs.log(' LOS PERRIS DASHBOARD V2 INITIALIZED');
-        this.systemLogs.log('========================================');
-        this.commandLogs.log('Waiting for users to execute commands...');
+
+        this.systemLogs.log('\x1b[33mConectando al Bot Daemon (Puerto 4000)...\x1b[0m');
+        this.commandLogs.log('\x1b[33mEsperando actividad en Discord...\x1b[0m');
+
+        this.setupEvents();
+        this.screen.render();
     }
 
-    private interceptConsole() {
-        const logToBox = (...args: any[]) => {
-            const str = util.format(...args);
-            this.systemLogs.log(str);
+    private connectToServer() {
+        this.socket = net.createConnection({ port: 4000, host: '127.0.0.1' }, () => {
+            this.systemLogs.log('\x1b[32m[OK] Conectado al Bot Exitosamente.\x1b[0m');
             this.screen.render();
-        };
+        });
 
-        console.log = logToBox;
-        console.error = (...args) => logToBox('\x1b[31m[ERROR]\x1b[0m', ...args);
-        console.warn = (...args) => logToBox('\x1b[33m[WARN]\x1b[0m', ...args);
-        console.info = (...args) => logToBox('\x1b[34m[INFO]\x1b[0m', ...args);
+        let buffer = '';
+        this.socket.on('data', (data) => {
+            buffer += data.toString();
+            let boundary = buffer.indexOf('\n');
+            while (boundary !== -1) {
+                const str = buffer.substring(0, boundary).trim();
+                buffer = buffer.substring(boundary + 1);
+                boundary = buffer.indexOf('\n');
+                
+                if (!str) continue;
+                try {
+                    const parsed = JSON.parse(str);
+                    this.handleServerMessage(parsed);
+                } catch (e) {
+                    this.systemLogs.log('\x1b[31m[ERROR] Data parse fail\x1b[0m');
+                }
+            }
+        });
+
+        this.socket.on('error', (err) => {
+            this.systemLogs.log(`\x1b[31m[ERROR TCP]\x1b[0m No se pudo conectar al bot. ¿Está el bot corriendo en segundo plano?`);
+            this.screen.render();
+        });
+
+        this.socket.on('close', () => {
+            this.systemLogs.log(`\x1b[31m[DESCONECTADO] El bot se ha apagado o reiniciado.\x1b[0m`);
+            this.screen.render();
+            // Intento de reconexión
+            setTimeout(() => this.connectToServer(), 5000);
+        });
     }
 
-    public logDiscordCommand(user: string, commandName: string, guildName: string = 'DM') {
-        const time = new Date().toLocaleTimeString();
-        this.commandLogs.log(`[${time}] \x1b[36m@${user}\x1b[0m used \x1b[32m/${commandName}\x1b[0m in \x1b[33m${guildName}\x1b[0m`);
+    private handleServerMessage(data: any) {
+        if (data.type === 'log') {
+            this.systemLogs.log(data.message);
+        } else if (data.type === 'clear') {
+            this.systemLogs.setContent('');
+        } else if (data.type === 'discord_command') {
+            const time = new Date().toLocaleTimeString();
+            this.commandLogs.log(`[\x1b[36m${time}\x1b[0m] \x1b[33m@${data.user}\x1b[0m usó \x1b[32m/${data.command}\x1b[0m en \x1b[35m${data.location}\x1b[0m`);
+        } else if (data.type === 'stats') {
+            // Update Table
+            this.serverTable.setData({ headers: ['Name', 'Members', 'ID'], data: data.guilds });
+            
+            // Update Line Chart
+            const cpuData = {
+                title: 'CPU',
+                x: Array.from({length: data.cpuHistory.length}, (_, i) => i.toString()),
+                y: data.cpuHistory,
+                style: { line: 'red' }
+            };
+            const ramData = {
+                title: 'RAM',
+                x: Array.from({length: data.ramHistory.length}, (_, i) => i.toString()),
+                y: data.ramHistory,
+                style: { line: 'yellow' }
+            };
+            this.resourceGraph.setData([cpuData, ramData]);
+            
+            // Update Donut
+            this.statsDonut.setData([
+                { percent: data.cpuHistory[data.cpuHistory.length - 1] || 0, label: 'CPU', color: 'red' },
+                { percent: data.ramHistory[data.ramHistory.length - 1] || 0, label: 'RAM', color: 'yellow' }
+            ]);
+            
+            // Ping label
+            this.statsDonut.setLabel(` Ping: ${data.ping}ms `);
+        }
+        
         this.screen.render();
     }
 
@@ -184,106 +211,29 @@ export class Dashboard {
         });
 
         this.commandBox.on('submit', (val: string) => {
-            this.handleCommand(val);
+            this.sendCommand(val);
             this.commandBox.clearValue();
             this.commandBox.focus();
             this.screen.render();
         });
     }
 
-    private getCpuUsage(): number {
-        const currentCpus = os.cpus();
-        let totalIdle = 0, totalTick = 0;
-        let lastIdle = 0, lastTick = 0;
-
-        for (let i = 0; i < currentCpus.length; i++) {
-            const cpu = currentCpus[i];
-            const lastCpu = this.lastCpuCpus[i];
-            for (const type in cpu.times) {
-                totalTick += (cpu.times as any)[type];
-                lastTick += (lastCpu.times as any)[type];
-            }
-            totalIdle += cpu.times.idle;
-            lastIdle += lastCpu.times.idle;
-        }
-
-        const idle = totalIdle - lastIdle;
-        const total = totalTick - lastTick;
-        const percentage = total === 0 ? 0 : 100 - ~~(100 * idle / total);
-        
-        this.lastCpuCpus = currentCpus;
-        return percentage;
-    }
-
-    private updateStats() {
-        if (!this.client.isReady()) return;
-
-        // 1. Update servers table
-        const guilds = this.client.guilds.cache
-            .sort((a, b) => b.memberCount - a.memberCount)
-            .first(20)
-            .map(g => {
-                // Strip emojis and non-ASCII chars for SSH compatibility
-                let cleanName = g.name.replace(/[^\x00-\x7F]/g, '').trim() || 'Servidor Sin Nombre';
-                return [
-                    cleanName.length > 15 ? cleanName.substring(0, 12) + '...' : cleanName,
-                    g.memberCount.toString(),
-                    g.id
-                ];
-            });
-            
-        this.serverTable.setData({ headers: ['Name', 'Members', 'ID'], data: guilds });
-
-        // 2. Update resource line chart (CPU & RAM)
-        const cpuPercent = this.getCpuUsage();
-        const mem = process.memoryUsage();
-        const ramPercent = Math.round((mem.rss / os.totalmem()) * 100);
-        
-        this.cpuHistory.push(cpuPercent);
-        this.ramHistory.push(ramPercent);
-        if (this.cpuHistory.length > 20) this.cpuHistory.shift();
-        if (this.ramHistory.length > 20) this.ramHistory.shift();
-
-        const xLabels = this.cpuHistory.map((_, i) => i.toString());
-
-        this.cpuRamLine.setData([
-            { title: 'CPU', x: xLabels, y: this.cpuHistory, style: { line: 'red' } },
-            { title: 'RAM', x: xLabels, y: this.ramHistory, style: { line: 'cyan' } }
-        ]);
-
-        // 3. Update donut chart (Ping)
-        const currentPing = Math.max(0, this.client.ws.ping);
-        const pingPercent = Math.min(100, Math.round(currentPing / 5)); // 500ms = 100%
-        
-        this.statsDonut.setData([
-            { percent: pingPercent, label: 'Ping', color: 'green' }
-        ]);
-
-        this.screen.render();
-    }
-
-    private handleCommand(cmd: string) {
+    private sendCommand(cmd: string) {
         if (!cmd.trim()) return;
-        console.log(`\x1b[36mHub > ${cmd}\x1b[0m`);
+        this.systemLogs.log(`\x1b[36m> ${cmd}\x1b[0m`);
         
         const args = cmd.split(' ');
         const commandName = args.shift()?.toLowerCase();
         if (!commandName) return;
 
-        try {
-            const command = this.commands.get(commandName);
-            if (command) {
-                command.execute(this, args);
-            } else {
-                console.log('\x1b[31mUnknown command.\x1b[0m Available: ' + Array.from(this.commands.keys()).join(', '));
-            }
-        } catch (error) {
-            console.error(error);
+        if (this.socket && !this.socket.destroyed) {
+            this.socket.write(JSON.stringify({
+                type: 'command',
+                command: commandName,
+                args: args
+            }) + '\n');
+        } else {
+            this.systemLogs.log('\x1b[31mError: No hay conexión con el bot.\x1b[0m');
         }
-    }
-
-    public clearLogs() {
-        this.systemLogs.setContent('');
-        this.screen.render();
     }
 }

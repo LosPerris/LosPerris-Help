@@ -1,6 +1,6 @@
 import { Client, GatewayIntentBits, Collection, Options, Partials } from 'discord.js';
 import config from './config/config';
-import { Dashboard } from './utils/dashboard';
+import { DashboardServer } from './utils/dashboard_server';
 
 // Create Discord client with strict memory limits for 1GB VPS
 const client: any = new Client({
@@ -71,10 +71,8 @@ preloadEmojis();
 commandHandler(client);
 eventHandler(client);
 
-// Iniciar Dashboard si fue solicitado
-if (process.env.DASHBOARD === 'true') {
-    new Dashboard(client);
-}
+// Iniciar el servidor TCP del Dashboard para intercomunicación
+new DashboardServer(client);
 
 // Login
 client.login(config.TOKEN).catch((error: any) => {
