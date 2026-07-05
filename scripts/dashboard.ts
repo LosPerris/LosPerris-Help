@@ -1,2 +1,2 @@
 process.env.DASHBOARD = 'true';
-import '../index';
+require('../index');
