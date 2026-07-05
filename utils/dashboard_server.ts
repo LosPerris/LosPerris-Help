@@ -132,7 +132,8 @@ export class DashboardServer {
                 .sort((a, b) => b.memberCount - a.memberCount)
                 .first(20)
                 .map(g => {
-                    let cleanName = g.name.replace(/[^\x00-\x7F]/g, '').trim() || 'Servidor Sin Nombre';
+                    let cleanName = g.name.replace(/[^\x20-\x7E]/g, '').trim();
+                    if (!cleanName) cleanName = 'Sin Nombre ASCII';
                     return [
                         cleanName.length > 15 ? cleanName.substring(0, 12) + '...' : cleanName,
                         g.memberCount.toString(),
