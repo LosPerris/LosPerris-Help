@@ -357,7 +357,7 @@
       "errGeneric": "❌ Ocurrió un error al intentar traducir el texto. Asegúrate de poner un código de idioma válido (ej: `en`, `es`, `fr`)."
     },
     "ticket_panel": {
-      "errLimit": "❌ Has alcanzado el límite máximo de **3 paneles de tickets activos** en este servidor. Borra los mensajes de paneles viejos usando `/ticket list` para liberar espacio.",
+      "errLimit": "❌ Has alcanzado el límite máximo de **3 paneles de tickets activos** en este servidor. Borra los mensajes de paneles viejos usando `/ticket lista` para liberar espacio.",
       "errInvalidColor": "❌ Color inválido. Usa formato HEX (ej: #2ecc71).",
       "title": "🎫 Sistema de Tickets",
       "desc": "¡Bienvenido al panel de soporte de {{guild}}!\n\nHaga clic en el botón a continuación si desea hablar con el equipo de soporte.",
@@ -464,7 +464,7 @@
     },
     "voice_join": {
       "successTitle": "🎙️ Conectado y Escuchando",
-      "successDesc": "{{message}}\n\nEl bot leerá en voz alta todos los mensajes enviados en <#{{textChannel}}>.\n\nPara detener esto, usa el comando `/tts leave`."
+      "successDesc": "{{message}}\n\nEl bot leerá en voz alta todos los mensajes enviados en <#{{textChannel}}>.\n\nPara detener esto, usa el comando `/tts salir`."
     },
     "voice_leave": {
       "errNotActive": "❌ El bot no está leyendo mensajes activamente en este servidor.",
@@ -590,9 +590,9 @@
   },
   "tts": {
     "inactivityTitle": "💤 Inactividad Detectada",
-    "inactivityDesc": "Me he desconectado del canal de voz porque no he recibido mensajes en los últimos **5 minutos**.\nUsa el comando `/tts join` para reconectarme y empezar a leer de nuevo.",
+    "inactivityDesc": "Me he desconectado del canal de voz porque no he recibido mensajes en los últimos **5 minutos**.\nUsa el comando `/tts entrar` para reconectarme y empezar a leer de nuevo.",
     "alreadyConnected": "El bot ya está conectado y leyendo mensajes.",
-    "missingConfig": "**Falta configurar los canales.** Debes usar `/ttssetup texto` y `/ttssetup voice` primero.",
+    "missingConfig": "**Falta configurar los canales.** Debes usar `/ttssetup texto` y `/ttssetup voz` primero.",
     "invalidVoiceChannel": "El canal de voz configurado ya no existe o es inválido.",
     "invalidTextChannel": "El canal de texto configurado ya no existe o es inválido.",
     "connectionFailed": "No pude conectarme al canal de voz. Por favor revisa mis permisos (Conectar / Hablar) o si el canal está lleno.",
@@ -752,7 +752,7 @@
     "modalPublicTitle": "Enviar Confesión Pública",
     "modalInputLabel": "¿Qué quieres confesar?",
     "modalInputPlaceholder": "Escribe tu confesión aquí. Te puedes explayar todo lo que quieras...",
-    "errNotConfigured": "❌ **Error**: El canal de confesiones no ha sido configurado en este servidor. Pide a un administrador que use `/setconfesiones`.",
+    "errNotConfigured": "❌ **Error**: El canal de confesiones no ha sido configurado en este servidor. Pide a un administrador que use `/config confesiones`.",
     "errChannelGone": "❌ **Error**: El canal configurado para confesiones ya no existe o el bot no tiene acceso a él.",
     "footer": "Confesiones de {{guild}}",
     "anonAuthor": "🕵️ Confesión Anónima",
