@@ -12,7 +12,7 @@ export default {
         const embed = new EmbedBuilder()
             .setTitle(await t(guildId, 'events.logs.roleRemoved.title'))
             .setDescription(await t(guildId, 'events.logs.roleRemoved.desc', { role: role.toString(), user: member.user.tag }))
-            .setColor(Colors.WARNING)
+            .setColor(Colors.ERROR)
             .setThumbnail(member.user.displayAvatarURL())
             .setFooter({ text: await t(guildId, 'common.userIdLog', { id: member.id }) });
 

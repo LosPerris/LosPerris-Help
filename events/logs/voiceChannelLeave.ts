@@ -12,7 +12,7 @@ export default {
         const embed = new EmbedBuilder()
             .setTitle(await t(guildId, 'events.logs.voiceLeave.title'))
             .setDescription(await t(guildId, 'events.logs.voiceLeave.desc', { user: member.user.tag, channel: channel.toString() }))
-            .setColor(Colors.VOICE)
+            .setColor(Colors.ERROR)
             .setThumbnail(member.user.displayAvatarURL())
             .setFooter({ text: await t(guildId, 'common.userIdLog', { id: member.id }) });
 
