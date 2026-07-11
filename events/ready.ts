@@ -10,6 +10,8 @@ export default {
     once: true,
     async execute(client: any) {
         console.log(`\n✅ Bot conectado como ${client.user?.tag}`);
+        console.log(`   📋 Usa /help para ver todos los comandos disponibles`);
+        console.log(`   ⚙️ Usa /config para personalizar logs, idioma y más`);
 
         // Set bot presence
         client.user?.setActivity(config.ACTIVITY.name, {
@@ -26,11 +28,6 @@ export default {
         console.log(`   Servidores: ${client.guilds.cache.size}`);
         console.log(`   Usuarios: ${client.guilds.cache.reduce((acc: number, guild: any) => acc + guild.memberCount, 0)}`);
         console.log(`   Comandos prefix: ${client.commands.size}`);
-        console.log(`   Comandos slash: ${client.slashCommands.size}`);
-        console.log(`\n🚀 Bot 100% optimizado y listo para usar!\n`);
-    }
-};
-s.size}`);
         console.log(`   Comandos slash: ${client.slashCommands.size}`);
         console.log(`\n🚀 Bot 100% optimizado y listo para usar!\n`);
     }
