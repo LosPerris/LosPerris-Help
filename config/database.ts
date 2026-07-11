@@ -15,9 +15,7 @@ class DatabaseManager {
     constructor() {
         // Disable realtime completely to avoid WebSocket issues in Node.js 22
         this.supabase = createClient(supabaseConfig.url, supabaseConfig.key, {
-            realtime: {
-                enabled: false
-            }
+            realtime: false as any
         });
         console.log('✅ Supabase initialized');
     }
