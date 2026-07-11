@@ -1,4 +1,4 @@
-import { Client, GatewayIntentBits, REST, Routes } from 'discord.js';
+import { Client, Events, GatewayIntentBits, REST, Routes } from 'discord.js';
 import config from '../config/config';
 import fs from 'fs';
 import path from 'path';
@@ -37,7 +37,7 @@ function loadCommands(dir: string) {
     }
 }
 
-client.once('ready', async () => {
+client.once(Events.ClientReady, async () => {
     console.log(`🤖 Logged in as ${client.user?.tag}`);
     console.log('🔄 Iniciando actualización de comandos de aplicación (/) globales.');
 
