@@ -13,7 +13,15 @@ class DatabaseManager {
     private userCache: Map<string, { value: any, expires: number }> = new Map();
 
     constructor() {
-        this.supabase = createClient(supabaseConfig.url, supabaseConfig.key);
+        this.supabase = createClient(supabaseConfig.url, supabaseConfig.key, {
+            realtime: {
+                params: {
+                    eventsPerSecond: 0
+                }
+            }
+        });
+        // Disable realtime to avoid WebSocket issues in Node.js 22
+        this.supabase.realtime.disconnect();
         console.log('✅ Supabase initialized');
     }
 
