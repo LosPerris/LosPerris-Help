@@ -13,15 +13,12 @@ class DatabaseManager {
     private userCache: Map<string, { value: any, expires: number }> = new Map();
 
     constructor() {
+        // Disable realtime completely to avoid WebSocket issues in Node.js 22
         this.supabase = createClient(supabaseConfig.url, supabaseConfig.key, {
             realtime: {
-                params: {
-                    eventsPerSecond: 0
-                }
+                enabled: false
             }
         });
-        // Disable realtime to avoid WebSocket issues in Node.js 22
-        this.supabase.realtime.disconnect();
         console.log('✅ Supabase initialized');
     }
 
