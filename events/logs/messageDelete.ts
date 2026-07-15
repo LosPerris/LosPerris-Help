@@ -1,5 +1,5 @@
 import { EmbedBuilder, Message } from 'discord.js';
-import { sendLog } from '../../utils/logs/logSystem';
+import { sendLog, LOG_TYPES } from '../../utils/logs/logSystem';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
 
@@ -30,6 +30,6 @@ export default {
             });
         }
 
-        await sendLog(message.guild, embed);
+        await sendLog(message.guild, embed, LOG_TYPES.message_delete);
     }
 };

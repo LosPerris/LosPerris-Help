@@ -15,7 +15,7 @@ export default {
 
         // Set bot presence
         client.user?.setActivity(config.ACTIVITY.name, {
-            type: ActivityType.Listening
+            type: config.ACTIVITY.type
         });
 
         // Initialize background tasks

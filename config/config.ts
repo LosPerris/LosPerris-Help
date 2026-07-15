@@ -42,7 +42,7 @@ export const config = {
 
     // Bot Activity
     ACTIVITY: {
-        name: '📋 /help para comandos | ⚙️ /config para ajustes',
+        name: 'ayudar al ponss 🦆',
         type: 0 // Playing
     },
 

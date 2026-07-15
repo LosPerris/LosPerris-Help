@@ -940,6 +940,35 @@
           "en": "logs"
         }
       },
+      "logs_toggle": {
+        "description": {
+          "es": "🔘 Activa o desactiva un tipo de log específico",
+          "en": "🔘 Enable or disable a specific log type"
+        },
+        "options": {
+          "tipo": {
+            "description": {
+              "es": "Tipo de log a modificar",
+              "en": "Log type to modify"
+            },
+            "$label": "tipo"
+          }
+        },
+        "label": {
+          "es": "logs_toggle",
+          "en": "logs_toggle"
+        }
+      },
+      "logs_ver": {
+        "description": {
+          "es": "📋 Muestra el estado de todos los logs",
+          "en": "📋 Shows the status of all logs"
+        },
+        "label": {
+          "es": "logs_ver",
+          "en": "logs_view"
+        }
+      },
       "confessions": {
         "description": {
           "es": "📌 Configura el canal para enviar las confesiones",
