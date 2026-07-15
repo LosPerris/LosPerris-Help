@@ -19,7 +19,7 @@ export default {
             )
             .addSubcommand(subcommand =>
                 slashSubDesc(slashSubName(subcommand.setName('logs_toggle'), 'config', 'logs_toggle'), 'config', 'logs_toggle')
-                .addStringOption(option => slashSubOpt(option.setName('tipo').setRequired(true), 'config', 'logs_toggle', 'tipo'))
+                .addStringOption(option => slashSubOpt(option.setName('tipo').setRequired(true).setAutocomplete(true), 'config', 'logs_toggle', 'tipo'))
             )
             .addSubcommand(subcommand =>
                 slashSubDesc(slashSubName(subcommand.setName('logs_ver'), 'config', 'logs_ver'), 'config', 'logs_ver')
@@ -32,18 +32,22 @@ export default {
     ),
 
     async autocomplete(interaction: any) {
-        const focused = interaction.options.getFocused();
-        const choices = [
-            { name: 'role_add - Rol añadido', value: 'role_add' },
-            { name: 'role_remove - Rol quitado', value: 'role_remove' },
-            { name: 'message_delete - Mensaje borrado', value: 'message_delete' },
-            { name: 'message_edit - Mensaje editado', value: 'message_edit' },
-            { name: 'voice_join - Entrada a voz', value: 'voice_join' },
-            { name: 'voice_leave - Salida de voz', value: 'voice_leave' }
-        ];
+        const subcommand = interaction.options.getSubcommand();
         
-        const filtered = choices.filter(c => c.name.toLowerCase().includes(focused.toLowerCase()));
-        await interaction.respond(filtered.slice(0, 25));
+        if (subcommand === 'logs_toggle') {
+            const focused = interaction.options.getFocused();
+            const choices = [
+                { name: '➕ role_add - Rol añadido', value: 'role_add' },
+                { name: '➖ role_remove - Rol quitado', value: 'role_remove' },
+                { name: '🗑️ message_delete - Mensaje borrado', value: 'message_delete' },
+                { name: '✏️ message_edit - Mensaje editado', value: 'message_edit' },
+                { name: '🔊 voice_join - Entrada a voz', value: 'voice_join' },
+                { name: '🔇 voice_leave - Salida de voz', value: 'voice_leave' }
+            ];
+            
+            const filtered = choices.filter(c => c.name.toLowerCase().includes(focused.toLowerCase()) || c.value.toLowerCase().includes(focused.toLowerCase()));
+            await interaction.respond(filtered.slice(0, 25));
+        }
     },
 
     async execute(interaction: any, client: any) {
