@@ -60,12 +60,6 @@
       "wsLatency": "🔌 WebSocket Latency",
       "dbLatency": "🗄️ Database Latency"
     },
-    "invite": {
-      "title": "🔗 Bot invite",
-      "desc": "Use this link to add the bot to a server:\n[Invite bot]({{url}})\n\n```{{url}}```",
-      "errWrongGuild": "❌ This command is not available in this server.",
-      "errNotOwner": "⛔ Only the bot owner can use this command."
-    },
     "greet": {
       "greetings": [
         "Hello! 👋",
@@ -993,9 +987,18 @@
     "errInvalidColor": "❌ Invalid color. Make sure to use a valid HEX format (e.g. FF0000).",
     "errInvalidImage": "❌ Image URL must start with http://, https:// or be a variable like {server_banner}",
     "errInvalidThumb": "❌ Thumbnail URL must start with http://, https:// or be a variable like {server_icon}",
-    "errInvalidFooterIcon": "❌ Icon URL must start with http://, https:// or be a variable like {server_icon}"
+    "errInvalidFooterIcon": "❌ Icon URL must start with http://, https:// or be a variable like {server_icon}",
+    "loadTemplatePlaceholder": "📂 Load dashboard template…",
+    "templateLoaded": "📂 Template loaded: **{{name}}**. Edit and send when ready.",
+    "templateSaved": "✅ Template saved: **{{name}}** (also in the dashboard).",
+    "errTemplateNotFound": "❌ That template was not found.",
+    "errMaxTemplates": "❌ You already have 25 templates. Delete one in the dashboard.",
+    "errSaveTemplate": "❌ Could not save the template."
   },
   "config": {
+    "dashboardTitle": "⚙️ Configure in the dashboard",
+    "dashboardDesc": "Server settings are managed on the web.\n\n👉 [Open dashboard]({{url}})",
+    "dashboardFooter": "Action commands like /verification setup and /embed builder stay in Discord",
     "panel": {
       "title": "⚙️ Configuration panel",
       "desc": "Adjust moderation and anti-spam for this server. Use the menu to edit each category.",

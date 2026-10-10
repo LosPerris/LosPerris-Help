@@ -6,7 +6,13 @@ import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
 import { slashDesc, slashOpt } from '../../utils/slashI18n';
 import { getModerationSettings } from '../../utils/guildSettings';
-import { sendPublicModEmbed } from '../../utils/modPublic';
+import { sendPublicStyled, sendStyledToTarget } from '../../utils/modPublic';
+import {
+    resolveKickDmText,
+    resolveKickPublicText,
+    resolveEmbedColor,
+    EMBED_COLOR_DEFAULTS,
+} from '../../utils/customMessages';
 
 export default {
     data: slashDesc(
@@ -65,11 +71,14 @@ export default {
 
             if (modSettings.kick_dm) {
                 try {
-                    const embedDM = new EmbedBuilder()
-                        .setTitle(await t(guildId, 'commands.kick.dmTitle'))
-                        .setDescription(await t(guildId, 'commands.kick.dmDesc', { guild: guild.name, reason: motivo }))
-                        .setColor(Colors.ERROR);
-                    await usuario.send({ embeds: [embedDM] });
+                    const dmText = await resolveKickDmText(guildId, { guild: guild.name, reason: motivo });
+                    await sendStyledToTarget(usuario, guildId, {
+                        stylePrefix: 'kick_dm',
+                        title: dmText.title,
+                        description: dmText.description,
+                        color: await resolveEmbedColor(guildId, 'kick_dm_color', EMBED_COLOR_DEFAULTS.kick_dm_color),
+                        thumbnailUrl: guild.iconURL(),
+                    });
                 } catch (e) {
                     console.error('Error sending kick DM:', e);
                 }
@@ -78,25 +87,32 @@ export default {
             await usuario.kick(motivo);
             await db.addModAction('kick', guild.id, usuario.id, author.id, motivo);
 
-            const embed = new EmbedBuilder()
-                .setTitle(await t(guildId, 'commands.kick.successTitle'))
-                .setDescription(await t(guildId, 'commands.kick.successDesc', { user: usuario.toString() }))
-                .setThumbnail(usuario.displayAvatarURL())
-                .addFields(
-                    { name: await t(guildId, 'common.logUser'), value: `${usuario.user.tag}\n\`${usuario.id}\``, inline: true },
-                    { name: await t(guildId, 'common.logModerator'), value: `${author.tag}\n<@${author.id}>`, inline: true },
-                    { name: await t(guildId, 'common.logReason'), value: motivo, inline: false }
-                )
-                .setFooter({ text: await t(guildId, 'commands.kick.moderatorFooter', { mod: author.tag }), iconURL: author.displayAvatarURL() })
-                .setTimestamp()
-                .setColor(Colors.WARNING);
+            const publicText = await resolveKickPublicText(guildId, { user: usuario.toString(), reason: motivo });
+            const kickColor = await resolveEmbedColor(guildId, 'kick_color', EMBED_COLOR_DEFAULTS.kick_color);
+            const kickFields = [
+                { name: await t(guildId, 'common.logUser'), value: `${usuario.user.tag}\n\`${usuario.id}\``, inline: true },
+                { name: await t(guildId, 'common.logModerator'), value: `${author.tag}\n<@${author.id}>`, inline: true },
+                { name: await t(guildId, 'common.logReason'), value: motivo, inline: false },
+            ];
+            const kickFooter = {
+                text: await t(guildId, 'commands.kick.moderatorFooter', { mod: author.tag }),
+                iconURL: author.displayAvatarURL(),
+            };
 
             const confirmEmbed = new EmbedBuilder()
                 .setDescription(await t(guildId, 'commands.kick.confirmDesc', { user: usuario.toString(), reason: motivo }))
                 .setColor(Colors.SUCCESS);
 
             if (modSettings.kick_public) {
-                const sent = await sendPublicModEmbed(guild, interactionOrMessage.channel, embed);
+                const sent = await sendPublicStyled(guild, interactionOrMessage.channel, {
+                    stylePrefix: 'kick',
+                    title: publicText.title,
+                    description: publicText.description,
+                    color: kickColor,
+                    thumbnailUrl: usuario.displayAvatarURL(),
+                    fields: kickFields,
+                    footer: kickFooter,
+                });
                 if (isSlash) {
                     const channelMention = sent?.channel?.toString?.() || interactionOrMessage.channel?.toString?.() || '';
                     await interactionOrMessage.reply({

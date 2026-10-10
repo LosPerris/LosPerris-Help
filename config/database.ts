@@ -135,18 +135,41 @@ class DatabaseManager {
     }
 
     // Guild config methods (Async)
+    private async writeGuildSettings(guildId: string, mutate: (current: Record<string, any>) => Record<string, any>) {
+        let last: Record<string, any> = {};
+        for (let attempt = 0; attempt < 5; attempt++) {
+            const { data, error } = await this.supabase.from('guilds').select('settings').eq('id', guildId).maybeSingle();
+            if (error) {
+                console.error('Error reading guild config');
+                return false;
+            }
+            const current = (data?.settings as Record<string, any> | null) ?? null;
+            const next = mutate(current ? { ...current } : {});
+            last = next;
+            let query = this.supabase.from('guilds').update({ settings: next }).eq('id', guildId);
+            query = current === null ? query.is('settings', null) : query.eq('settings', current);
+            const updated = await query.select('id');
+            if (updated.error) {
+                console.error('Error writing guild config');
+                return false;
+            }
+            if (updated.data?.length) return true;
+        }
+        const fallback = await this.supabase.from('guilds').upsert({ id: guildId, settings: last });
+        if (fallback.error) {
+            console.error('Error writing guild config: conflict');
+            return false;
+        }
+        return true;
+    }
+
     async setGuildConfig(guildId: string, key: string, value: any) {
         await this.ensureGuild(guildId);
-        
-        const { data } = await this.supabase.from('guilds').select('settings').eq('id', guildId).single();
-        const settings = data?.settings || {};
-        settings[key] = value;
-        
-        const { error } = await this.supabase.from('guilds').upsert({ id: guildId, settings: settings });
-
-        if (error) {
-            console.error('Error setting guild config:', error);
-        } else {
+        const ok = await this.writeGuildSettings(guildId, (current) => {
+            current[key] = value;
+            return current;
+        });
+        if (ok) {
             this.configCache.set(`${guildId}_${key}`, { value, expires: Date.now() + config.CACHE_TTL });
         }
     }
@@ -209,16 +232,11 @@ class DatabaseManager {
 
     async deleteGuildConfig(guildId: string, key: string) {
         await this.ensureGuild(guildId);
-        const { data } = await this.supabase.from('guilds').select('settings').eq('id', guildId).single();
-        if (data && data.settings && data.settings[key] !== undefined) {
-            delete data.settings[key];
-            const { error } = await this.supabase.from('guilds').upsert({ id: guildId, settings: data.settings });
-            if (error) {
-                console.error('Error deleting guild config:', error);
-            } else {
-                this.configCache.delete(`${guildId}_${key}`);
-            }
-        }
+        const ok = await this.writeGuildSettings(guildId, (current) => {
+            delete current[key];
+            return current;
+        });
+        if (ok) this.configCache.delete(`${guildId}_${key}`);
     }
 
     // Ticket methods (Async)

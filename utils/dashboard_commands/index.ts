@@ -7,7 +7,6 @@ export interface DashboardCommand {
 }
 import { pingCommand } from './ping';
 import { statsCommand } from './stats';
-import { evalCommand } from './eval';
 import { clearCommand } from './clear';
 import { maintenanceCommand } from './maintenance';
 import { embedCommand } from './embed';
@@ -16,7 +15,6 @@ import { treeCommand } from './tree';
 import { cacheCommand } from './cache';
 import { setstatusCommand } from './setstatus';
 import { stopCommand } from './stop';
-import { inviteCommand } from './invite';
 import { dmCommand } from './dm';
 import { guildsCommand } from './guilds';
 import { banCommand } from './ban';
@@ -28,7 +26,6 @@ import { serverinfoCommand } from './serverinfo';
 export const allCommands: DashboardCommand[] = [
     pingCommand,
     statsCommand,
-    evalCommand,
     clearCommand,
     maintenanceCommand,
     embedCommand,
@@ -37,7 +34,6 @@ export const allCommands: DashboardCommand[] = [
     cacheCommand,
     setstatusCommand,
     stopCommand,
-    inviteCommand,
     dmCommand,
     guildsCommand,
     banCommand,

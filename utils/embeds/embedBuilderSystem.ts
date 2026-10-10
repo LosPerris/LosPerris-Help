@@ -8,10 +8,13 @@ import {
     TextInputStyle,
     MessageFlags,
     ChannelSelectMenuBuilder,
+    StringSelectMenuBuilder,
     ChannelType
 } from 'discord.js';
+import { randomUUID } from 'crypto';
 import config from '../../config/config';
 import { t, getGuildLanguage } from '../i18n';
+import db from '../../config/database';
 
 const activeBuilders = new Map<string, any>();
 
@@ -162,11 +165,100 @@ async function getBuilderComponents(state: any, guildId: string) {
 
     const row3 = new ActionRowBuilder<ButtonBuilder>().addComponents(
         new ButtonBuilder().setCustomId('embed_builder_variables').setLabel(await t(guildId, 'embedBuilder.btnVariables')).setStyle(ButtonStyle.Secondary),
+        new ButtonBuilder().setCustomId('embed_builder_save_template').setLabel('💾 Guardar plantilla').setStyle(ButtonStyle.Secondary),
         new ButtonBuilder().setCustomId('embed_builder_send').setLabel(await t(guildId, 'embedBuilder.btnSend')).setStyle(ButtonStyle.Success),
         new ButtonBuilder().setCustomId('embed_builder_cancel').setLabel(await t(guildId, 'embedBuilder.btnCancel')).setStyle(ButtonStyle.Danger)
     );
 
-    return [row1, row2, row3];
+    const templates = await loadGuildEmbedTemplates(guildId);
+    if (templates.length === 0) return [row1, row2, row3];
+
+    const select = new StringSelectMenuBuilder()
+        .setCustomId('embed_builder_load_template')
+        .setPlaceholder(await t(guildId, 'embedBuilder.loadTemplatePlaceholder'))
+        .addOptions(
+            templates.slice(0, 25).map((tpl: any) => {
+                const opt: { label: string; value: string; description?: string } = {
+                    label: String(tpl.name || 'Plantilla').slice(0, 100),
+                    value: String(tpl.id).slice(0, 100),
+                };
+                const desc = String(tpl.title || tpl.description || '').slice(0, 100);
+                if (desc) opt.description = desc;
+                return opt;
+            })
+        );
+
+    const rowLoad = new ActionRowBuilder<StringSelectMenuBuilder>().addComponents(select);
+    return [row1, row2, row3, rowLoad];
+}
+
+async function loadGuildEmbedTemplates(guildId: string): Promise<any[]> {
+    const raw = await db.getGuildConfig(guildId, 'embed_templates');
+    if (!raw) return [];
+    if (typeof raw === 'string') {
+        try {
+            return JSON.parse(raw);
+        } catch {
+            return [];
+        }
+    }
+    return Array.isArray(raw) ? raw : [];
+}
+
+function colorToHex(color: unknown): string {
+    if (typeof color === 'string') {
+        const h = color.trim().replace(/^#/, '');
+        if (/^[0-9a-fA-F]{6}$/.test(h)) return `#${h.toLowerCase()}`;
+    }
+    if (typeof color === 'number' && Number.isFinite(color)) {
+        return `#${Math.max(0, Math.min(0xffffff, color)).toString(16).padStart(6, '0')}`;
+    }
+    return '#ff6b00';
+}
+
+function applyTemplateToState(state: any, template: any) {
+    state.title = template.title || null;
+    state.url = null;
+    state.description = template.description || null;
+    state.image = template.image || null;
+    state.thumbnail = template.thumbnail || null;
+    state.author_name = null;
+    state.author_icon = null;
+    state.author_url = null;
+    state.footer_text = template.footer || null;
+    state.footer_icon = null;
+    state.timestamp = false;
+    state.fields = Array.isArray(template.fields)
+        ? template.fields.map((f: any) => ({
+            name: String(f?.name || '\u200b').slice(0, 256),
+            value: String(f?.value || '\u200b').slice(0, 1024),
+            inline: Boolean(f?.inline),
+        }))
+        : [];
+    const hex = colorToHex(template.color).replace(/^#/, '');
+    state.color = parseInt(hex, 16);
+}
+
+async function saveGuildEmbedTemplate(guildId: string, state: any) {
+    const templates = await loadGuildEmbedTemplates(guildId);
+    if (templates.length >= 25) {
+        throw new Error('MAX_TEMPLATES');
+    }
+    const template = {
+        id: randomUUID(),
+        name: (state.title || `Plantilla ${templates.length + 1}`).slice(0, 100),
+        title: state.title || '',
+        description: state.description || '',
+        color: colorToHex(state.color),
+        footer: state.footer_text || '',
+        thumbnail: state.thumbnail || '',
+        image: state.image || '',
+        fields: state.fields || [],
+        updatedAt: new Date().toISOString(),
+    };
+    templates.push(template);
+    await db.setGuildConfig(guildId, 'embed_templates', JSON.stringify(templates.slice(0, 25)));
+    return template;
 }
 
 async function getVariablesEmbed(guildId: string) {
@@ -404,6 +496,24 @@ async function handleInteraction(interaction: any) {
             const embed = await buildPreviewEmbed(state, interaction);
             await interaction.update({ embeds: [embed], components: await getBuilderComponents(state, guildId) });
         }
+        else if (customId === 'embed_builder_save_template') {
+            try {
+                const saved = await saveGuildEmbedTemplate(guildId, state);
+                const embed = await buildPreviewEmbed(state, interaction);
+                await interaction.update({
+                    content: await t(guildId, 'embedBuilder.templateSaved', { name: saved.name }),
+                    embeds: [embed],
+                    components: await getBuilderComponents(state, guildId),
+                });
+            } catch (e: any) {
+                console.error('Error saving embed template:', e);
+                const msg =
+                    e?.message === 'MAX_TEMPLATES'
+                        ? await t(guildId, 'embedBuilder.errMaxTemplates')
+                        : await t(guildId, 'embedBuilder.errSaveTemplate');
+                await interaction.reply({ content: msg, flags: MessageFlags.Ephemeral });
+            }
+        }
         else if (customId === 'embed_builder_send') {
             if (!state.title && !state.description && !state.image && !state.author_name && (!state.fields || state.fields.length === 0)) {
                 return interaction.reply({ content: await t(guildId, 'embedBuilder.errEmptyEmbed'), flags: MessageFlags.Ephemeral });
@@ -433,6 +543,25 @@ async function handleInteraction(interaction: any) {
             activeBuilders.delete(userId);
             await interaction.update({ content: await t(guildId, 'embedBuilder.cancelled'), embeds: [], components: [] });
         }
+    }
+
+    else if (interaction.isStringSelectMenu() && interaction.customId === 'embed_builder_load_template') {
+        const templateId = interaction.values[0];
+        const templates = await loadGuildEmbedTemplates(guildId);
+        const template = templates.find((tpl: any) => String(tpl.id) === templateId);
+        if (!template) {
+            return interaction.reply({
+                content: await t(guildId, 'embedBuilder.errTemplateNotFound'),
+                flags: MessageFlags.Ephemeral,
+            });
+        }
+        applyTemplateToState(state, template);
+        const embed = await buildPreviewEmbed(state, interaction);
+        await interaction.update({
+            content: await t(guildId, 'embedBuilder.templateLoaded', { name: template.name || 'Plantilla' }),
+            embeds: [embed],
+            components: await getBuilderComponents(state, guildId),
+        });
     }
 
     else if (interaction.isChannelSelectMenu() && interaction.customId === 'embed_builder_select_channel') {

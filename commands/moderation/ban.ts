@@ -5,7 +5,13 @@ import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
 import { getModerationSettings } from '../../utils/guildSettings';
-import { sendPublicModEmbed } from '../../utils/modPublic';
+import { sendPublicStyled, sendStyledToTarget } from '../../utils/modPublic';
+import {
+    resolveBanDmText,
+    resolveBanPublicText,
+    resolveEmbedColor,
+    EMBED_COLOR_DEFAULTS,
+} from '../../utils/customMessages';
 
 export default {
     _data: null,
@@ -71,11 +77,14 @@ export default {
 
             if (modSettings.ban_dm) {
                 try {
-                    const embedDM = new EmbedBuilder()
-                        .setTitle(await t(guildId, 'commands.ban.dmTitle'))
-                        .setDescription(await t(guildId, 'commands.ban.dmDesc', { guild: guild.name, reason: razon }))
-                        .setColor(Colors.ERROR);
-                    await usuario.send({ embeds: [embedDM] });
+                    const dmText = await resolveBanDmText(guildId, { guild: guild.name, reason: razon });
+                    await sendStyledToTarget(usuario, guildId, {
+                        stylePrefix: 'ban_dm',
+                        title: dmText.title,
+                        description: dmText.description,
+                        color: await resolveEmbedColor(guildId, 'ban_dm_color', EMBED_COLOR_DEFAULTS.ban_dm_color),
+                        thumbnailUrl: guild.iconURL(),
+                    });
                 } catch (e) {
                     console.error('Error sending ban DM:', e);
                 }
@@ -84,25 +93,32 @@ export default {
             await guild.members.ban(usuario, { reason: razon });
             await db.addModAction('ban', guild.id, usuario.id, author.id, razon);
 
-            const embed = new EmbedBuilder()
-                .setTitle(await t(guildId, 'commands.ban.successTitle'))
-                .setDescription(await t(guildId, 'commands.ban.successDesc', { user: usuario.toString() }))
-                .setThumbnail(usuario.displayAvatarURL())
-                .addFields(
-                    { name: await t(guildId, 'common.logUser'), value: `${usuario.tag}\n\`${usuario.id}\``, inline: true },
-                    { name: await t(guildId, 'common.logModerator'), value: `${author.tag}\n<@${author.id}>`, inline: true },
-                    { name: await t(guildId, 'common.logReason'), value: razon, inline: false }
-                )
-                .setFooter({ text: await t(guildId, 'commands.kick.moderatorFooter', { mod: author.tag }), iconURL: author.displayAvatarURL() })
-                .setTimestamp()
-                .setColor(Colors.ERROR);
+            const publicText = await resolveBanPublicText(guildId, { user: usuario.toString(), reason: razon });
+            const banColor = await resolveEmbedColor(guildId, 'ban_color', EMBED_COLOR_DEFAULTS.ban_color);
+            const banFields = [
+                { name: await t(guildId, 'common.logUser'), value: `${usuario.tag}\n\`${usuario.id}\``, inline: true },
+                { name: await t(guildId, 'common.logModerator'), value: `${author.tag}\n<@${author.id}>`, inline: true },
+                { name: await t(guildId, 'common.logReason'), value: razon, inline: false },
+            ];
+            const banFooter = {
+                text: await t(guildId, 'commands.kick.moderatorFooter', { mod: author.tag }),
+                iconURL: author.displayAvatarURL(),
+            };
 
             const confirmEmbed = new EmbedBuilder()
                 .setDescription(await t(guildId, 'commands.ban.confirmDesc', { user: usuario.toString(), reason: razon }))
                 .setColor(Colors.SUCCESS);
 
             if (modSettings.ban_public) {
-                const sent = await sendPublicModEmbed(guild, interactionOrMessage.channel, embed);
+                const sent = await sendPublicStyled(guild, interactionOrMessage.channel, {
+                    stylePrefix: 'ban',
+                    title: publicText.title,
+                    description: publicText.description,
+                    color: banColor,
+                    thumbnailUrl: usuario.displayAvatarURL(),
+                    fields: banFields,
+                    footer: banFooter,
+                });
                 if (isSlash) {
                     const channelMention = sent?.channel?.toString?.() || interactionOrMessage.channel?.toString?.() || '';
                     await interactionOrMessage.reply({

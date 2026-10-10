@@ -5,7 +5,8 @@ import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
 import { getModerationSettings } from '../../utils/guildSettings';
-import { sendPublicModEmbed } from '../../utils/modPublic';
+import { sendPublicStyled } from '../../utils/modPublic';
+import { resolveUnbanPublicText, resolveEmbedColor, EMBED_COLOR_DEFAULTS } from '../../utils/customMessages';
 
 export default {
     category: '🛡️ Moderación',
@@ -51,23 +52,27 @@ export default {
             await interaction.guild.members.unban(userId, razon);
             await db.addModAction('unban', interaction.guildId, userId, interaction.user.id, razon);
 
-            const embed = new EmbedBuilder()
-                .setTitle(await t(guildId, 'commands.unban.successTitle'))
-                .setDescription(await t(guildId, 'commands.unban.successDesc', { userId }))
-                .addFields(
-                    { name: await t(guildId, 'common.logUser'), value: `\`${userId}\``, inline: true },
-                    { name: await t(guildId, 'common.logModerator'), value: `${interaction.user.tag}\n<@${interaction.user.id}>`, inline: true },
-                    { name: await t(guildId, 'common.logReason'), value: razon, inline: false }
-                )
-                .setTimestamp()
-                .setColor(Colors.SUCCESS);
+            const publicText = await resolveUnbanPublicText(guildId, { userId, reason: razon });
+            const unbanColor = await resolveEmbedColor(guildId, 'unban_color', EMBED_COLOR_DEFAULTS.unban_color);
+            const unbanFields = [
+                { name: await t(guildId, 'common.logUser'), value: `\`${userId}\``, inline: true },
+                { name: await t(guildId, 'common.logModerator'), value: `${interaction.user.tag}\n<@${interaction.user.id}>`, inline: true },
+                { name: await t(guildId, 'common.logReason'), value: razon, inline: false },
+            ];
 
             const confirmEmbed = new EmbedBuilder()
                 .setDescription(await t(guildId, 'commands.unban.confirmDesc', { userId, reason: razon }))
                 .setColor(Colors.SUCCESS);
 
             if (modSettings.unban_public) {
-                const sent = await sendPublicModEmbed(interaction.guild, interaction.channel, embed);
+                const sent = await sendPublicStyled(interaction.guild, interaction.channel, {
+                    stylePrefix: 'unban',
+                    title: publicText.title,
+                    description: publicText.description,
+                    color: unbanColor,
+                    thumbnailUrl: interaction.guild.iconURL(),
+                    fields: unbanFields,
+                });
                 const channelMention = sent?.channel?.toString?.() || interaction.channel?.toString?.() || '';
                 await interaction.editReply({
                     embeds: [confirmEmbed.setDescription(await t(guildId, 'commands.unban.confirmPublicDesc', {

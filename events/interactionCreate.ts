@@ -110,6 +110,9 @@ export default {
             if (interaction.customId.startsWith('cfg:')) {
                 await handleConfigInteraction(interaction);
             }
+            else if (interaction.customId.startsWith('embed_builder_')) {
+                await embedBuilderSystem.handleInteraction(interaction);
+            }
         }
 
         else if (interaction.isAutocomplete()) {

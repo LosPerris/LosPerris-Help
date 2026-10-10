@@ -6,7 +6,13 @@ import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
 import { slashDesc, slashOpt } from '../../utils/slashI18n';
 import { getModerationSettings } from '../../utils/guildSettings';
-import { sendPublicModEmbed } from '../../utils/modPublic';
+import { sendPublicStyled, sendStyledToTarget } from '../../utils/modPublic';
+import {
+    resolveTimeoutDmText,
+    resolveTimeoutPublicText,
+    resolveEmbedColor,
+    EMBED_COLOR_DEFAULTS,
+} from '../../utils/customMessages';
 
 function parseTime(input: any) {
     const regex = /^(\d+)(s|m|h|d)$/;
@@ -49,37 +55,40 @@ async function handleTimeout(
         const modSettings = await getModerationSettings(guild.id);
         await usuario.timeout(msDuration, motivo);
 
-        const embed = new EmbedBuilder()
-            .setTitle(await t(guildId, 'commands.timeout.successTitle'))
-            .setDescription(await t(guildId, 'commands.timeout.successDesc', {
-                user: usuario.toString(),
-                duration: duracionInput,
-                reason: motivo
-            }))
-            .setThumbnail(usuario.displayAvatarURL())
-            .addFields(
-                { name: await t(guildId, 'common.logUser'), value: `${usuario.user.tag}\n\`${usuario.id}\``, inline: true },
-                { name: await t(guildId, 'common.logModerator'), value: `${user.tag}\n<@${user.id}>`, inline: true },
-                { name: await t(guildId, 'commands.timeout.duration'), value: `\`${duracionInput}\``, inline: true },
-                { name: await t(guildId, 'common.logReason'), value: motivo, inline: false }
-            )
-            .setFooter({ text: await t(guildId, 'commands.timeout.actionFooter', { mod: user.tag }), iconURL: user.displayAvatarURL() })
-            .setTimestamp()
-            .setColor(Colors.WARNING);
+        const publicText = await resolveTimeoutPublicText(guildId, {
+            user: usuario.toString(),
+            duration: duracionInput,
+            reason: motivo
+        });
+        const timeoutColor = await resolveEmbedColor(guildId, 'timeout_color', EMBED_COLOR_DEFAULTS.timeout_color);
+        const timeoutFields = [
+            { name: await t(guildId, 'common.logUser'), value: `${usuario.user.tag}\n\`${usuario.id}\``, inline: true },
+            { name: await t(guildId, 'common.logModerator'), value: `${user.tag}\n<@${user.id}>`, inline: true },
+            { name: await t(guildId, 'commands.timeout.duration'), value: `\`${duracionInput}\``, inline: true },
+            { name: await t(guildId, 'common.logReason'), value: motivo, inline: false },
+        ];
+        const timeoutFooter = {
+            text: await t(guildId, 'commands.timeout.actionFooter', { mod: user.tag }),
+            iconURL: user.displayAvatarURL(),
+        };
 
         if (modSettings.timeout_dm) {
             try {
-                await usuario.send({
-                    embeds: [
-                        new EmbedBuilder()
-                            .setTitle(await t(guildId, 'commands.timeout.dmTitle'))
-                            .setDescription(await t(guildId, 'commands.timeout.dmDesc', { guild: guild.name }))
-                            .addFields(
-                                { name: await t(guildId, 'commands.timeout.duration'), value: duracionInput, inline: true },
-                                { name: await t(guildId, 'commands.timeout.reasonLabel'), value: motivo, inline: true }
-                            )
-                            .setColor(Colors.WARNING)
-                    ]
+                const dmText = await resolveTimeoutDmText(guildId, {
+                    guild: guild.name,
+                    reason: motivo,
+                    duration: duracionInput
+                });
+                await sendStyledToTarget(usuario, guildId, {
+                    stylePrefix: 'timeout_dm',
+                    title: dmText.title,
+                    description: dmText.description,
+                    color: await resolveEmbedColor(guildId, 'timeout_dm_color', EMBED_COLOR_DEFAULTS.timeout_dm_color),
+                    thumbnailUrl: guild.iconURL(),
+                    fields: [
+                        { name: await t(guildId, 'commands.timeout.duration'), value: duracionInput, inline: true },
+                        { name: await t(guildId, 'commands.timeout.reasonLabel'), value: motivo, inline: true },
+                    ],
                 });
             } catch (e) {
                 console.error('Error sending timeout DM:', e);
@@ -95,7 +104,15 @@ async function handleTimeout(
             .setColor(Colors.SUCCESS);
 
         if (modSettings.timeout_public) {
-            const sent = await sendPublicModEmbed(guild, channel, embed);
+            const sent = await sendPublicStyled(guild, channel, {
+                stylePrefix: 'timeout',
+                title: publicText.title,
+                description: publicText.description,
+                color: timeoutColor,
+                thumbnailUrl: usuario.displayAvatarURL(),
+                fields: timeoutFields,
+                footer: timeoutFooter,
+            });
             const channelMention = sent?.channel?.toString?.() || channel?.toString?.() || '';
             await replyFn(
                 confirmEmbed.setDescription(await t(guildId, 'commands.timeout.confirmPublicDesc', {

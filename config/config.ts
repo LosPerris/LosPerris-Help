@@ -27,6 +27,8 @@ export const config = {
     PREFIX: process.env.PREFIX || '%',
     OWNER_ID: process.env.OWNER_ID || '704153706500980746',
     BOT_NAME: process.env.BOT_NAME || 'LosPerris Help',
+    /** Web dashboard base URL (no trailing slash). Used by /config and /language redirects. */
+    DASHBOARD_URL: (process.env.DASHBOARD_URL || 'https://helpbot.losperris.dev').replace(/\/$/, ''),
 
     // Colores (alias para compatibilidad)
     COLOR_GENERAL: Colors.GENERAL,

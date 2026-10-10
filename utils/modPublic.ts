@@ -1,5 +1,6 @@
 import { TextChannel } from 'discord.js';
 import db from '../config/database';
+import { getMessageStyle, sendStyledAnnouncement } from './embedStyle';
 
 /** Canal para anuncios públicos de ban/kick/timeout/unban/unwarn. */
 export async function resolveModPublicChannel(guild: any, fallbackChannel: any): Promise<any> {
@@ -25,4 +26,61 @@ export async function sendPublicModEmbed(guild: any, fallbackChannel: any, embed
         console.error('Error enviando anuncio de moderación público:', e);
         return null;
     }
+}
+
+type StyledPublicOpts = {
+    stylePrefix: string;
+    title?: string;
+    description: string;
+    color: number;
+    thumbnailUrl?: string | null;
+    fields?: { name: string; value: string; inline?: boolean }[];
+    footer?: { text: string; iconURL?: string };
+};
+
+/** Anuncio público respetando as_embed / thumbnail del dashboard. */
+export async function sendPublicStyled(
+    guild: any,
+    fallbackChannel: any,
+    opts: StyledPublicOpts
+): Promise<any> {
+    const channel = await resolveModPublicChannel(guild, fallbackChannel);
+    if (!channel) return null;
+    try {
+        const style = await getMessageStyle(guild.id, opts.stylePrefix);
+        return await sendStyledAnnouncement(channel, {
+            asEmbed: style.asEmbed,
+            thumbnail: style.thumbnail,
+            thumbnailUrl: opts.thumbnailUrl,
+            title: opts.title,
+            description: opts.description,
+            color: opts.color,
+            fields: opts.fields,
+            footer: opts.footer,
+            timestamp: true,
+        });
+    } catch (e) {
+        console.error('Error enviando anuncio estilizado:', e);
+        return null;
+    }
+}
+
+/** DM o canal directo respetando as_embed / thumbnail. */
+export async function sendStyledToTarget(
+    target: { send: (payload: any) => Promise<any> },
+    guildId: string,
+    opts: StyledPublicOpts
+): Promise<any> {
+    const style = await getMessageStyle(guildId, opts.stylePrefix);
+    return sendStyledAnnouncement(target, {
+        asEmbed: style.asEmbed,
+        thumbnail: style.thumbnail,
+        thumbnailUrl: opts.thumbnailUrl,
+        title: opts.title,
+        description: opts.description,
+        color: opts.color,
+        fields: opts.fields,
+        footer: opts.footer,
+        timestamp: Boolean(opts.footer),
+    });
 }

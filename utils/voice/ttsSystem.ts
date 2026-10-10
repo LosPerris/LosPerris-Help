@@ -318,9 +318,12 @@ export async function handleIncomingMessage(message: Message): Promise<boolean> 
     // Validar en memoria si es el canal oficial (mejora masiva de rendimiento)
     if (message.channel.id !== state.textChannelId) return false;
 
-    // Obtener la voz del usuario
+    // Voz del usuario → voz por defecto del servidor → Dalia
     let voiceName = await db.getUserData(message.author.id, message.guild.id, 'tts_voice');
-    if (!voiceName) voiceName = 'es-MX-DaliaNeural';
+    if (!voiceName) {
+        const guildDefault = await db.getGuildConfig(message.guild.id, 'tts_default_voice');
+        voiceName = typeof guildDefault === 'string' && guildDefault.trim() ? guildDefault.trim() : 'es-MX-DaliaNeural';
+    }
 
     // Obtener el apodo
     let alias = await db.getUserData(message.author.id, message.guild.id, 'tts_alias');
