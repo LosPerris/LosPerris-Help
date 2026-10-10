@@ -1014,6 +1014,9 @@
     "settings": {
       "warn_public": "Advertencias públicas",
       "warn_channel": "Canal de advertencias",
+      "warn_title": "Título del warn público",
+      "warn_desc": "Texto del warn público",
+      "warn_text_default": "por defecto",
       "warn_dm": "DM al advertir",
       "warn_auto_ban": "Auto-ban por advertencias",
       "warn_auto_ban_threshold": "Umbral de auto-ban",

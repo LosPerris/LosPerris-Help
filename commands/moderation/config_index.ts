@@ -46,6 +46,18 @@ export default {
                             'config', 'warn', 'umbral'
                         )
                     )
+                    .addStringOption(option =>
+                        slashSubOpt(
+                            option.setName('titulo').setRequired(false).setMaxLength(256),
+                            'config', 'warn', 'titulo'
+                        )
+                    )
+                    .addStringOption(option =>
+                        slashSubOpt(
+                            option.setName('texto').setRequired(false).setMaxLength(2000),
+                            'config', 'warn', 'texto'
+                        )
+                    )
             )
             .addSubcommand(subcommand =>
                 slashSubDesc(slashSubName(subcommand.setName('mod'), 'config', 'mod'), 'config', 'mod')

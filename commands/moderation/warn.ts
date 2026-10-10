@@ -6,6 +6,15 @@ import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
 import { getModerationSettings } from '../../utils/guildSettings';
 
+/** Discord packs 3 inline fields per row; blank spacer forces a clean 2×2 grid. */
+const INLINE_SPACER = { name: '\u200b', value: '\u200b', inline: true as const };
+
+function applyTemplate(template: string, vars: Record<string, string | number>): string {
+    return template.replace(/\{\{(\w+)\}\}/g, (_, key: string) =>
+        vars[key] !== undefined && vars[key] !== null ? String(vars[key]) : `{{${key}}}`
+    );
+}
+
 async function resolvePublicWarnChannel(guild: any, fallbackChannel: any) {
     const channelId = await db.getGuildConfig(guild.id, 'warn_channel');
     if (!channelId) return fallbackChannel;
@@ -17,6 +26,21 @@ async function resolvePublicWarnChannel(guild: any, fallbackChannel: any) {
         // fall through
     }
     return fallbackChannel;
+}
+
+async function resolveWarnEmbedText(guildId: string, userMention: string) {
+    const customTitle = await db.getGuildConfig(guildId, 'warn_title');
+    const customDesc = await db.getGuildConfig(guildId, 'warn_desc');
+    const title = (typeof customTitle === 'string' && customTitle.trim())
+        ? customTitle.trim()
+        : await t(guildId, 'commands.warn.issuedTitle');
+    const descTemplate = (typeof customDesc === 'string' && customDesc.trim())
+        ? customDesc.trim()
+        : await t(guildId, 'commands.warn.issuedDesc', { user: '{{user}}' });
+    return {
+        title,
+        description: applyTemplate(descTemplate, { user: userMention })
+    };
 }
 
 export default {
@@ -65,15 +89,17 @@ export default {
             const threshold = modSettings.warn_auto_ban_threshold;
             const isSlash = interactionOrMessage.isChatInputCommand?.();
 
+            const warnText = await resolveWarnEmbedText(guildId, usuario.toString());
             const embedPublico = new EmbedBuilder()
-                .setTitle(await t(guildId, 'commands.warn.issuedTitle'))
-                .setDescription(await t(guildId, 'commands.warn.issuedDesc', { user: usuario.toString() }))
+                .setTitle(warnText.title)
+                .setDescription(warnText.description)
                 .setThumbnail(usuario.displayAvatarURL())
                 .addFields(
-                    { name: await t(guildId, 'common.logUser'), value: `${usuario.user?.tag || usuario.tag}\n\`${usuario.id}\``, inline: true },
+                    { name: await t(guildId, 'common.logUser'), value: `${usuario.user?.tag || usuario.tag}\n\`${usuario.id}\`\n${usuario.toString()}`, inline: true },
                     { name: await t(guildId, 'common.logModerator'), value: `${author.tag}\n<@${author.id}>`, inline: true },
-                    { name: await t(guildId, 'commands.warn.totalWarningsLabel'), value: `\`${count}\``, inline: true },
-                    { name: await t(guildId, 'common.logReason'), value: motivo, inline: false }
+                    INLINE_SPACER,
+                    { name: await t(guildId, 'commands.warn.totalWarningsLabel'), value: `\`${count}/${threshold}\``, inline: true },
+                    { name: await t(guildId, 'common.logReason'), value: motivo, inline: true }
                 )
                 .setFooter({ text: await t(guildId, 'commands.kick.moderatorFooter', { mod: author.tag }), iconURL: author.displayAvatarURL() })
                 .setTimestamp()

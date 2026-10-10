@@ -953,8 +953,8 @@
       },
       "warn": {
         "description": {
-          "es": "⚠️ Configura advertencias (público, canal, DM, auto-ban)",
-          "en": "⚠️ Configure warnings (public, channel, DM, auto-ban)"
+          "es": "⚠️ Configura advertencias (público, canal, DM, auto-ban, título/texto)",
+          "en": "⚠️ Configure warnings (public, channel, DM, auto-ban, title/text)"
         },
         "options": {
           "publico": {
@@ -1005,6 +1005,26 @@
             "label": {
               "es": "umbral",
               "en": "threshold"
+            }
+          },
+          "titulo": {
+            "description": {
+              "es": "Título del embed público (vacío/default = por defecto)",
+              "en": "Public embed title (empty/default = built-in default)"
+            },
+            "label": {
+              "es": "titulo",
+              "en": "title"
+            }
+          },
+          "texto": {
+            "description": {
+              "es": "Texto del embed (usa {{user}}; vacío/default = por defecto)",
+              "en": "Embed description (use {{user}}; empty/default = built-in)"
+            },
+            "label": {
+              "es": "texto",
+              "en": "text"
             }
           }
         },

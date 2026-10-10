@@ -85,6 +85,31 @@ export async function executeWarnConfig(interaction: any) {
     await applyOptionalBool(guildId, 'warn_auto_ban', interaction.options.getBoolean('auto_ban'), changes);
 
     const err = await applyOptionalInt(guildId, 'warn_auto_ban_threshold', interaction.options.getInteger('umbral'), changes);
+
+    const titulo = interaction.options.getString('titulo');
+    if (titulo !== null) {
+        const trimmed = titulo.trim();
+        if (!trimmed || trimmed === '-' || trimmed.toLowerCase() === 'default') {
+            await db.setGuildConfig(guildId, 'warn_title', null);
+            changes.push(`**${await t(guildId, 'config.settings.warn_title')}:** ${await t(guildId, 'config.settings.warn_text_default')}`);
+        } else {
+            await db.setGuildConfig(guildId, 'warn_title', trimmed);
+            changes.push(`**${await t(guildId, 'config.settings.warn_title')}:** ${trimmed}`);
+        }
+    }
+
+    const texto = interaction.options.getString('texto');
+    if (texto !== null) {
+        const trimmed = texto.trim();
+        if (!trimmed || trimmed === '-' || trimmed.toLowerCase() === 'default') {
+            await db.setGuildConfig(guildId, 'warn_desc', null);
+            changes.push(`**${await t(guildId, 'config.settings.warn_desc')}:** ${await t(guildId, 'config.settings.warn_text_default')}`);
+        } else {
+            await db.setGuildConfig(guildId, 'warn_desc', trimmed);
+            changes.push(`**${await t(guildId, 'config.settings.warn_desc')}:** ${trimmed}`);
+        }
+    }
+
     return replyChanges(interaction, guildId, changes, err);
 }
 

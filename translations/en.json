@@ -1014,6 +1014,9 @@
     "settings": {
       "warn_public": "Public warnings",
       "warn_channel": "Warnings channel",
+      "warn_title": "Public warn title",
+      "warn_desc": "Public warn text",
+      "warn_text_default": "default",
       "warn_dm": "DM on warn",
       "warn_auto_ban": "Auto-ban on warnings",
       "warn_auto_ban_threshold": "Auto-ban threshold",

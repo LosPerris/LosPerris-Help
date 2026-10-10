@@ -1,11 +1,25 @@
-import { EmbedBuilder, MessageFlags } from 'discord.js';
+import { EmbedBuilder, MessageFlags, TextChannel } from 'discord.js';
 import db from '../../config/database';
 import { sendModLog } from '../../utils/logger';
 import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
 import { getModerationSettings } from '../../utils/guildSettings';
-import { sendPublicModEmbed } from '../../utils/modPublic';
+import { resolveModPublicChannel } from '../../utils/modPublic';
+
+/** Prefiere el canal de warns; si no, el de mod pública; si no, el canal actual. */
+async function resolvePublicUnwarnChannel(guild: any, fallbackChannel: any) {
+    const warnChannelId = await db.getGuildConfig(guild.id, 'warn_channel');
+    if (warnChannelId) {
+        try {
+            const channel = await guild.channels.fetch(warnChannelId).catch(() => null);
+            if (channel?.isTextBased?.()) return channel as TextChannel;
+        } catch {
+            // fall through
+        }
+    }
+    return resolveModPublicChannel(guild, fallbackChannel);
+}
 
 export default {
     _data: null,
@@ -58,15 +72,18 @@ export default {
             }
 
             const remaining = warnings.length - toRemove;
+            const threshold = modSettings.warn_auto_ban_threshold;
 
             const embed = new EmbedBuilder()
                 .setTitle(await t(guildId, 'commands.unwarn.successTitle'))
                 .setDescription(await t(guildId, 'commands.unwarn.successDesc', { count: toRemove, user: usuario.toString() }))
                 .setThumbnail(usuario.displayAvatarURL())
                 .addFields(
-                    { name: await t(guildId, 'common.logUser'), value: `${usuario.user.tag}\n\`${usuario.id}\``, inline: true },
+                    { name: await t(guildId, 'common.logUser'), value: `${usuario.user.tag}\n\`${usuario.id}\`\n${usuario.toString()}`, inline: true },
                     { name: await t(guildId, 'common.logModerator'), value: `${author.tag}\n<@${author.id}>`, inline: true },
-                    { name: await t(guildId, 'commands.unwarn.remainingLabel'), value: `\`${remaining}\``, inline: true }
+                    { name: '\u200b', value: '\u200b', inline: true },
+                    { name: await t(guildId, 'commands.unwarn.removedLabel'), value: `\`${toRemove}\``, inline: true },
+                    { name: await t(guildId, 'commands.unwarn.remainingLabel'), value: `\`${remaining}/${threshold}\``, inline: true }
                 )
                 .setTimestamp()
                 .setColor(Colors.SUCCESS);
@@ -76,9 +93,15 @@ export default {
                 .setColor(Colors.SUCCESS);
 
             if (modSettings.unwarn_public) {
-                const sent = await sendPublicModEmbed(guild, interactionOrMessage.channel, embed);
+                const publicChannel = await resolvePublicUnwarnChannel(guild, interactionOrMessage.channel);
+                let sent: any = null;
+                try {
+                    sent = await publicChannel?.send?.({ embeds: [embed] });
+                } catch (e) {
+                    console.error('Error enviando unwarn público:', e);
+                }
                 if (isSlash) {
-                    const channelMention = sent?.channel?.toString?.() || interactionOrMessage.channel?.toString?.() || '';
+                    const channelMention = sent?.channel?.toString?.() || publicChannel?.toString?.() || interactionOrMessage.channel?.toString?.() || '';
                     await interactionOrMessage.reply({
                         embeds: [confirmEmbed.setDescription(await t(guildId, 'commands.unwarn.confirmPublicDesc', {
                             count: toRemove,
