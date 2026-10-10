@@ -114,6 +114,8 @@ export default {
                         color: warnColor,
                         fields: warnFields,
                         footer: warnFooter,
+                        footerText: style.footerText,
+                        footerIcon: style.footerIcon,
                         timestamp: true,
                     });
                 } catch (e) {

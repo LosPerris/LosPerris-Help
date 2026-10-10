@@ -57,6 +57,8 @@ export async function sendPublicStyled(
             color: opts.color,
             fields: opts.fields,
             footer: opts.footer,
+            footerText: style.footerText,
+            footerIcon: style.footerIcon,
             timestamp: true,
         });
     } catch (e) {
@@ -81,6 +83,8 @@ export async function sendStyledToTarget(
         color: opts.color,
         fields: opts.fields,
         footer: opts.footer,
+        footerText: style.footerText,
+        footerIcon: style.footerIcon,
         timestamp: Boolean(opts.footer),
     });
 }

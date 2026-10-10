@@ -12,17 +12,23 @@ function coerceBool(raw: unknown, fallback: boolean): boolean {
 export type MessageStyle = {
     asEmbed: boolean;
     thumbnail: boolean;
+    footerText: boolean;
+    footerIcon: boolean;
 };
 
 /** Preferencias de formato por tipo (warn, ban, auto_ban_public, …). */
 export async function getMessageStyle(guildId: string, prefix: string): Promise<MessageStyle> {
-    const [asEmbedRaw, thumbRaw] = await Promise.all([
+    const [asEmbedRaw, thumbRaw, footerTextRaw, footerIconRaw] = await Promise.all([
         db.getGuildConfig(guildId, `${prefix}_as_embed`),
         db.getGuildConfig(guildId, `${prefix}_thumbnail`),
+        db.getGuildConfig(guildId, `${prefix}_footer_text`),
+        db.getGuildConfig(guildId, `${prefix}_footer_icon`),
     ]);
     return {
         asEmbed: coerceBool(asEmbedRaw, true),
         thumbnail: coerceBool(thumbRaw, true),
+        footerText: coerceBool(footerTextRaw, true),
+        footerIcon: coerceBool(footerIconRaw, true),
     };
 }
 
@@ -44,6 +50,10 @@ type SendOpts = {
     color: number;
     fields?: APIEmbedField[];
     footer?: { text: string; iconURL?: string };
+    /** Si el mensaje trae footer: mostrar el texto. Por defecto sí. */
+    footerText?: boolean;
+    /** Si el mensaje trae footer: mostrar el icono. Por defecto sí. */
+    footerIcon?: boolean;
     timestamp?: boolean;
 };
 
@@ -69,7 +79,16 @@ export async function sendStyledAnnouncement(channel: any, opts: SendOpts): Prom
     const embed = new EmbedBuilder().setDescription(opts.description || '\u200b').setColor(opts.color);
     if (opts.title?.trim()) embed.setTitle(opts.title.trim());
     if (opts.fields?.length) embed.addFields(opts.fields);
-    if (opts.footer) embed.setFooter(opts.footer);
+    if (opts.footer) {
+        const showText = opts.footerText !== false;
+        const showIcon = opts.footerIcon !== false;
+        if (showText || showIcon) {
+            embed.setFooter({
+                text: showText ? opts.footer.text : '\u200b',
+                iconURL: showIcon ? opts.footer.iconURL : undefined,
+            });
+        }
+    }
     if (opts.timestamp) embed.setTimestamp();
     withOptionalThumbnail(embed, opts.thumbnailUrl, opts.thumbnail);
 
