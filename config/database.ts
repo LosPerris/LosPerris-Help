@@ -175,13 +175,8 @@ class DatabaseManager {
     }
 
     async getGuildConfig(guildId: string, key: string): Promise<any> {
-        const cacheKey = `${guildId}_${key}`;
-        const cached = this.configCache.get(cacheKey);
-        
-        if (cached && cached.expires > Date.now()) {
-            return cached.value;
-        }
-
+        // Always read from the DB. The dashboard writes the same row, and a
+        // 5-minute cache kept serving the old warn_channel / warn_public.
         const { data, error } = await this.supabase
             .from('guilds')
             .select('settings')
@@ -189,9 +184,8 @@ class DatabaseManager {
             .single();
 
         if (error || !data) return null;
-        
+
         const value = data.settings && data.settings[key] !== undefined ? data.settings[key] : null;
-        this.configCache.set(cacheKey, { value, expires: Date.now() + config.CACHE_TTL });
         return value;
     }
 
