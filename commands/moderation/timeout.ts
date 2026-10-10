@@ -198,7 +198,7 @@ export default {
             const user = message.author;
 
             if (!usuario || !duracionInput) {
-                const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.timeout.errUsage', { prefix: await getCommandPrefix(guild.id) })).setColor(Colors.ERROR);
+                const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.timeout.errUsage', { prefix: await getCommandPrefix(guildId) })).setColor(Colors.ERROR);
                 return message.reply({ embeds: [errorEmbed] });
             }
 

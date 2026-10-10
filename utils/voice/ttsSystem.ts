@@ -15,6 +15,7 @@ import config from '../../config/config';
 import db from '../../config/database';
 import { Colors } from '../colors';
 import { t } from '../i18n';
+import { getCommandPrefix } from '../guildSettings';
 import { convertEmojisToText, containsOnlyEmojis } from './emojiToText';
 import { expandAbbreviations } from './ttsAbbreviations';
 
@@ -309,7 +310,6 @@ async function processAttachments(message: Message, guildId: string): Promise<st
 
 export async function handleIncomingMessage(message: Message): Promise<boolean> {
     if (!message.guild || message.author.bot) return false;
-    const { getCommandPrefix } = await import('../guildSettings');
     if (message.content.startsWith(await getCommandPrefix(message.guild.id))) return false; 
 
     // Solo leer si el bot fue encendido con /entrar
