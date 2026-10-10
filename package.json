@@ -22,7 +22,7 @@
     "author": "",
     "license": "ISC",
     "dependencies": {
-        "@discordjs/voice": "^0.19.2",
+        "@discordjs/voice": "0.18.1",
         "@supabase/supabase-js": "^2.86.2",
         "axios": "^1.6.2",
         "blessed": "^0.1.81",
