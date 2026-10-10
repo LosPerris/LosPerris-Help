@@ -5,6 +5,7 @@ import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
 import { slashDesc, slashOpt } from '../../utils/slashI18n';
+import { getModerationSettings } from '../../utils/guildSettings';
 
 function parseTime(input: any) {
     const regex = /^(\d+)(s|m|h|d)$/;
@@ -45,6 +46,7 @@ async function handleTimeout(
     }
 
     try {
+        const modSettings = await getModerationSettings(guild.id);
         await usuario.timeout(msDuration, motivo);
 
         const embed = new EmbedBuilder()
@@ -53,25 +55,27 @@ async function handleTimeout(
             .setColor(Colors.WARNING)
             .setFooter({ text: await t(guildId, 'commands.timeout.actionFooter', { mod: user.tag }) });
 
-        try {
-            await usuario.send({
-                embeds: [
-                    new EmbedBuilder()
-                        .setTitle(await t(guildId, 'commands.timeout.dmTitle'))
-                        .setDescription(await t(guildId, 'commands.timeout.dmDesc', { guild: guild.name }))
-                        .addFields(
-                            { name: await t(guildId, 'commands.timeout.duration'), value: duracionInput, inline: true },
-                            { name: await t(guildId, 'commands.timeout.reasonLabel'), value: motivo, inline: true }
-                        )
-                        .setColor(Colors.WARNING)
-                ]
-            });
-        } catch (e) {
-            console.error('Error sending timeout DM:', e);
+        if (modSettings.timeout_dm) {
+            try {
+                await usuario.send({
+                    embeds: [
+                        new EmbedBuilder()
+                            .setTitle(await t(guildId, 'commands.timeout.dmTitle'))
+                            .setDescription(await t(guildId, 'commands.timeout.dmDesc', { guild: guild.name }))
+                            .addFields(
+                                { name: await t(guildId, 'commands.timeout.duration'), value: duracionInput, inline: true },
+                                { name: await t(guildId, 'commands.timeout.reasonLabel'), value: motivo, inline: true }
+                            )
+                            .setColor(Colors.WARNING)
+                    ]
+                });
+            } catch (e) {
+                console.error('Error sending timeout DM:', e);
+            }
         }
 
         await replyFn(embed);
-        if (broadcastFn) await broadcastFn(embed);
+        if (modSettings.timeout_public && broadcastFn) await broadcastFn(embed);
 
         const logEmbed = new EmbedBuilder()
             .setTitle(await t(guildId, 'commands.timeout.logTitle'))

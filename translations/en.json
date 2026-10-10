@@ -60,6 +60,12 @@
       "wsLatency": "🔌 WebSocket Latency",
       "dbLatency": "🗄️ Database Latency"
     },
+    "invite": {
+      "title": "🔗 Bot invite",
+      "desc": "Use this link to add the bot to a server:\n[Invite bot]({{url}})\n\n```{{url}}```",
+      "errWrongGuild": "❌ This command is not available in this server.",
+      "errNotOwner": "⛔ Only the bot owner can use this command."
+    },
     "greet": {
       "greetings": [
         "Hello! 👋",
@@ -215,6 +221,8 @@
       "errBanSelf": "You cannot ban yourself.",
       "errBanBot": "I cannot ban myself.",
       "errHierarchy": "I cannot ban this user because they have a role higher or equal to mine.",
+      "dmTitle": "🔨 You have been banned",
+      "dmDesc": "You have been banned from **{{guild}}**.\n\n**Reason:** {{reason}}",
       "successTitle": "✅ User Banned",
       "successDesc": "{{user}} has been banned from the server.",
       "reasonLabel": "Reason",
@@ -970,5 +978,46 @@
     "errInvalidImage": "❌ Image URL must start with http://, https:// or be a variable like {server_banner}",
     "errInvalidThumb": "❌ Thumbnail URL must start with http://, https:// or be a variable like {server_icon}",
     "errInvalidFooterIcon": "❌ Icon URL must start with http://, https:// or be a variable like {server_icon}"
+  },
+  "config": {
+    "panel": {
+      "title": "⚙️ Configuration panel",
+      "desc": "Adjust moderation and anti-spam for this server. Use the menu to edit each category.",
+      "catModeration": "🛡️ Moderation",
+      "catAntispam": "🚫 Anti-spam",
+      "catOverview": "📋 Overview",
+      "footer": "Changes are saved instantly",
+      "editHint": "Press a button to toggle or change a number",
+      "selectPlaceholder": "Choose a category to configure",
+      "modalLabel": "New value",
+      "unitSeconds": "seconds",
+      "unitMinutes": "minutes",
+      "back": "Back",
+      "errNoPerm": "⛔ Only administrators can use this panel."
+    },
+    "settings": {
+      "warn_public": "Public warnings",
+      "warn_dm": "DM on warn",
+      "warn_auto_ban": "Auto-ban on warnings",
+      "warn_auto_ban_threshold": "Auto-ban threshold",
+      "ban_public": "Public bans",
+      "ban_dm": "DM on ban",
+      "kick_public": "Public kicks",
+      "kick_dm": "DM on kick",
+      "timeout_public": "Public timeouts",
+      "timeout_dm": "DM on timeout",
+      "mod_public_default": "Default public (mod)",
+      "antispam_enabled": "Anti-spam enabled",
+      "antispam_msg_limit": "Message limit",
+      "antispam_window_ms": "Time window",
+      "antispam_warn_threshold": "Warns before mute",
+      "antispam_mute_duration_ms": "Mute duration"
+    },
+    "updatedTitle": "✅ Configuration updated",
+    "updated": "✅ **{{key}}** → `{{value}}`",
+    "errNoChanges": "ℹ️ You did not provide any option to change.",
+    "errUnknownKey": "❌ Unknown configuration option.",
+    "errInvalidNumber": "❌ You must enter a valid number.",
+    "errOutOfRange": "❌ Value must be between **{{min}}** and **{{max}}**."
   }
 }

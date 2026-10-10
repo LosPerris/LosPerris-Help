@@ -1,17 +1,16 @@
-import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags  } from 'discord.js';
-import config from '../../config/config';
+import { EmbedBuilder, MessageFlags } from 'discord.js';
 import db from '../../config/database';
 import { sendModLog } from '../../utils/logger';
 import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
-import { slashDesc, slashOpt } from '../../utils/slashI18n';
+import { getModerationSettings } from '../../utils/guildSettings';
 
 export default {
     _data: null,
 
     async execute(interactionOrMessage: any, ...args: any[]) {
-        const guildId = interactionOrMessage.guildId || 'es';
+        const guildId = interactionOrMessage.guildId || interactionOrMessage.guild?.id || 'es';
         const member = await Permissions.checkMod(interactionOrMessage);
         if (!member) return;
 
@@ -66,6 +65,20 @@ export default {
         }
 
         try {
+            const modSettings = await getModerationSettings(guild.id);
+
+            if (modSettings.ban_dm) {
+                try {
+                    const embedDM = new EmbedBuilder()
+                        .setTitle(await t(guildId, 'commands.ban.dmTitle'))
+                        .setDescription(await t(guildId, 'commands.ban.dmDesc', { guild: guild.name, reason: razon }))
+                        .setColor(Colors.ERROR);
+                    await usuario.send({ embeds: [embedDM] });
+                } catch (e) {
+                    console.error('Error sending ban DM:', e);
+                }
+            }
+
             await guild.members.ban(usuario, { reason: razon });
             await db.addModAction('ban', guild.id, usuario.id, author.id, razon);
 
@@ -80,7 +93,9 @@ export default {
                 .setColor(Colors.SUCCESS);
 
             if (interactionOrMessage.isChatInputCommand?.()) {
-                await interactionOrMessage.reply({ embeds: [embed] });
+                const replyOpts: any = { embeds: [embed] };
+                if (!modSettings.ban_public) replyOpts.flags = MessageFlags.Ephemeral;
+                await interactionOrMessage.reply(replyOpts);
             } else {
                 interactionOrMessage.reply({ embeds: [embed] });
             }

@@ -1,11 +1,10 @@
-import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags  } from 'discord.js';
+import { EmbedBuilder, MessageFlags } from 'discord.js';
 import db from '../../config/database';
-import config from '../../config/config';
 import { sendModLog } from '../../utils/logger';
 import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
-import { slashDesc, slashOpt } from '../../utils/slashI18n';
+import { getModerationSettings } from '../../utils/guildSettings';
 
 export default {
     _data: null,
@@ -38,7 +37,7 @@ export default {
         }
 
         if (usuario.id === author.id) {
-            return interactionOrMessage.isChatInputCommand?.() 
+            return interactionOrMessage.isChatInputCommand?.()
                 ? interactionOrMessage.reply({ embeds: [Permissions.noPermissionEmbed(await t(guildId, 'commands.warn.errWarnSelf'))], flags: MessageFlags.Ephemeral })
                 : interactionOrMessage.reply({ embeds: [Permissions.noPermissionEmbed(await t(guildId, 'commands.warn.errWarnSelf'))] });
         }
@@ -46,9 +45,11 @@ export default {
         if (!(await Permissions.checkHierarchy(interactionOrMessage, usuario, guild))) return;
 
         try {
+            const modSettings = await getModerationSettings(guild.id);
             await db.addWarning(usuario.id, guild.id, author.id, motivo);
             const warnings = await db.getWarnings(usuario.id, guild.id);
             const count = warnings.length;
+            const threshold = modSettings.warn_auto_ban_threshold;
 
             const embedPublico = new EmbedBuilder()
                 .setTitle(await t(guildId, 'commands.warn.issuedTitle'))
@@ -58,32 +59,36 @@ export default {
                 .setColor(Colors.WARNING);
 
             if (interactionOrMessage.isChatInputCommand?.()) {
-                await interactionOrMessage.reply({ embeds: [embedPublico], flags: MessageFlags.Ephemeral });
+                const replyOpts: any = { embeds: [embedPublico] };
+                if (!modSettings.warn_public) replyOpts.flags = MessageFlags.Ephemeral;
+                await interactionOrMessage.reply(replyOpts);
             } else {
                 interactionOrMessage.reply({ embeds: [embedPublico] });
             }
 
-            const embedPrivado = new EmbedBuilder()
-                .setTitle(await t(guildId, 'commands.warn.dmTitle'))
-                .setDescription(await t(guildId, 'commands.warn.dmDesc', { guild: guild.name }))
-                .setThumbnail(guild.iconURL())
-                .addFields(
-                    { name: await t(guildId, 'common.logReason'), value: motivo, inline: false },
-                    { name: await t(guildId, 'commands.warn.totalWarningsLabel'), value: count.toString(), inline: false }
-                )
-                .setFooter({ text: await t(guildId, 'commands.warn.dmFooter') })
-                .setColor(Colors.WARNING);
+            if (modSettings.warn_dm) {
+                const embedPrivado = new EmbedBuilder()
+                    .setTitle(await t(guildId, 'commands.warn.dmTitle'))
+                    .setDescription(await t(guildId, 'commands.warn.dmDesc', { guild: guild.name }))
+                    .setThumbnail(guild.iconURL())
+                    .addFields(
+                        { name: await t(guildId, 'common.logReason'), value: motivo, inline: false },
+                        { name: await t(guildId, 'commands.warn.totalWarningsLabel'), value: count.toString(), inline: false }
+                    )
+                    .setFooter({ text: await t(guildId, 'commands.warn.dmFooter') })
+                    .setColor(Colors.WARNING);
 
-            try {
-                await usuario.send({ embeds: [embedPrivado] });
-            } catch (error) {
-                console.error('Error enviando DM al usuario:', error);
+                try {
+                    await usuario.send({ embeds: [embedPrivado] });
+                } catch (error) {
+                    console.error('Error enviando DM al usuario:', error);
+                }
             }
 
-            if (count >= config.AUTO_BAN_THRESHOLD) {
+            if (modSettings.warn_auto_ban && count >= threshold) {
                 const embedBan = new EmbedBuilder()
                     .setTitle(await t(guildId, 'commands.warn.autoBanDmTitle'))
-                    .setDescription(await t(guildId, 'commands.warn.autoBanDmDesc', { guild: guild.name, threshold: config.AUTO_BAN_THRESHOLD }))
+                    .setDescription(await t(guildId, 'commands.warn.autoBanDmDesc', { guild: guild.name, threshold }))
                     .setThumbnail(guild.iconURL())
                     .setColor(Colors.ERROR);
 
@@ -93,10 +98,10 @@ export default {
                     console.error('Error enviando DM de ban:', error);
                 }
 
-                await guild.members.ban(usuario, { reason: await t(guildId, 'commands.warn.autoBanReason', { threshold: config.AUTO_BAN_THRESHOLD }) });
+                await guild.members.ban(usuario, { reason: await t(guildId, 'commands.warn.autoBanReason', { threshold }) });
 
                 const banEmbed = new EmbedBuilder()
-                    .setDescription(await t(guildId, 'commands.warn.autoBanPublic', { user: usuario.toString(), threshold: config.AUTO_BAN_THRESHOLD }))
+                    .setDescription(await t(guildId, 'commands.warn.autoBanPublic', { user: usuario.toString(), threshold }))
                     .setColor(Colors.ERROR);
 
                 if (interactionOrMessage.isChatInputCommand?.()) {
@@ -122,7 +127,7 @@ export default {
         } catch (error: any) {
             console.error('Error warning user:', error);
             const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.warn.errGeneric')).setColor(Colors.ERROR);
-            
+
             if (interactionOrMessage.isChatInputCommand?.()) {
                 if (interactionOrMessage.replied || interactionOrMessage.deferred) {
                     return interactionOrMessage.followUp({ embeds: [errorEmbed], flags: MessageFlags.Ephemeral }).catch(() => null);
@@ -136,6 +141,6 @@ export default {
     },
 
     name: 'warnadd',
-    description: `⚠️ Advierte a un usuario. A las ${config.AUTO_BAN_THRESHOLD} advertencias será baneado.`,
+    description: '⚠️ Advierte a un usuario. El umbral de auto-ban se configura por servidor.',
     category: '🛡️ Moderación'
 };

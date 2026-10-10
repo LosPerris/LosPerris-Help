@@ -5,7 +5,12 @@ import path from 'path';
 
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
 
-const commands: any[] = [];
+type LoadedCommand = {
+    json: any;
+    guildOnlyId?: string;
+};
+
+const loaded: LoadedCommand[] = [];
 
 function loadCommands(dir: string) {
     if (!fs.existsSync(dir)) return;
@@ -21,13 +26,15 @@ function loadCommands(dir: string) {
                 let command = require(filePath);
                 if (command.default) command = command.default;
 
-                // Solo comandos con SlashCommandBuilder (data)
                 if (command.data && command.data.name) {
-                    const exists = commands.find(c => c.name === command.data.name);
+                    const exists = loaded.find(c => c.json.name === command.data.name);
                     if (exists) {
                         console.error(`🚨 ALERTA: Nombre de comando duplicado encontrado: /${command.data.name} en el archivo ${file.name}`);
                     } else {
-                        commands.push(command.data.toJSON());
+                        loaded.push({
+                            json: command.data.toJSON(),
+                            guildOnlyId: command.guildOnlyId || undefined
+                        });
                     }
                 }
             } catch (error) {
@@ -39,23 +46,39 @@ function loadCommands(dir: string) {
 
 client.once(Events.ClientReady, async () => {
     console.log(`🤖 Logged in as ${client.user?.tag}`);
-    console.log('🔄 Iniciando actualización de comandos de aplicación (/) globales.');
+    console.log('🔄 Iniciando actualización de comandos de aplicación (/).');
 
     loadCommands(path.join(__dirname, '../commands'));
 
+    const globalCommands = loaded.filter(c => !c.guildOnlyId).map(c => c.json);
+    const guildOnly = loaded.filter(c => c.guildOnlyId);
+
     const rest = new REST({ version: '10' }).setToken(config.TOKEN);
+    const appId = client.user!.id;
 
     try {
-        await rest.put(
-            Routes.applicationCommands(client.user!.id),
-            { body: commands },
-        );
+        await rest.put(Routes.applicationCommands(appId), { body: globalCommands });
+        console.log(`✨ Se registraron ${globalCommands.length} comandos globales.`);
 
-        console.log(`✨ ¡Se registraron ${commands.length} comandos exitosamente en Discord!`);
+        const byGuild = new Map<string, any[]>();
+        for (const cmd of guildOnly) {
+            const list = byGuild.get(cmd.guildOnlyId!) || [];
+            list.push(cmd.json);
+            byGuild.set(cmd.guildOnlyId!, list);
+        }
+
+        for (const [guildId, body] of byGuild) {
+            await rest.put(Routes.applicationGuildCommands(appId, guildId), { body });
+            console.log(`✨ Se registraron ${body.length} comando(s) solo en el servidor ${guildId}: ${body.map((c: any) => c.name).join(', ')}`);
+        }
+
+        if (guildOnly.length === 0) {
+            console.log('ℹ️ No hay comandos guild-only para registrar.');
+        }
     } catch (error) {
         console.error(error);
     }
-    
+
     process.exit(0);
 });
 

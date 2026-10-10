@@ -5,6 +5,7 @@ import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
 import { slashDesc, slashOpt } from '../../utils/slashI18n';
+import { getModerationSettings } from '../../utils/guildSettings';
 
 export default {
     data: slashDesc(
@@ -58,14 +59,18 @@ export default {
         if (!(await Permissions.checkHierarchy(interactionOrMessage, usuario, guild))) return;
 
         try {
-            try {
-                const embedDM = new EmbedBuilder()
-                    .setTitle(await t(guildId, 'commands.kick.dmTitle'))
-                    .setDescription(await t(guildId, 'commands.kick.dmDesc', { guild: guild.name, reason: motivo }))
-                    .setColor(Colors.ERROR);
-                await usuario.send({ embeds: [embedDM] });
-            } catch (e) {
-                console.error('Error sending kick DM:', e);
+            const modSettings = await getModerationSettings(guild.id);
+
+            if (modSettings.kick_dm) {
+                try {
+                    const embedDM = new EmbedBuilder()
+                        .setTitle(await t(guildId, 'commands.kick.dmTitle'))
+                        .setDescription(await t(guildId, 'commands.kick.dmDesc', { guild: guild.name, reason: motivo }))
+                        .setColor(Colors.ERROR);
+                    await usuario.send({ embeds: [embedDM] });
+                } catch (e) {
+                    console.error('Error sending kick DM:', e);
+                }
             }
 
             await usuario.kick(motivo);
@@ -79,7 +84,9 @@ export default {
                 .setColor(Colors.SUCCESS);
 
             if (interactionOrMessage.isChatInputCommand?.()) {
-                await interactionOrMessage.reply({ embeds: [embed] });
+                const replyOpts: any = { embeds: [embed] };
+                if (!modSettings.kick_public) replyOpts.flags = MessageFlags.Ephemeral;
+                await interactionOrMessage.reply(replyOpts);
             } else {
                 interactionOrMessage.reply({ embeds: [embed] });
             }

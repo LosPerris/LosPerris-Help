@@ -6,6 +6,7 @@ import tempVoiceUI from '../utils/tempvoice/tempVoiceSystem';
 import verificationSystem from '../utils/verification/verificationSystem';
 import confessionSystem from '../utils/confessions/confessionSystem';
 import embedBuilderSystem from '../utils/embeds/embedBuilderSystem';
+import { handleConfigInteraction } from '../utils/configPanel';
 import { t } from '../utils/i18n';
 import { DashboardServer } from '../utils/dashboard_server';
 import config from '../config/config';
@@ -82,7 +83,10 @@ export default {
         else if (interaction.isButton()) {
             const { customId } = interaction;
 
-            if (customId.startsWith('giveaway_')) {
+            if (customId.startsWith('cfg:')) {
+                await handleConfigInteraction(interaction);
+            }
+            else if (customId.startsWith('giveaway_')) {
                 await giveawaySystem.handleInteraction(client, interaction);
             }
             else if (customId.startsWith('ticket_') || customId.startsWith('close_reason_') || customId.startsWith('confirm_')) {
@@ -102,6 +106,12 @@ export default {
             }
         }
 
+        else if (interaction.isStringSelectMenu()) {
+            if (interaction.customId.startsWith('cfg:')) {
+                await handleConfigInteraction(interaction);
+            }
+        }
+
         else if (interaction.isAutocomplete()) {
             const command = client.slashCommands.get(interaction.commandName);
 
@@ -118,7 +128,10 @@ export default {
         }
 
         else if (interaction.isModalSubmit()) {
-            if (interaction.customId.startsWith('tempvoice_modal_')) {
+            if (interaction.customId.startsWith('cfg:')) {
+                await handleConfigInteraction(interaction);
+            }
+            else if (interaction.customId.startsWith('tempvoice_modal_')) {
                 await tempVoiceUI.handleModal(interaction);
             }
             else if (interaction.customId.startsWith('confesion_modal_')) {

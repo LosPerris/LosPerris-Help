@@ -195,6 +195,16 @@
       "en": "ping"
     }
   },
+  "invite": {
+    "description": {
+      "es": "🔗 Genera el enlace de invitación del bot (solo owner)",
+      "en": "🔗 Generate the bot invite link (owner only)"
+    },
+    "label": {
+      "es": "invite",
+      "en": "invite"
+    }
+  },
   "language": {
     "description": {
       "es": "🌐 Cambia el idioma del bot para este servidor",
@@ -921,6 +931,212 @@
       "en": "📌 Server configuration"
     },
     "subcommands": {
+      "panel": {
+        "description": {
+          "es": "🎛️ Abre el panel interactivo de configuración",
+          "en": "🎛️ Open the interactive configuration panel"
+        },
+        "label": {
+          "es": "panel",
+          "en": "panel"
+        }
+      },
+      "ver": {
+        "description": {
+          "es": "📋 Muestra toda la configuración del servidor",
+          "en": "📋 Show all server configuration"
+        },
+        "label": {
+          "es": "ver",
+          "en": "view"
+        }
+      },
+      "warn": {
+        "description": {
+          "es": "⚠️ Configura advertencias (público, DM, auto-ban)",
+          "en": "⚠️ Configure warnings (public, DM, auto-ban)"
+        },
+        "options": {
+          "publico": {
+            "description": {
+              "es": "Mostrar la advertencia en el canal (público)",
+              "en": "Show the warning in the channel (public)"
+            },
+            "label": {
+              "es": "publico",
+              "en": "public"
+            }
+          },
+          "dm": {
+            "description": {
+              "es": "Enviar mensaje privado al usuario advertido",
+              "en": "Send a DM to the warned user"
+            },
+            "label": {
+              "es": "dm",
+              "en": "dm"
+            }
+          },
+          "auto_ban": {
+            "description": {
+              "es": "Banear automáticamente al llegar al umbral",
+              "en": "Automatically ban when reaching the threshold"
+            },
+            "label": {
+              "es": "auto_ban",
+              "en": "auto_ban"
+            }
+          },
+          "umbral": {
+            "description": {
+              "es": "Advertencias antes del auto-ban (1-50)",
+              "en": "Warnings before auto-ban (1-50)"
+            },
+            "label": {
+              "es": "umbral",
+              "en": "threshold"
+            }
+          }
+        },
+        "label": {
+          "es": "warn",
+          "en": "warn"
+        }
+      },
+      "mod": {
+        "description": {
+          "es": "🛡️ Configura ban, kick y timeout (público / DM)",
+          "en": "🛡️ Configure ban, kick and timeout (public / DM)"
+        },
+        "options": {
+          "ban_publico": {
+            "description": {
+              "es": "Mostrar baneos en público",
+              "en": "Show bans publicly"
+            },
+            "label": {
+              "es": "ban_publico",
+              "en": "ban_public"
+            }
+          },
+          "ban_dm": {
+            "description": {
+              "es": "Enviar DM al banear",
+              "en": "Send DM on ban"
+            },
+            "label": {
+              "es": "ban_dm",
+              "en": "ban_dm"
+            }
+          },
+          "kick_publico": {
+            "description": {
+              "es": "Mostrar expulsiones en público",
+              "en": "Show kicks publicly"
+            },
+            "label": {
+              "es": "kick_publico",
+              "en": "kick_public"
+            }
+          },
+          "kick_dm": {
+            "description": {
+              "es": "Enviar DM al expulsar",
+              "en": "Send DM on kick"
+            },
+            "label": {
+              "es": "kick_dm",
+              "en": "kick_dm"
+            }
+          },
+          "timeout_publico": {
+            "description": {
+              "es": "Anunciar timeouts en el canal",
+              "en": "Announce timeouts in the channel"
+            },
+            "label": {
+              "es": "timeout_publico",
+              "en": "timeout_public"
+            }
+          },
+          "timeout_dm": {
+            "description": {
+              "es": "Enviar DM al aislar",
+              "en": "Send DM on timeout"
+            },
+            "label": {
+              "es": "timeout_dm",
+              "en": "timeout_dm"
+            }
+          }
+        },
+        "label": {
+          "es": "mod",
+          "en": "mod"
+        }
+      },
+      "antispam": {
+        "description": {
+          "es": "🚫 Configura el anti-spam del servidor",
+          "en": "🚫 Configure server anti-spam"
+        },
+        "options": {
+          "activado": {
+            "description": {
+              "es": "Activar o desactivar el anti-spam",
+              "en": "Enable or disable anti-spam"
+            },
+            "label": {
+              "es": "activado",
+              "en": "enabled"
+            }
+          },
+          "limite": {
+            "description": {
+              "es": "Mensajes máximos en la ventana (3-20)",
+              "en": "Max messages in the window (3-20)"
+            },
+            "label": {
+              "es": "limite",
+              "en": "limit"
+            }
+          },
+          "ventana": {
+            "description": {
+              "es": "Ventana de tiempo en segundos (1-15)",
+              "en": "Time window in seconds (1-15)"
+            },
+            "label": {
+              "es": "ventana",
+              "en": "window"
+            }
+          },
+          "avisos": {
+            "description": {
+              "es": "Avisos antes del mute (1-10)",
+              "en": "Warns before mute (1-10)"
+            },
+            "label": {
+              "es": "avisos",
+              "en": "warns"
+            }
+          },
+          "mute": {
+            "description": {
+              "es": "Duración del mute en minutos (1-60)",
+              "en": "Mute duration in minutes (1-60)"
+            },
+            "label": {
+              "es": "mute",
+              "en": "mute"
+            }
+          }
+        },
+        "label": {
+          "es": "antispam",
+          "en": "antispam"
+        }
+      },
       "logs": {
         "description": {
           "es": "✅ Configura el canal de registros (logs)",

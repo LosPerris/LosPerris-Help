@@ -60,6 +60,12 @@
       "wsLatency": "🔌 Latencia del WebSocket",
       "dbLatency": "🗄️ Latencia Base de Datos"
     },
+    "invite": {
+      "title": "🔗 Invitación del bot",
+      "desc": "Usa este enlace para añadir el bot a un servidor:\n[Invitar bot]({{url}})\n\n```{{url}}```",
+      "errWrongGuild": "❌ Este comando no está disponible en este servidor.",
+      "errNotOwner": "⛔ Solo el dueño del bot puede usar este comando."
+    },
     "greet": {
       "greetings": [
         "¡Hola! 👋",
@@ -215,6 +221,8 @@
       "errBanSelf": "No puedes banearte a ti mismo.",
       "errBanBot": "No puedo banearme a mí mismo.",
       "errHierarchy": "No puedo banear a este usuario porque tiene un rol superior o igual al mío.",
+      "dmTitle": "🔨 Has sido baneado",
+      "dmDesc": "Has sido baneado del servidor **{{guild}}**.\n\n**Motivo:** {{reason}}",
       "successTitle": "✅ Usuario baneado",
       "successDesc": "{{user}} ha sido baneado del servidor.",
       "reasonLabel": "Razón",
@@ -970,5 +978,46 @@
     "errInvalidImage": "❌ La URL de la imagen debe empezar con http://, https:// o ser una variable como {server_banner}",
     "errInvalidThumb": "❌ La URL de la miniatura debe empezar con http://, https:// o ser una variable como {server_icon}",
     "errInvalidFooterIcon": "❌ La URL del icono debe empezar con http://, https:// o ser una variable como {server_icon}"
+  },
+  "config": {
+    "panel": {
+      "title": "⚙️ Panel de configuración",
+      "desc": "Ajusta la moderación y el anti-spam de este servidor. Usa el menú para editar cada categoría.",
+      "catModeration": "🛡️ Moderación",
+      "catAntispam": "🚫 Anti-spam",
+      "catOverview": "📋 Resumen",
+      "footer": "Los cambios se guardan al instante",
+      "editHint": "Pulsa un botón para activar/desactivar o cambiar un número",
+      "selectPlaceholder": "Elige una categoría para configurar",
+      "modalLabel": "Nuevo valor",
+      "unitSeconds": "segundos",
+      "unitMinutes": "minutos",
+      "back": "Volver",
+      "errNoPerm": "⛔ Solo los administradores pueden usar este panel."
+    },
+    "settings": {
+      "warn_public": "Advertencias públicas",
+      "warn_dm": "DM al advertir",
+      "warn_auto_ban": "Auto-ban por advertencias",
+      "warn_auto_ban_threshold": "Umbral de auto-ban",
+      "ban_public": "Baneos públicos",
+      "ban_dm": "DM al banear",
+      "kick_public": "Expulsiones públicas",
+      "kick_dm": "DM al expulsar",
+      "timeout_public": "Timeouts públicos",
+      "timeout_dm": "DM al aislar",
+      "mod_public_default": "Público por defecto (mod)",
+      "antispam_enabled": "Anti-spam activado",
+      "antispam_msg_limit": "Límite de mensajes",
+      "antispam_window_ms": "Ventana de tiempo",
+      "antispam_warn_threshold": "Avisos antes del mute",
+      "antispam_mute_duration_ms": "Duración del mute"
+    },
+    "updatedTitle": "✅ Configuración actualizada",
+    "updated": "✅ **{{key}}** → `{{value}}`",
+    "errNoChanges": "ℹ️ No indicaste ninguna opción para cambiar.",
+    "errUnknownKey": "❌ Opción de configuración desconocida.",
+    "errInvalidNumber": "❌ Debes introducir un número válido.",
+    "errOutOfRange": "❌ El valor debe estar entre **{{min}}** y **{{max}}**."
   }
 }

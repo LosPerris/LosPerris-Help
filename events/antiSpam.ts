@@ -1,40 +1,47 @@
 import { Client, Message, EmbedBuilder, TextChannel } from 'discord.js';
-import config from '../config/config';
 import db from '../config/database';
 import { t } from '../utils/i18n';
+import { getAntiSpamSettings } from '../utils/guildSettings';
 
 const messageTracker = new Map<string, number[]>();
 const spamWarns = new Map<string, number>();
 
+function trackerKey(guildId: string, userId: string) {
+    return `${guildId}:${userId}`;
+}
+
 export async function handleAntiSpam(client: Client, message: Message) {
     if (message.author.bot || !message.guild) return;
-    
-    if (!config.ANTISPAM_ENABLED) return;
 
     const userId = message.author.id;
     const guildId = message.guild.id;
+    const settings = await getAntiSpamSettings(guildId);
+
+    if (!settings.antispam_enabled) return;
+
     const now = Date.now();
+    const key = trackerKey(guildId, userId);
 
-    let timestamps = messageTracker.get(userId) || [];
-    
-    timestamps = timestamps.filter(ts => now - ts < config.ANTISPAM_WINDOW_MS);
+    let timestamps = messageTracker.get(key) || [];
+
+    timestamps = timestamps.filter(ts => now - ts < settings.antispam_window_ms);
     timestamps.push(now);
-    messageTracker.set(userId, timestamps);
+    messageTracker.set(key, timestamps);
 
-    if (timestamps.length > config.ANTISPAM_MSG_LIMIT) {
-        let warns = spamWarns.get(userId) || 0;
+    if (timestamps.length > settings.antispam_msg_limit) {
+        let warns = spamWarns.get(key) || 0;
         warns++;
-        spamWarns.set(userId, warns);
+        spamWarns.set(key, warns);
 
         const member = message.guild.members.cache.get(userId);
-        
+
         const warnEmbed = new EmbedBuilder()
             .setDescription(await t(guildId, 'antispam.warn', {
                 user: message.author.toString(),
                 count: timestamps.length,
-                seconds: config.ANTISPAM_WINDOW_MS / 1000,
+                seconds: settings.antispam_window_ms / 1000,
                 current: warns,
-                threshold: config.ANTISPAM_WARN_THRESHOLD
+                threshold: settings.antispam_warn_threshold
             }))
             .setColor(0xFFA500);
 
@@ -48,20 +55,20 @@ export async function handleAntiSpam(client: Client, message: Message) {
             console.error('Error enviando warn de spam:', e);
         }
 
-        if (warns >= config.ANTISPAM_WARN_THRESHOLD) {
-            spamWarns.delete(userId);
+        if (warns >= settings.antispam_warn_threshold) {
+            spamWarns.delete(key);
 
             if (member && member.moderatable) {
                 try {
-                    await member.timeout(config.ANTISPAM_MUTE_DURATION, await t(guildId, 'antispam.muteReason'));
-                    
+                    await member.timeout(settings.antispam_mute_duration_ms, await t(guildId, 'antispam.muteReason'));
+
                     const muteEmbed = new EmbedBuilder()
                         .setDescription(await t(guildId, 'antispam.muted', {
                             user: message.author.toString(),
-                            minutes: config.ANTISPAM_MUTE_DURATION / 60000
+                            minutes: settings.antispam_mute_duration_ms / 60000
                         }))
                         .setColor(0xFF0000);
-                    
+
                     if (message.channel.isTextBased()) {
                         await (message.channel as TextChannel).send({ embeds: [muteEmbed] });
                     }
@@ -76,7 +83,7 @@ export async function handleAntiSpam(client: Client, message: Message) {
                                 .addFields(
                                     { name: await t(guildId, 'common.logUser'), value: `${message.author.tag} (<@${userId}>)`, inline: true },
                                     { name: await t(guildId, 'antispam.logChannel'), value: `${message.channel}`, inline: true },
-                                    { name: await t(guildId, 'antispam.logDuration'), value: await t(guildId, 'antispam.logDurationValue', { minutes: config.ANTISPAM_MUTE_DURATION / 60000 }), inline: true }
+                                    { name: await t(guildId, 'antispam.logDuration'), value: await t(guildId, 'antispam.logDurationValue', { minutes: settings.antispam_mute_duration_ms / 60000 }), inline: true }
                                 )
                                 .setTimestamp();
                             await logChannel.send({ embeds: [logEmbed] });
@@ -89,22 +96,26 @@ export async function handleAntiSpam(client: Client, message: Message) {
         }
 
         setTimeout(() => {
-            const current = messageTracker.get(userId);
+            const current = messageTracker.get(key);
             if (current) {
-                const filtered = current.filter(ts => now - ts < config.ANTISPAM_WINDOW_MS);
+                const filtered = current.filter(ts => now - ts < settings.antispam_window_ms);
                 if (filtered.length === 0) {
-                    messageTracker.delete(userId);
+                    messageTracker.delete(key);
                 } else {
-                    messageTracker.set(userId, filtered);
+                    messageTracker.set(key, filtered);
                 }
             }
-        }, config.ANTISPAM_WINDOW_MS * 2);
+        }, settings.antispam_window_ms * 2);
     }
 }
 
 export function clearUserFromTracker(userId: string) {
-    messageTracker.delete(userId);
-    spamWarns.delete(userId);
+    for (const key of messageTracker.keys()) {
+        if (key.endsWith(`:${userId}`)) {
+            messageTracker.delete(key);
+            spamWarns.delete(key);
+        }
+    }
 }
 
 export function clearAllSpamData() {
