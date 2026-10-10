@@ -16,6 +16,7 @@ export default {
                 slashSubDesc(slashSubName(subcommand.setName('add'), 'warn', 'add'), 'warn', 'add')
                 .addUserOption(option => slashSubOpt(option.setName('usuario').setRequired(true), 'warn', 'add', 'usuario'))
                 .addStringOption(option => slashSubOpt(option.setName('motivo').setRequired(false), 'warn', 'add', 'motivo'))
+                .addAttachmentOption(option => slashSubOpt(option.setName('imagen').setRequired(false), 'warn', 'add', 'imagen'))
             )
             .addSubcommand(subcommand =>
                 slashSubDesc(slashSubName(subcommand.setName('remove'), 'warn', 'remove'), 'warn', 'remove')

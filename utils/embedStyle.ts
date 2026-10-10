@@ -45,6 +45,7 @@ type SendOpts = {
     asEmbed: boolean;
     thumbnail: boolean;
     thumbnailUrl?: string | null;
+    imageUrl?: string | null;
     title?: string;
     description: string;
     color: number;
@@ -91,6 +92,7 @@ export async function sendStyledAnnouncement(channel: any, opts: SendOpts): Prom
     }
     if (opts.timestamp) embed.setTimestamp();
     withOptionalThumbnail(embed, opts.thumbnailUrl, opts.thumbnail);
+    if (opts.imageUrl) embed.setImage(opts.imageUrl);
 
     return channel.send({ embeds: [embed] });
 }

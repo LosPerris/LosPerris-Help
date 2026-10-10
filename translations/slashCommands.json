@@ -788,6 +788,16 @@
               "en": "Reason for this action (optional)"
             },
             "$label": "motivo"
+          },
+          "imagen": {
+            "description": {
+              "es": "Imagen de este aviso. No se guarda.",
+              "en": "Image for this warning. It is not stored."
+            },
+            "label": {
+              "es": "imagen",
+              "en": "image"
+            }
           }
         },
         "label": {

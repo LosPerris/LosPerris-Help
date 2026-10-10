@@ -15,6 +15,17 @@ import {
 import { sendStyledAnnouncement, getMessageStyle } from '../../utils/embedStyle';
 import { sendStyledToTarget } from '../../utils/modPublic';
 
+function isImageAttachment(file: { contentType?: string | null; name?: string | null } | null) {
+    if (!file) return false;
+    if (file.contentType?.startsWith('image/')) return true;
+    return /\.(png|jpe?g|gif|webp)$/i.test(file.name || '');
+}
+
+function imageUrlFromAttachment(file: { url?: string; contentType?: string | null; name?: string | null } | null) {
+    if (!file?.url || !isImageAttachment(file)) return null;
+    return file.url;
+}
+
 /** Discord packs 3 inline fields per row; blank spacer forces a clean 2×2 grid. */
 const INLINE_SPACER = { name: '\u200b', value: '\u200b', inline: true as const };
 
@@ -43,12 +54,14 @@ export default {
         let motivo;
         let author;
         let guild;
+        let imageUrl: string | null = null;
 
         if (interactionOrMessage.isChatInputCommand?.()) {
             usuario = interactionOrMessage.options.getMember('usuario');
             motivo = interactionOrMessage.options.getString('motivo') || await t(guildId, 'commands.warn.noReason');
             author = interactionOrMessage.user;
             guild = interactionOrMessage.guild;
+            imageUrl = imageUrlFromAttachment(interactionOrMessage.options.getAttachment('imagen'));
         } else {
             const message = interactionOrMessage;
             const prefixArgs = args[0];
@@ -59,6 +72,8 @@ export default {
             motivo = prefixArgs.slice(1).join(' ') || await t(guildId, 'commands.warn.noReason');
             author = message.author;
             guild = message.guild;
+            const attached = message.attachments?.find((a: { url?: string; contentType?: string; name?: string }) => isImageAttachment(a));
+            imageUrl = attached?.url || null;
         }
 
         if (usuario.id === author.id) {
@@ -116,6 +131,7 @@ export default {
                         footer: warnFooter,
                         footerText: style.footerText,
                         footerIcon: style.footerIcon,
+                        imageUrl,
                         timestamp: true,
                     });
                 } catch (e) {
