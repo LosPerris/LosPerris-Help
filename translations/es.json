@@ -192,7 +192,7 @@
       "dmSent": "Has recibido una advertencia",
       "autoBanned": "Has sido baneado por acumular",
       "warnings": "advertencias",
-      "noReason": "Sin motivo",
+      "noReason": "Sin especificar",
       "errNoUser": "Debes mencionar a un usuario para advertir.",
       "errWarnSelf": "No puedes advertirte a ti mismo.",
       "issuedTitle": "⚠️ Advertencia oficial",
