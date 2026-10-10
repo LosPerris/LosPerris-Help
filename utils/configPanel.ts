@@ -10,6 +10,7 @@ import {
     TextInputBuilder,
     TextInputStyle,
 } from 'discord.js';
+import db from '../config/database';
 import { Colors } from './colors';
 import { t } from './i18n';
 import {
@@ -40,9 +41,21 @@ async function buildOverviewEmbed(guildId: string) {
     const modKeys = categoryKeys('moderation');
     const spamKeys = categoryKeys('antispam');
 
+    const warnChannelId = await db.getGuildConfig(guildId, 'warn_channel');
+    const warnChannelDisplay = warnChannelId ? `<#${warnChannelId}>` : '—';
+    const modChannelId = await db.getGuildConfig(guildId, 'mod_public_channel');
+    const modChannelDisplay = modChannelId ? `<#${modChannelId}>` : '—';
+
     const modLines = await Promise.all(modKeys.map(async (k) =>
         `• **${await t(guildId, `config.settings.${k}`)}:** ${formatSettingDisplay(k, settings[k])}`
     ));
+    modLines.splice(1, 0, `• **${await t(guildId, 'config.settings.warn_channel')}:** ${warnChannelDisplay}`);
+    const banPublicLabel = await t(guildId, 'config.settings.ban_public');
+    const banIdx = modLines.findIndex((l) => l.includes(banPublicLabel));
+    modLines.splice(banIdx >= 0 ? banIdx : modLines.length, 0,
+        `• **${await t(guildId, 'config.settings.mod_public_channel')}:** ${modChannelDisplay}`
+    );
+
     const spamLines = await Promise.all(spamKeys.map(async (k) =>
         `• **${await t(guildId, `config.settings.${k}`)}:** ${formatSettingDisplay(k, settings[k])}`
     ));
@@ -64,6 +77,19 @@ async function buildCategoryEmbed(guildId: string, category: PanelCategory) {
     const lines = await Promise.all(keys.map(async (k) =>
         `• **${await t(guildId, `config.settings.${k}`)}:** ${formatSettingDisplay(k, settings[k])}`
     ));
+
+    if (category === 'moderation') {
+        const warnChannelId = await db.getGuildConfig(guildId, 'warn_channel');
+        const warnChannelDisplay = warnChannelId ? `<#${warnChannelId}>` : '—';
+        const modChannelId = await db.getGuildConfig(guildId, 'mod_public_channel');
+        const modChannelDisplay = modChannelId ? `<#${modChannelId}>` : '—';
+        lines.splice(1, 0, `• **${await t(guildId, 'config.settings.warn_channel')}:** ${warnChannelDisplay}`);
+        const banPublicLabel = await t(guildId, 'config.settings.ban_public');
+        const banIdx = lines.findIndex((l) => l.includes(banPublicLabel));
+        lines.splice(banIdx >= 0 ? banIdx : lines.length, 0,
+            `• **${await t(guildId, 'config.settings.mod_public_channel')}:** ${modChannelDisplay}`
+        );
+    }
 
     const catTitle = category === 'moderation'
         ? await t(guildId, 'config.panel.catModeration')

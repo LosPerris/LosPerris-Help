@@ -5,6 +5,7 @@ import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
 import { getModerationSettings } from '../../utils/guildSettings';
+import { sendPublicModEmbed } from '../../utils/modPublic';
 
 export default {
     _data: null,
@@ -66,6 +67,7 @@ export default {
 
         try {
             const modSettings = await getModerationSettings(guild.id);
+            const isSlash = interactionOrMessage.isChatInputCommand?.();
 
             if (modSettings.ban_dm) {
                 try {
@@ -87,17 +89,37 @@ export default {
                 .setDescription(await t(guildId, 'commands.ban.successDesc', { user: usuario.toString() }))
                 .setThumbnail(usuario.displayAvatarURL())
                 .addFields(
-                    { name: await t(guildId, 'commands.ban.reasonLabel'), value: razon, inline: false },
-                    { name: await t(guildId, 'commands.ban.idLabel'), value: usuario.id, inline: false }
+                    { name: await t(guildId, 'common.logUser'), value: `${usuario.tag}\n\`${usuario.id}\``, inline: true },
+                    { name: await t(guildId, 'common.logModerator'), value: `${author.tag}\n<@${author.id}>`, inline: true },
+                    { name: await t(guildId, 'common.logReason'), value: razon, inline: false }
                 )
+                .setFooter({ text: await t(guildId, 'commands.kick.moderatorFooter', { mod: author.tag }), iconURL: author.displayAvatarURL() })
+                .setTimestamp()
+                .setColor(Colors.ERROR);
+
+            const confirmEmbed = new EmbedBuilder()
+                .setDescription(await t(guildId, 'commands.ban.confirmDesc', { user: usuario.toString(), reason: razon }))
                 .setColor(Colors.SUCCESS);
 
-            if (interactionOrMessage.isChatInputCommand?.()) {
-                const replyOpts: any = { embeds: [embed] };
-                if (!modSettings.ban_public) replyOpts.flags = MessageFlags.Ephemeral;
-                await interactionOrMessage.reply(replyOpts);
+            if (modSettings.ban_public) {
+                const sent = await sendPublicModEmbed(guild, interactionOrMessage.channel, embed);
+                if (isSlash) {
+                    const channelMention = sent?.channel?.toString?.() || interactionOrMessage.channel?.toString?.() || '';
+                    await interactionOrMessage.reply({
+                        embeds: [confirmEmbed.setDescription(await t(guildId, 'commands.ban.confirmPublicDesc', {
+                            user: usuario.toString(),
+                            reason: razon,
+                            channel: channelMention
+                        }))],
+                        flags: MessageFlags.Ephemeral
+                    });
+                } else {
+                    await interactionOrMessage.reply({ embeds: [confirmEmbed] });
+                }
+            } else if (isSlash) {
+                await interactionOrMessage.reply({ embeds: [confirmEmbed], flags: MessageFlags.Ephemeral });
             } else {
-                interactionOrMessage.reply({ embeds: [embed] });
+                await interactionOrMessage.reply({ embeds: [confirmEmbed] });
             }
 
             const logEmbed = new EmbedBuilder()

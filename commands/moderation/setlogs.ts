@@ -19,7 +19,9 @@ export default {
         const channel = interaction.options.getChannel('canal');
 
         try {
+            // Event logs + mod-action logs (sendModLog) usan el mismo canal por defecto
             await db.setGuildConfig(interaction.guildId, 'logs_channel', channel.id);
+            await db.setGuildConfig(interaction.guildId, 'modlogs_channel', channel.id);
 
             const embed = new EmbedBuilder()
                 .setTitle(await t(guildId, 'commands.setlogs.successTitle'))

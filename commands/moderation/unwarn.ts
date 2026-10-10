@@ -1,9 +1,11 @@
-import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags  } from 'discord.js';
+import { EmbedBuilder, MessageFlags } from 'discord.js';
 import db from '../../config/database';
+import { sendModLog } from '../../utils/logger';
 import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
-import { slashDesc, slashOpt } from '../../utils/slashI18n';
+import { getModerationSettings } from '../../utils/guildSettings';
+import { sendPublicModEmbed } from '../../utils/modPublic';
 
 export default {
     _data: null,
@@ -16,11 +18,13 @@ export default {
         let usuario;
         let cantidad;
         let guild;
+        let author;
 
         if (interactionOrMessage.isChatInputCommand?.()) {
             usuario = interactionOrMessage.options.getMember('usuario');
             cantidad = interactionOrMessage.options.getInteger('cantidad') || 1;
             guild = interactionOrMessage.guild;
+            author = interactionOrMessage.user;
         } else {
             const message = interactionOrMessage;
             const prefixArgs = args[0];
@@ -30,9 +34,12 @@ export default {
             }
             cantidad = parseInt(prefixArgs[1]) || 1;
             guild = message.guild;
+            author = message.author;
         }
 
         try {
+            const modSettings = await getModerationSettings(guild.id);
+            const isSlash = interactionOrMessage.isChatInputCommand?.();
             const warnings = await db.getWarnings(usuario.id, guild.id);
 
             if (warnings.length === 0) {
@@ -40,7 +47,7 @@ export default {
                     .setTitle(await t(guildId, 'commands.unwarn.noWarningsTitle'))
                     .setDescription(await t(guildId, 'commands.unwarn.noWarningsDesc', { user: usuario.toString() }))
                     .setColor(Colors.SUCCESS);
-                return interactionOrMessage.isChatInputCommand?.()
+                return isSlash
                     ? interactionOrMessage.reply({ embeds: [embed], flags: MessageFlags.Ephemeral })
                     : interactionOrMessage.reply({ embeds: [embed] });
             }
@@ -50,29 +57,69 @@ export default {
                 await db.removeWarning(warnings[i].id);
             }
 
+            const remaining = warnings.length - toRemove;
+
             const embed = new EmbedBuilder()
                 .setTitle(await t(guildId, 'commands.unwarn.successTitle'))
                 .setDescription(await t(guildId, 'commands.unwarn.successDesc', { count: toRemove, user: usuario.toString() }))
                 .setThumbnail(usuario.displayAvatarURL())
+                .addFields(
+                    { name: await t(guildId, 'common.logUser'), value: `${usuario.user.tag}\n\`${usuario.id}\``, inline: true },
+                    { name: await t(guildId, 'common.logModerator'), value: `${author.tag}\n<@${author.id}>`, inline: true },
+                    { name: await t(guildId, 'commands.unwarn.remainingLabel'), value: `\`${remaining}\``, inline: true }
+                )
+                .setTimestamp()
                 .setColor(Colors.SUCCESS);
 
-            if (interactionOrMessage.isChatInputCommand?.()) {
-                await interactionOrMessage.reply({ embeds: [embed], flags: MessageFlags.Ephemeral });
+            const confirmEmbed = new EmbedBuilder()
+                .setDescription(await t(guildId, 'commands.unwarn.confirmDesc', { count: toRemove, user: usuario.toString() }))
+                .setColor(Colors.SUCCESS);
+
+            if (modSettings.unwarn_public) {
+                const sent = await sendPublicModEmbed(guild, interactionOrMessage.channel, embed);
+                if (isSlash) {
+                    const channelMention = sent?.channel?.toString?.() || interactionOrMessage.channel?.toString?.() || '';
+                    await interactionOrMessage.reply({
+                        embeds: [confirmEmbed.setDescription(await t(guildId, 'commands.unwarn.confirmPublicDesc', {
+                            count: toRemove,
+                            user: usuario.toString(),
+                            channel: channelMention
+                        }))],
+                        flags: MessageFlags.Ephemeral
+                    });
+                } else {
+                    await interactionOrMessage.reply({ embeds: [confirmEmbed] });
+                }
+            } else if (isSlash) {
+                await interactionOrMessage.reply({ embeds: [confirmEmbed], flags: MessageFlags.Ephemeral });
             } else {
-                interactionOrMessage.reply({ embeds: [embed] });
+                await interactionOrMessage.reply({ embeds: [confirmEmbed] });
             }
 
-            try {
-                const embedDM = new EmbedBuilder()
-                    .setTitle(await t(guildId, 'commands.unwarn.dmTitle'))
-                    .setDescription(await t(guildId, 'commands.unwarn.dmDesc', { count: toRemove, guild: guild.name }))
-                    .setThumbnail(guild.iconURL())
-                    .setColor(Colors.SUCCESS);
+            if (modSettings.unwarn_dm) {
+                try {
+                    const embedDM = new EmbedBuilder()
+                        .setTitle(await t(guildId, 'commands.unwarn.dmTitle'))
+                        .setDescription(await t(guildId, 'commands.unwarn.dmDesc', { count: toRemove, guild: guild.name }))
+                        .setThumbnail(guild.iconURL())
+                        .setColor(Colors.SUCCESS);
 
-                await usuario.send({ embeds: [embedDM] });
-            } catch (e) {
-                console.error('Error sending unwarn DM:', e);
+                    await usuario.send({ embeds: [embedDM] });
+                } catch (e) {
+                    console.error('Error sending unwarn DM:', e);
+                }
             }
+
+            const logEmbed = new EmbedBuilder()
+                .setTitle(await t(guildId, 'commands.unwarn.logTitle'))
+                .setColor(Colors.MODERATION)
+                .addFields(
+                    { name: await t(guildId, 'common.logUser'), value: `${usuario.user.tag} (<@${usuario.id}>)`, inline: true },
+                    { name: await t(guildId, 'common.logModerator'), value: `${author.tag} (<@${author.id}>)`, inline: true },
+                    { name: await t(guildId, 'commands.unwarn.removedLabel'), value: toRemove.toString(), inline: true }
+                )
+                .setTimestamp();
+            await sendModLog(interactionOrMessage.client, guild.id, logEmbed);
 
         } catch (error: any) {
             console.error('Error removing warnings:', error);

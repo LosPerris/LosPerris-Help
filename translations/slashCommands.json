@@ -953,18 +953,28 @@
       },
       "warn": {
         "description": {
-          "es": "⚠️ Configura advertencias (público, DM, auto-ban)",
-          "en": "⚠️ Configure warnings (public, DM, auto-ban)"
+          "es": "⚠️ Configura advertencias (público, canal, DM, auto-ban)",
+          "en": "⚠️ Configure warnings (public, channel, DM, auto-ban)"
         },
         "options": {
           "publico": {
             "description": {
-              "es": "Mostrar la advertencia en el canal (público)",
-              "en": "Show the warning in the channel (public)"
+              "es": "Publicar la advertencia en un embed (canal configurado o actual)",
+              "en": "Post the warning as a public embed (configured or current channel)"
             },
             "label": {
               "es": "publico",
               "en": "public"
+            }
+          },
+          "canal": {
+            "description": {
+              "es": "Canal donde se publican las advertencias públicas",
+              "en": "Channel where public warnings are posted"
+            },
+            "label": {
+              "es": "canal",
+              "en": "channel"
             }
           },
           "dm": {
@@ -1005,14 +1015,24 @@
       },
       "mod": {
         "description": {
-          "es": "🛡️ Configura ban, kick y timeout (público / DM)",
-          "en": "🛡️ Configure ban, kick and timeout (public / DM)"
+          "es": "🛡️ Configura ban, kick, timeout, unwarn y unban",
+          "en": "🛡️ Configure ban, kick, timeout, unwarn and unban"
         },
         "options": {
+          "canal": {
+            "description": {
+              "es": "Canal para anuncios públicos de moderación",
+              "en": "Channel for public moderation announcements"
+            },
+            "label": {
+              "es": "canal",
+              "en": "channel"
+            }
+          },
           "ban_publico": {
             "description": {
-              "es": "Mostrar baneos en público",
-              "en": "Show bans publicly"
+              "es": "Publicar baneos en embed (canal configurado o actual)",
+              "en": "Post bans as a public embed (configured or current channel)"
             },
             "label": {
               "es": "ban_publico",
@@ -1031,8 +1051,8 @@
           },
           "kick_publico": {
             "description": {
-              "es": "Mostrar expulsiones en público",
-              "en": "Show kicks publicly"
+              "es": "Publicar kicks en embed",
+              "en": "Post kicks as a public embed"
             },
             "label": {
               "es": "kick_publico",
@@ -1051,8 +1071,8 @@
           },
           "timeout_publico": {
             "description": {
-              "es": "Anunciar timeouts en el canal",
-              "en": "Announce timeouts in the channel"
+              "es": "Publicar timeouts en embed",
+              "en": "Post timeouts as a public embed"
             },
             "label": {
               "es": "timeout_publico",
@@ -1067,6 +1087,36 @@
             "label": {
               "es": "timeout_dm",
               "en": "timeout_dm"
+            }
+          },
+          "unwarn_publico": {
+            "description": {
+              "es": "Publicar unwarns en embed",
+              "en": "Post unwarns as a public embed"
+            },
+            "label": {
+              "es": "unwarn_publico",
+              "en": "unwarn_public"
+            }
+          },
+          "unwarn_dm": {
+            "description": {
+              "es": "Enviar DM al quitar advertencias",
+              "en": "Send DM when removing warnings"
+            },
+            "label": {
+              "es": "unwarn_dm",
+              "en": "unwarn_dm"
+            }
+          },
+          "unban_publico": {
+            "description": {
+              "es": "Publicar unbans en embed",
+              "en": "Post unbans as a public embed"
+            },
+            "label": {
+              "es": "unban_publico",
+              "en": "unban_public"
             }
           }
         },

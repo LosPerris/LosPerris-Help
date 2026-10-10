@@ -1,4 +1,5 @@
 import { EmbedBuilder, MessageFlags } from 'discord.js';
+import db from '../../config/database';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
 import {
@@ -73,6 +74,13 @@ export async function executeWarnConfig(interaction: any) {
     const changes: string[] = [];
 
     await applyOptionalBool(guildId, 'warn_public', interaction.options.getBoolean('publico'), changes);
+
+    const canal = interaction.options.getChannel('canal');
+    if (canal) {
+        await db.setGuildConfig(guildId, 'warn_channel', canal.id);
+        changes.push(`**${await t(guildId, 'config.settings.warn_channel')}:** ${canal.toString()}`);
+    }
+
     await applyOptionalBool(guildId, 'warn_dm', interaction.options.getBoolean('dm'), changes);
     await applyOptionalBool(guildId, 'warn_auto_ban', interaction.options.getBoolean('auto_ban'), changes);
 
@@ -84,12 +92,21 @@ export async function executeModConfig(interaction: any) {
     const guildId = interaction.guildId;
     const changes: string[] = [];
 
+    const canal = interaction.options.getChannel('canal');
+    if (canal) {
+        await db.setGuildConfig(guildId, 'mod_public_channel', canal.id);
+        changes.push(`**${await t(guildId, 'config.settings.mod_public_channel')}:** ${canal.toString()}`);
+    }
+
     await applyOptionalBool(guildId, 'ban_public', interaction.options.getBoolean('ban_publico'), changes);
     await applyOptionalBool(guildId, 'ban_dm', interaction.options.getBoolean('ban_dm'), changes);
     await applyOptionalBool(guildId, 'kick_public', interaction.options.getBoolean('kick_publico'), changes);
     await applyOptionalBool(guildId, 'kick_dm', interaction.options.getBoolean('kick_dm'), changes);
     await applyOptionalBool(guildId, 'timeout_public', interaction.options.getBoolean('timeout_publico'), changes);
     await applyOptionalBool(guildId, 'timeout_dm', interaction.options.getBoolean('timeout_dm'), changes);
+    await applyOptionalBool(guildId, 'unwarn_public', interaction.options.getBoolean('unwarn_publico'), changes);
+    await applyOptionalBool(guildId, 'unwarn_dm', interaction.options.getBoolean('unwarn_dm'), changes);
+    await applyOptionalBool(guildId, 'unban_public', interaction.options.getBoolean('unban_publico'), changes);
 
     return replyChanges(interaction, guildId, changes);
 }

@@ -23,6 +23,9 @@ export const SETTING_SCHEMA = {
     kick_dm: { type: 'boolean', default: true, category: 'moderation' },
     timeout_public: { type: 'boolean', default: true, category: 'moderation' },
     timeout_dm: { type: 'boolean', default: true, category: 'moderation' },
+    unwarn_public: { type: 'boolean', default: false, category: 'moderation' },
+    unwarn_dm: { type: 'boolean', default: true, category: 'moderation' },
+    unban_public: { type: 'boolean', default: false, category: 'moderation' },
     mod_public_default: { type: 'boolean', default: true, category: 'moderation' },
 
     antispam_enabled: { type: 'boolean', default: config.ANTISPAM_ENABLED, category: 'antispam' },
@@ -45,6 +48,9 @@ export type ModerationSettings = {
     kick_dm: boolean;
     timeout_public: boolean;
     timeout_dm: boolean;
+    unwarn_public: boolean;
+    unwarn_dm: boolean;
+    unban_public: boolean;
     mod_public_default: boolean;
 };
 
@@ -137,6 +143,9 @@ export async function getModerationSettings(guildId: string): Promise<Moderation
         kick_dm: await getGuildSetting(guildId, 'kick_dm') as boolean,
         timeout_public: await getGuildSetting(guildId, 'timeout_public') as boolean,
         timeout_dm: await getGuildSetting(guildId, 'timeout_dm') as boolean,
+        unwarn_public: await getGuildSetting(guildId, 'unwarn_public') as boolean,
+        unwarn_dm: await getGuildSetting(guildId, 'unwarn_dm') as boolean,
+        unban_public: await getGuildSetting(guildId, 'unban_public') as boolean,
         mod_public_default: await getGuildSetting(guildId, 'mod_public_default') as boolean,
     };
 }

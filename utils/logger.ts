@@ -8,7 +8,9 @@ const processingTimers = new Map<string, NodeJS.Timeout>();
 
 export const sendModLog = async (client: Client, guildId: string, embed: EmbedBuilder) => {
     try {
-        const logsChannelId = await db.getGuildConfig(guildId, 'modlogs_channel');
+        const logsChannelId =
+            (await db.getGuildConfig(guildId, 'modlogs_channel'))
+            || (await db.getGuildConfig(guildId, 'logs_channel'));
         if (!logsChannelId) return;
 
         // 1. Añadir el embed a la cola del servidor

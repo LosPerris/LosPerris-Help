@@ -1,10 +1,23 @@
-import { EmbedBuilder, MessageFlags } from 'discord.js';
+import { EmbedBuilder, MessageFlags, TextChannel } from 'discord.js';
 import db from '../../config/database';
 import { sendModLog } from '../../utils/logger';
 import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
 import { getModerationSettings } from '../../utils/guildSettings';
+
+async function resolvePublicWarnChannel(guild: any, fallbackChannel: any) {
+    const channelId = await db.getGuildConfig(guild.id, 'warn_channel');
+    if (!channelId) return fallbackChannel;
+
+    try {
+        const channel = await guild.channels.fetch(channelId).catch(() => null);
+        if (channel?.isTextBased?.()) return channel as TextChannel;
+    } catch {
+        // fall through
+    }
+    return fallbackChannel;
+}
 
 export default {
     _data: null,
@@ -50,20 +63,60 @@ export default {
             const warnings = await db.getWarnings(usuario.id, guild.id);
             const count = warnings.length;
             const threshold = modSettings.warn_auto_ban_threshold;
+            const isSlash = interactionOrMessage.isChatInputCommand?.();
 
             const embedPublico = new EmbedBuilder()
                 .setTitle(await t(guildId, 'commands.warn.issuedTitle'))
-                .setDescription(await t(guildId, 'commands.warn.issuedDesc', { user: usuario.toString(), reason: motivo, count }))
+                .setDescription(await t(guildId, 'commands.warn.issuedDesc', { user: usuario.toString() }))
                 .setThumbnail(usuario.displayAvatarURL())
+                .addFields(
+                    { name: await t(guildId, 'common.logUser'), value: `${usuario.user?.tag || usuario.tag}\n\`${usuario.id}\``, inline: true },
+                    { name: await t(guildId, 'common.logModerator'), value: `${author.tag}\n<@${author.id}>`, inline: true },
+                    { name: await t(guildId, 'commands.warn.totalWarningsLabel'), value: `\`${count}\``, inline: true },
+                    { name: await t(guildId, 'common.logReason'), value: motivo, inline: false }
+                )
                 .setFooter({ text: await t(guildId, 'commands.kick.moderatorFooter', { mod: author.tag }), iconURL: author.displayAvatarURL() })
+                .setTimestamp()
                 .setColor(Colors.WARNING);
 
-            if (interactionOrMessage.isChatInputCommand?.()) {
-                const replyOpts: any = { embeds: [embedPublico] };
-                if (!modSettings.warn_public) replyOpts.flags = MessageFlags.Ephemeral;
-                await interactionOrMessage.reply(replyOpts);
+            const confirmEmbed = new EmbedBuilder()
+                .setDescription(await t(guildId, 'commands.warn.confirmDesc', {
+                    user: usuario.toString(),
+                    reason: motivo,
+                    count
+                }))
+                .setColor(Colors.SUCCESS);
+
+            if (modSettings.warn_public) {
+                const sourceChannel = interactionOrMessage.channel;
+                const publicChannel = await resolvePublicWarnChannel(guild, sourceChannel);
+
+                try {
+                    await publicChannel.send({ embeds: [embedPublico] });
+                } catch (e) {
+                    console.error('Error enviando warn público:', e);
+                }
+
+                if (isSlash) {
+                    const channelMention = publicChannel?.toString?.() || sourceChannel?.toString?.() || '';
+                    await interactionOrMessage.reply({
+                        embeds: [
+                            confirmEmbed.setDescription(await t(guildId, 'commands.warn.confirmPublicDesc', {
+                                user: usuario.toString(),
+                                reason: motivo,
+                                count,
+                                channel: channelMention
+                            }))
+                        ],
+                        flags: MessageFlags.Ephemeral
+                    });
+                } else {
+                    await interactionOrMessage.reply({ embeds: [confirmEmbed] });
+                }
+            } else if (isSlash) {
+                await interactionOrMessage.reply({ embeds: [confirmEmbed], flags: MessageFlags.Ephemeral });
             } else {
-                interactionOrMessage.reply({ embeds: [embedPublico] });
+                await interactionOrMessage.reply({ embeds: [confirmEmbed] });
             }
 
             if (modSettings.warn_dm) {
@@ -86,16 +139,18 @@ export default {
             }
 
             if (modSettings.warn_auto_ban && count >= threshold) {
-                const embedBan = new EmbedBuilder()
-                    .setTitle(await t(guildId, 'commands.warn.autoBanDmTitle'))
-                    .setDescription(await t(guildId, 'commands.warn.autoBanDmDesc', { guild: guild.name, threshold }))
-                    .setThumbnail(guild.iconURL())
-                    .setColor(Colors.ERROR);
+                if (modSettings.ban_dm) {
+                    const embedBan = new EmbedBuilder()
+                        .setTitle(await t(guildId, 'commands.warn.autoBanDmTitle'))
+                        .setDescription(await t(guildId, 'commands.warn.autoBanDmDesc', { guild: guild.name, threshold }))
+                        .setThumbnail(guild.iconURL())
+                        .setColor(Colors.ERROR);
 
-                try {
-                    await usuario.send({ embeds: [embedBan] });
-                } catch (error) {
-                    console.error('Error enviando DM de ban:', error);
+                    try {
+                        await usuario.send({ embeds: [embedBan] });
+                    } catch (error) {
+                        console.error('Error enviando DM de ban:', error);
+                    }
                 }
 
                 await guild.members.ban(usuario, { reason: await t(guildId, 'commands.warn.autoBanReason', { threshold }) });
@@ -104,10 +159,19 @@ export default {
                     .setDescription(await t(guildId, 'commands.warn.autoBanPublic', { user: usuario.toString(), threshold }))
                     .setColor(Colors.ERROR);
 
-                if (interactionOrMessage.isChatInputCommand?.()) {
-                    await interactionOrMessage.followUp({ embeds: [banEmbed] });
+                if (modSettings.warn_public) {
+                    const publicChannel = await resolvePublicWarnChannel(guild, interactionOrMessage.channel);
+                    try {
+                        await publicChannel.send({ embeds: [banEmbed] });
+                    } catch (e) {
+                        console.error('Error enviando auto-ban público:', e);
+                    }
+                }
+
+                if (isSlash) {
+                    await interactionOrMessage.followUp({ embeds: [banEmbed], flags: MessageFlags.Ephemeral });
                 } else {
-                    interactionOrMessage.channel.send({ embeds: [banEmbed] });
+                    await interactionOrMessage.channel.send({ embeds: [banEmbed] });
                 }
             }
 

@@ -1,9 +1,11 @@
-import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags  } from 'discord.js';
+import { EmbedBuilder, MessageFlags } from 'discord.js';
 import db from '../../config/database';
+import { sendModLog } from '../../utils/logger';
 import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
-import { slashDesc, slashOpt } from '../../utils/slashI18n';
+import { getModerationSettings } from '../../utils/guildSettings';
+import { sendPublicModEmbed } from '../../utils/modPublic';
 
 export default {
     category: '🛡️ Moderación',
@@ -45,23 +47,56 @@ export default {
         await interaction.deferReply({ flags: MessageFlags.Ephemeral });
 
         try {
+            const modSettings = await getModerationSettings(interaction.guildId);
             await interaction.guild.members.unban(userId, razon);
             await db.addModAction('unban', interaction.guildId, userId, interaction.user.id, razon);
-            
-            const successEmbed = new EmbedBuilder()
+
+            const embed = new EmbedBuilder()
                 .setTitle(await t(guildId, 'commands.unban.successTitle'))
                 .setDescription(await t(guildId, 'commands.unban.successDesc', { userId }))
-                .addFields({ name: await t(guildId, 'commands.unban.reasonLabel'), value: razon, inline: false })
+                .addFields(
+                    { name: await t(guildId, 'common.logUser'), value: `\`${userId}\``, inline: true },
+                    { name: await t(guildId, 'common.logModerator'), value: `${interaction.user.tag}\n<@${interaction.user.id}>`, inline: true },
+                    { name: await t(guildId, 'common.logReason'), value: razon, inline: false }
+                )
+                .setTimestamp()
                 .setColor(Colors.SUCCESS);
-            
-            await interaction.editReply({ embeds: [successEmbed] });
+
+            const confirmEmbed = new EmbedBuilder()
+                .setDescription(await t(guildId, 'commands.unban.confirmDesc', { userId, reason: razon }))
+                .setColor(Colors.SUCCESS);
+
+            if (modSettings.unban_public) {
+                const sent = await sendPublicModEmbed(interaction.guild, interaction.channel, embed);
+                const channelMention = sent?.channel?.toString?.() || interaction.channel?.toString?.() || '';
+                await interaction.editReply({
+                    embeds: [confirmEmbed.setDescription(await t(guildId, 'commands.unban.confirmPublicDesc', {
+                        userId,
+                        reason: razon,
+                        channel: channelMention
+                    }))]
+                });
+            } else {
+                await interaction.editReply({ embeds: [confirmEmbed] });
+            }
+
+            const logEmbed = new EmbedBuilder()
+                .setTitle(await t(guildId, 'commands.unban.logTitle'))
+                .setColor(Colors.MODERATION)
+                .addFields(
+                    { name: await t(guildId, 'common.logUser'), value: `\`${userId}\``, inline: true },
+                    { name: await t(guildId, 'common.logModerator'), value: `${interaction.user.tag} (<@${interaction.user.id}>)`, inline: true },
+                    { name: await t(guildId, 'common.logReason'), value: razon, inline: false }
+                )
+                .setTimestamp();
+            await sendModLog(client || interaction.client, interaction.guildId, logEmbed);
 
         } catch (error: any) {
             console.error('Error in unban command:', error);
             const errorEmbed = new EmbedBuilder()
                 .setDescription(await t(guildId, 'commands.unban.errGeneric'))
                 .setColor(Colors.ERROR);
-            
+
             await interaction.editReply({ embeds: [errorEmbed], content: null });
         }
     }

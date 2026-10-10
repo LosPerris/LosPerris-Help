@@ -1,5 +1,5 @@
 // @ts-nocheck
-import { SlashCommandBuilder, PermissionFlagsBits } from 'discord.js';
+import { SlashCommandBuilder, PermissionFlagsBits, ChannelType } from 'discord.js';
 import { slashDesc, slashSubName, slashSubDesc, slashSubOpt } from '../../utils/slashI18n';
 import logsLogic from './setlogs';
 import confessionsLogic from './setconfessions';
@@ -29,6 +29,15 @@ export default {
             .addSubcommand(subcommand =>
                 slashSubDesc(slashSubName(subcommand.setName('warn'), 'config', 'warn'), 'config', 'warn')
                     .addBooleanOption(option => slashSubOpt(option.setName('publico').setRequired(false), 'config', 'warn', 'publico'))
+                    .addChannelOption(option =>
+                        slashSubOpt(
+                            option
+                                .setName('canal')
+                                .setRequired(false)
+                                .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement),
+                            'config', 'warn', 'canal'
+                        )
+                    )
                     .addBooleanOption(option => slashSubOpt(option.setName('dm').setRequired(false), 'config', 'warn', 'dm'))
                     .addBooleanOption(option => slashSubOpt(option.setName('auto_ban').setRequired(false), 'config', 'warn', 'auto_ban'))
                     .addIntegerOption(option =>
@@ -40,12 +49,24 @@ export default {
             )
             .addSubcommand(subcommand =>
                 slashSubDesc(slashSubName(subcommand.setName('mod'), 'config', 'mod'), 'config', 'mod')
+                    .addChannelOption(option =>
+                        slashSubOpt(
+                            option
+                                .setName('canal')
+                                .setRequired(false)
+                                .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement),
+                            'config', 'mod', 'canal'
+                        )
+                    )
                     .addBooleanOption(option => slashSubOpt(option.setName('ban_publico').setRequired(false), 'config', 'mod', 'ban_publico'))
                     .addBooleanOption(option => slashSubOpt(option.setName('ban_dm').setRequired(false), 'config', 'mod', 'ban_dm'))
                     .addBooleanOption(option => slashSubOpt(option.setName('kick_publico').setRequired(false), 'config', 'mod', 'kick_publico'))
                     .addBooleanOption(option => slashSubOpt(option.setName('kick_dm').setRequired(false), 'config', 'mod', 'kick_dm'))
                     .addBooleanOption(option => slashSubOpt(option.setName('timeout_publico').setRequired(false), 'config', 'mod', 'timeout_publico'))
                     .addBooleanOption(option => slashSubOpt(option.setName('timeout_dm').setRequired(false), 'config', 'mod', 'timeout_dm'))
+                    .addBooleanOption(option => slashSubOpt(option.setName('unwarn_publico').setRequired(false), 'config', 'mod', 'unwarn_publico'))
+                    .addBooleanOption(option => slashSubOpt(option.setName('unwarn_dm').setRequired(false), 'config', 'mod', 'unwarn_dm'))
+                    .addBooleanOption(option => slashSubOpt(option.setName('unban_publico').setRequired(false), 'config', 'mod', 'unban_publico'))
             )
             .addSubcommand(subcommand =>
                 slashSubDesc(slashSubName(subcommand.setName('antispam'), 'config', 'antispam'), 'config', 'antispam')

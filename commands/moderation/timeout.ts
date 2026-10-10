@@ -1,4 +1,4 @@
-import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags  } from 'discord.js';
+import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags } from 'discord.js';
 import config from '../../config/config';
 import { sendModLog } from '../../utils/logger';
 import { Permissions } from '../../utils/permissions';
@@ -6,6 +6,7 @@ import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
 import { slashDesc, slashOpt } from '../../utils/slashI18n';
 import { getModerationSettings } from '../../utils/guildSettings';
+import { sendPublicModEmbed } from '../../utils/modPublic';
 
 function parseTime(input: any) {
     const regex = /^(\d+)(s|m|h|d)$/;
@@ -31,18 +32,17 @@ async function handleTimeout(
     guild: any,
     client: any,
     channel: any,
-    replyFn: (embed: EmbedBuilder) => Promise<any>,
-    broadcastFn?: (embed: EmbedBuilder) => Promise<any>
+    replyFn: (embed: EmbedBuilder, ephemeral?: boolean) => Promise<any>
 ) {
     const msDuration = parseTime(duracionInput);
     if (!msDuration) {
         const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.timeout.errInvalidDuration')).setColor(Colors.ERROR);
-        return replyFn(errorEmbed);
+        return replyFn(errorEmbed, true);
     }
 
     if (!usuario.moderatable) {
         const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.timeout.errNoPermission')).setColor(Colors.ERROR);
-        return replyFn(errorEmbed);
+        return replyFn(errorEmbed, true);
     }
 
     try {
@@ -51,9 +51,21 @@ async function handleTimeout(
 
         const embed = new EmbedBuilder()
             .setTitle(await t(guildId, 'commands.timeout.successTitle'))
-            .setDescription(await t(guildId, 'commands.timeout.successDesc', { user: usuario.user.tag, duration: duracionInput, reason: motivo }))
-            .setColor(Colors.WARNING)
-            .setFooter({ text: await t(guildId, 'commands.timeout.actionFooter', { mod: user.tag }) });
+            .setDescription(await t(guildId, 'commands.timeout.successDesc', {
+                user: usuario.toString(),
+                duration: duracionInput,
+                reason: motivo
+            }))
+            .setThumbnail(usuario.displayAvatarURL())
+            .addFields(
+                { name: await t(guildId, 'common.logUser'), value: `${usuario.user.tag}\n\`${usuario.id}\``, inline: true },
+                { name: await t(guildId, 'common.logModerator'), value: `${user.tag}\n<@${user.id}>`, inline: true },
+                { name: await t(guildId, 'commands.timeout.duration'), value: `\`${duracionInput}\``, inline: true },
+                { name: await t(guildId, 'common.logReason'), value: motivo, inline: false }
+            )
+            .setFooter({ text: await t(guildId, 'commands.timeout.actionFooter', { mod: user.tag }), iconURL: user.displayAvatarURL() })
+            .setTimestamp()
+            .setColor(Colors.WARNING);
 
         if (modSettings.timeout_dm) {
             try {
@@ -74,8 +86,29 @@ async function handleTimeout(
             }
         }
 
-        await replyFn(embed);
-        if (modSettings.timeout_public && broadcastFn) await broadcastFn(embed);
+        const confirmEmbed = new EmbedBuilder()
+            .setDescription(await t(guildId, 'commands.timeout.confirmDesc', {
+                user: usuario.toString(),
+                duration: duracionInput,
+                reason: motivo
+            }))
+            .setColor(Colors.SUCCESS);
+
+        if (modSettings.timeout_public) {
+            const sent = await sendPublicModEmbed(guild, channel, embed);
+            const channelMention = sent?.channel?.toString?.() || channel?.toString?.() || '';
+            await replyFn(
+                confirmEmbed.setDescription(await t(guildId, 'commands.timeout.confirmPublicDesc', {
+                    user: usuario.toString(),
+                    duration: duracionInput,
+                    reason: motivo,
+                    channel: channelMention
+                })),
+                true
+            );
+        } else {
+            await replyFn(confirmEmbed, true);
+        }
 
         const logEmbed = new EmbedBuilder()
             .setTitle(await t(guildId, 'commands.timeout.logTitle'))
@@ -92,7 +125,7 @@ async function handleTimeout(
     } catch (error: any) {
         console.error('Error in timeout command:', error);
         const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.timeout.errGeneric')).setColor(Colors.ERROR);
-        await replyFn(errorEmbed);
+        await replyFn(errorEmbed, true);
     }
 }
 
@@ -137,13 +170,12 @@ export default {
             await handleTimeout(
                 guildId, usuario, duracionInput, motivo, user, interactionOrMessage.guild,
                 interactionOrMessage.client, interactionOrMessage.channel,
-                (embed) => interactionOrMessage.editReply({ embeds: [embed], content: null }),
-                (embed) => interactionOrMessage.channel.send({ embeds: [embed] })
+                (embed) => interactionOrMessage.editReply({ embeds: [embed], content: null })
             );
         } else {
             const message = interactionOrMessage;
             const prefixArgs = args[0];
-            
+
             const usuario = message.mentions.members.first();
             const duracionInput = prefixArgs[1];
             const motivo = prefixArgs.slice(2).join(' ') || await t(guildId, 'commands.timeout.noReason');

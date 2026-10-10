@@ -1,4 +1,4 @@
-import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags  } from 'discord.js';
+import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags } from 'discord.js';
 import db from '../../config/database';
 import { sendModLog } from '../../utils/logger';
 import { Permissions } from '../../utils/permissions';
@@ -6,6 +6,7 @@ import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
 import { slashDesc, slashOpt } from '../../utils/slashI18n';
 import { getModerationSettings } from '../../utils/guildSettings';
+import { sendPublicModEmbed } from '../../utils/modPublic';
 
 export default {
     data: slashDesc(
@@ -60,6 +61,7 @@ export default {
 
         try {
             const modSettings = await getModerationSettings(guild.id);
+            const isSlash = interactionOrMessage.isChatInputCommand?.();
 
             if (modSettings.kick_dm) {
                 try {
@@ -79,16 +81,39 @@ export default {
             const embed = new EmbedBuilder()
                 .setTitle(await t(guildId, 'commands.kick.successTitle'))
                 .setDescription(await t(guildId, 'commands.kick.successDesc', { user: usuario.toString() }))
-                .addFields({ name: await t(guildId, 'commands.kick.reasonLabel'), value: motivo, inline: false })
+                .setThumbnail(usuario.displayAvatarURL())
+                .addFields(
+                    { name: await t(guildId, 'common.logUser'), value: `${usuario.user.tag}\n\`${usuario.id}\``, inline: true },
+                    { name: await t(guildId, 'common.logModerator'), value: `${author.tag}\n<@${author.id}>`, inline: true },
+                    { name: await t(guildId, 'common.logReason'), value: motivo, inline: false }
+                )
                 .setFooter({ text: await t(guildId, 'commands.kick.moderatorFooter', { mod: author.tag }), iconURL: author.displayAvatarURL() })
+                .setTimestamp()
+                .setColor(Colors.WARNING);
+
+            const confirmEmbed = new EmbedBuilder()
+                .setDescription(await t(guildId, 'commands.kick.confirmDesc', { user: usuario.toString(), reason: motivo }))
                 .setColor(Colors.SUCCESS);
 
-            if (interactionOrMessage.isChatInputCommand?.()) {
-                const replyOpts: any = { embeds: [embed] };
-                if (!modSettings.kick_public) replyOpts.flags = MessageFlags.Ephemeral;
-                await interactionOrMessage.reply(replyOpts);
+            if (modSettings.kick_public) {
+                const sent = await sendPublicModEmbed(guild, interactionOrMessage.channel, embed);
+                if (isSlash) {
+                    const channelMention = sent?.channel?.toString?.() || interactionOrMessage.channel?.toString?.() || '';
+                    await interactionOrMessage.reply({
+                        embeds: [confirmEmbed.setDescription(await t(guildId, 'commands.kick.confirmPublicDesc', {
+                            user: usuario.toString(),
+                            reason: motivo,
+                            channel: channelMention
+                        }))],
+                        flags: MessageFlags.Ephemeral
+                    });
+                } else {
+                    await interactionOrMessage.reply({ embeds: [confirmEmbed] });
+                }
+            } else if (isSlash) {
+                await interactionOrMessage.reply({ embeds: [confirmEmbed], flags: MessageFlags.Ephemeral });
             } else {
-                interactionOrMessage.reply({ embeds: [embed] });
+                await interactionOrMessage.reply({ embeds: [confirmEmbed] });
             }
 
             const logEmbed = new EmbedBuilder()
