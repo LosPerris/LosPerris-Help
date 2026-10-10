@@ -9,7 +9,10 @@ if (!supabaseConfig.isValid()) {
 
 class DatabaseManager {
     public supabase: SupabaseClient;
-    private configCache: Map<string, { value: any, expires: number }> = new Map();
+    // Short TTL: the dashboard writes the same row, so a long cache serves stale config.
+    private static readonly SETTINGS_TTL_MS = 3000;
+    private settingsCache: Map<string, { settings: Record<string, any> | null, expires: number }> = new Map();
+    private settingsInflight: Map<string, Promise<Record<string, any> | null>> = new Map();
     private userCache: Map<string, { value: any, expires: number }> = new Map();
 
     constructor() {
@@ -169,56 +172,56 @@ class DatabaseManager {
             current[key] = value;
             return current;
         });
-        if (ok) {
-            this.configCache.set(`${guildId}_${key}`, { value, expires: Date.now() + config.CACHE_TTL });
-        }
+        if (ok) this.settingsCache.delete(guildId);
+    }
+
+    private async getSettingsRow(guildId: string): Promise<Record<string, any> | null> {
+        const hit = this.settingsCache.get(guildId);
+        if (hit && hit.expires > Date.now()) return hit.settings;
+
+        const pending = this.settingsInflight.get(guildId);
+        if (pending) return pending;
+
+        const request = (async () => {
+            const { data, error } = await this.supabase
+                .from('guilds')
+                .select('settings')
+                .eq('id', guildId)
+                .maybeSingle();
+            const settings = error || !data ? null : (data.settings || null);
+            if (!error) {
+                this.settingsCache.set(guildId, { settings, expires: Date.now() + DatabaseManager.SETTINGS_TTL_MS });
+            }
+            return settings;
+        })().finally(() => this.settingsInflight.delete(guildId));
+
+        this.settingsInflight.set(guildId, request);
+        return request;
     }
 
     async getGuildConfig(guildId: string, key: string): Promise<any> {
-        // Always read from the DB. The dashboard writes the same row, and a
-        // 5-minute cache kept serving the old warn_channel / warn_public.
-        const { data, error } = await this.supabase
-            .from('guilds')
-            .select('settings')
-            .eq('id', guildId)
-            .single();
-
-        if (error || !data) return null;
-
-        const value = data.settings && data.settings[key] !== undefined ? data.settings[key] : null;
-        return value;
+        const settings = await this.getSettingsRow(guildId);
+        return settings && settings[key] !== undefined ? settings[key] : null;
     }
 
     async countGuildConfigsByPrefix(guildId: string, prefix: string): Promise<number> {
-        const { data, error } = await this.supabase
-            .from('guilds')
-            .select('settings')
-            .eq('id', guildId)
-            .single();
-
-        if (error || !data || !data.settings) return 0;
-        
+        const settings = await this.getSettingsRow(guildId);
+        if (!settings) return 0;
         let count = 0;
-        for (const k in data.settings) {
+        for (const k in settings) {
             if (k.startsWith(prefix)) count++;
         }
         return count;
     }
 
     async getGuildConfigsByPrefix(guildId: string, prefix: string): Promise<any[]> {
-        const { data, error } = await this.supabase
-            .from('guilds')
-            .select('settings')
-            .eq('id', guildId)
-            .single();
-
-        if (error || !data || !data.settings) return [];
-        
-        let results = [];
-        for (const k in data.settings) {
+        const settings = await this.getSettingsRow(guildId);
+        if (!settings) return [];
+        const results = [];
+        for (const k in settings) {
             if (k.startsWith(prefix)) {
                 // simulate EAV response format
-                results.push({ guild_id: guildId, config_key: k, config_value: data.settings[k] });
+                results.push({ guild_id: guildId, config_key: k, config_value: settings[k] });
             }
         }
         return results;
@@ -230,7 +233,7 @@ class DatabaseManager {
             delete current[key];
             return current;
         });
-        if (ok) this.configCache.delete(`${guildId}_${key}`);
+        if (ok) this.settingsCache.delete(guildId);
     }
 
     // Ticket methods (Async)
