@@ -3,6 +3,7 @@ import config from '../config/config';
 import { handleAntiSpam } from './antiSpam';
 import { handleIncomingMessage } from '../utils/voice/ttsSystem';
 import { t } from '../utils/i18n';
+import { getCommandPrefix } from '../utils/guildSettings';
 import { DashboardServer } from '../utils/dashboard_server';
 
 export default {
@@ -14,9 +15,10 @@ export default {
 
         if (await handleIncomingMessage(message)) return;
 
-        if (!message.content.startsWith(config.PREFIX)) return;
+        const prefix = await getCommandPrefix(message.guild?.id);
+        if (!message.content.startsWith(prefix)) return;
 
-        const args = message.content.slice(config.PREFIX.length).trim().split(/ +/);
+        const args = message.content.slice(prefix.length).trim().split(/ +/);
         const commandName = args.shift()?.toLowerCase();
         if (!commandName) return;
 

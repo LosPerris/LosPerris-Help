@@ -150,6 +150,17 @@ export async function getModerationSettings(guildId: string): Promise<Moderation
     };
 }
 
+/** Prefijo de comandos de texto. Vacío o inválido usa el del entorno. */
+export async function getCommandPrefix(guildId?: string | null): Promise<string> {
+    const fallback = config.PREFIX || '%';
+    if (!guildId) return fallback;
+    const raw = await db.getGuildConfig(guildId, 'command_prefix');
+    if (typeof raw !== 'string') return fallback;
+    const prefix = raw.trim();
+    if (!prefix || prefix.length > 5 || /\s/.test(prefix)) return fallback;
+    return prefix;
+}
+
 export async function getAntiSpamSettings(guildId: string): Promise<AntiSpamSettings> {
     return {
         antispam_enabled: await getGuildSetting(guildId, 'antispam_enabled') as boolean,

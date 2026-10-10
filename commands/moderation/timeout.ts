@@ -1,11 +1,10 @@
 import { SlashCommandBuilder, EmbedBuilder, PermissionFlagsBits, MessageFlags } from 'discord.js';
-import config from '../../config/config';
 import { sendModLog } from '../../utils/logger';
 import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
 import { slashDesc, slashOpt } from '../../utils/slashI18n';
-import { getModerationSettings } from '../../utils/guildSettings';
+import { getModerationSettings, getCommandPrefix } from '../../utils/guildSettings';
 import { sendPublicStyled, sendStyledToTarget } from '../../utils/modPublic';
 import {
     resolveTimeoutDmText,
@@ -199,7 +198,7 @@ export default {
             const user = message.author;
 
             if (!usuario || !duracionInput) {
-                const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.timeout.errUsage', { prefix: config.PREFIX })).setColor(Colors.ERROR);
+                const errorEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.timeout.errUsage', { prefix: await getCommandPrefix(guild.id) })).setColor(Colors.ERROR);
                 return message.reply({ embeds: [errorEmbed] });
             }
 

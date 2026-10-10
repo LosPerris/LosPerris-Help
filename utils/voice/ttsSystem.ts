@@ -309,7 +309,8 @@ async function processAttachments(message: Message, guildId: string): Promise<st
 
 export async function handleIncomingMessage(message: Message): Promise<boolean> {
     if (!message.guild || message.author.bot) return false;
-    if (message.content.startsWith(config.PREFIX)) return false; 
+    const { getCommandPrefix } = await import('../guildSettings');
+    if (message.content.startsWith(await getCommandPrefix(message.guild.id))) return false; 
 
     // Solo leer si el bot fue encendido con /entrar
     const state = activeTTS.get(message.guild.id);
