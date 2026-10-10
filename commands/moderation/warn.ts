@@ -83,8 +83,8 @@ export default {
                 { name: await t(guildId, 'common.logUser'), value: `${usuario.user?.tag || usuario.tag}\n\`${usuario.id}\`\n${usuario.toString()}`, inline: true },
                 { name: await t(guildId, 'common.logModerator'), value: `${author.tag}\n<@${author.id}>`, inline: true },
                 INLINE_SPACER,
-                { name: await t(guildId, 'commands.warn.totalWarningsLabel'), value: `\`${count}/${threshold}\``, inline: true },
                 { name: await t(guildId, 'common.logReason'), value: motivo, inline: true },
+                { name: await t(guildId, 'commands.warn.totalWarningsLabel'), value: `\`${count}/${threshold}\``, inline: true },
             ];
             const warnFooter = {
                 text: await t(guildId, 'commands.kick.moderatorFooter', { mod: author.tag }),
