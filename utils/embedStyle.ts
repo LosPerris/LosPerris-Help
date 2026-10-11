@@ -14,22 +14,61 @@ export type MessageStyle = {
     thumbnail: boolean;
     footerText: boolean;
     footerIcon: boolean;
+    image: boolean;
 };
+
+/** Fallback when Imagen is on but the server has no URL configured. */
+const DEFAULT_STYLE_IMAGE = 'https://helpbot.losperris.dev/back.png';
+
+function isHttpUrl(raw: string): boolean {
+    try {
+        const url = new URL(raw.trim());
+        return url.protocol === 'https:' || url.protocol === 'http:';
+    } catch {
+        return false;
+    }
+}
 
 /** Preferencias de formato por tipo (warn, ban, auto_ban_public, …). */
 export async function getMessageStyle(guildId: string, prefix: string): Promise<MessageStyle> {
-    const [asEmbedRaw, thumbRaw, footerTextRaw, footerIconRaw] = await Promise.all([
+    const [asEmbedRaw, thumbRaw, footerTextRaw, footerIconRaw, imageRaw] = await Promise.all([
         db.getGuildConfig(guildId, `${prefix}_as_embed`),
         db.getGuildConfig(guildId, `${prefix}_thumbnail`),
         db.getGuildConfig(guildId, `${prefix}_footer_text`),
         db.getGuildConfig(guildId, `${prefix}_footer_icon`),
+        db.getGuildConfig(guildId, `${prefix}_image`),
     ]);
     return {
         asEmbed: coerceBool(asEmbedRaw, true),
         thumbnail: coerceBool(thumbRaw, true),
         footerText: coerceBool(footerTextRaw, true),
         footerIcon: coerceBool(footerIconRaw, true),
+        image: coerceBool(imageRaw, false),
     };
+}
+
+/**
+ * Image priority:
+ * 1) command attachment URL
+ * 2) dashboard-configured `{prefix}_image_url`
+ * 3) back.png fallback when Imagen is enabled
+ * If Imagen is off and there is no command image → null.
+ */
+export async function resolveStyleImageUrl(
+    guildId: string,
+    prefix: string,
+    commandImageUrl?: string | null
+): Promise<string | null> {
+    const command = typeof commandImageUrl === 'string' ? commandImageUrl.trim() : '';
+    if (command && isHttpUrl(command)) return command;
+
+    const style = await getMessageStyle(guildId, prefix);
+    if (!style.image) return null;
+
+    const configured = await db.getGuildConfig(guildId, `${prefix}_image_url`);
+    if (typeof configured === 'string' && isHttpUrl(configured)) return configured.trim();
+
+    return DEFAULT_STYLE_IMAGE;
 }
 
 export function withOptionalThumbnail(

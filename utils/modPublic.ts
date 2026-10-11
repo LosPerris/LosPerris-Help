@@ -1,6 +1,6 @@
 import { TextChannel } from 'discord.js';
 import db from '../config/database';
-import { getMessageStyle, sendStyledAnnouncement } from './embedStyle';
+import { getMessageStyle, resolveStyleImageUrl, sendStyledAnnouncement } from './embedStyle';
 
 /** Canal para anuncios públicos de ban/kick/timeout/unban/unwarn. */
 export async function resolveModPublicChannel(guild: any, fallbackChannel: any): Promise<any> {
@@ -34,6 +34,8 @@ type StyledPublicOpts = {
     description: string;
     color: number;
     thumbnailUrl?: string | null;
+    /** One-shot image from the command; wins over the dashboard default. */
+    imageUrl?: string | null;
     fields?: { name: string; value: string; inline?: boolean }[];
     footer?: { text: string; iconURL?: string };
 };
@@ -48,10 +50,12 @@ export async function sendPublicStyled(
     if (!channel) return null;
     try {
         const style = await getMessageStyle(guild.id, opts.stylePrefix);
+        const imageUrl = await resolveStyleImageUrl(guild.id, opts.stylePrefix, opts.imageUrl);
         return await sendStyledAnnouncement(channel, {
             asEmbed: style.asEmbed,
             thumbnail: style.thumbnail,
             thumbnailUrl: opts.thumbnailUrl,
+            imageUrl,
             title: opts.title,
             description: opts.description,
             color: opts.color,
@@ -74,10 +78,12 @@ export async function sendStyledToTarget(
     opts: StyledPublicOpts
 ): Promise<any> {
     const style = await getMessageStyle(guildId, opts.stylePrefix);
+    const imageUrl = await resolveStyleImageUrl(guildId, opts.stylePrefix, opts.imageUrl);
     return sendStyledAnnouncement(target, {
         asEmbed: style.asEmbed,
         thumbnail: style.thumbnail,
         thumbnailUrl: opts.thumbnailUrl,
+        imageUrl,
         title: opts.title,
         description: opts.description,
         color: opts.color,

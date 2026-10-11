@@ -12,7 +12,7 @@ import {
     resolveEmbedColor,
     EMBED_COLOR_DEFAULTS,
 } from '../../utils/customMessages';
-import { getMessageStyle, sendStyledAnnouncement } from '../../utils/embedStyle';
+import { getMessageStyle, resolveStyleImageUrl, sendStyledAnnouncement } from '../../utils/embedStyle';
 
 /** Prefiere el canal de warns; si no, el de mod pública; si no, el canal actual. */
 async function resolvePublicUnwarnChannel(guild: any, fallbackChannel: any) {
@@ -108,6 +108,7 @@ export default {
                         description: publicText.description,
                         color: unwarnColor,
                         fields: unwarnFields,
+                        imageUrl: await resolveStyleImageUrl(guildId, 'unwarn'),
                         timestamp: true,
                     });
                 } catch (e) {
