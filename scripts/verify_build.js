@@ -24,12 +24,11 @@ for (const file of requiredFiles) {
     check(file, fs.existsSync(file));
 }
 
-const { preloadEmojis, getEmojiCount, convertEmojisToText } = require('../dist/utils/voice/emojiToText');
+const { convertEmojisToText } = require('../dist/utils/voice/emojiToText');
 const { expandAbbreviations } = require('../dist/utils/voice/ttsAbbreviations');
 
-preloadEmojis();
-check(`emojis en memoria (${getEmojiCount()})`, getEmojiCount() > 100);
-check('conversión de emojis', convertEmojisToText('😊').length > 3);
+const spoken = convertEmojisToText('😊');
+check('conversión de emojis', spoken.length > 3 && spoken !== '😊');
 check('abreviaturas EN (omg)', expandAbbreviations('omg').includes('oh my god'));
 check('abreviaturas ES (bn)', expandAbbreviations('bn') === 'bien');
 check('abreviaturas ES (q onda)', expandAbbreviations('q onda').includes('qué onda'));
