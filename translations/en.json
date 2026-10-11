@@ -60,6 +60,13 @@
       "wsLatency": "🔌 WebSocket Latency",
       "dbLatency": "🗄️ Database Latency"
     },
+    "invite": {
+      "errOwnerOnly": "Only the bot owner can create these invites.",
+      "errChannel": "Pick a text, announcement, or voice channel.",
+      "errCreate": "I couldn't create the invite. Do I have Create Instant Invite in that channel?",
+      "ageNever": "never expires",
+      "success": "Invite ready ({{uses}} use(s), {{age}}):\n{{url}}"
+    },
     "greet": {
       "greetings": [
         "Hello! 👋",
