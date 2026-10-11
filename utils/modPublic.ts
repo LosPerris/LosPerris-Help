@@ -1,6 +1,6 @@
 import { TextChannel } from 'discord.js';
 import db from '../config/database';
-import { getMessageStyle, resolveStyleImageUrl, sendStyledAnnouncement } from './embedStyle';
+import { resolveStyle, sendStyledAnnouncement, StyleFooter } from './embedStyle';
 
 /** Canal para anuncios públicos de ban/kick/timeout/unban/unwarn. */
 export async function resolveModPublicChannel(guild: any, fallbackChannel: any): Promise<any> {
@@ -37,7 +37,11 @@ type StyledPublicOpts = {
     /** One-shot image from the command; wins over the dashboard default. */
     imageUrl?: string | null;
     fields?: { name: string; value: string; inline?: boolean }[];
-    footer?: { text: string; iconURL?: string };
+    footer?: StyleFooter;
+    /** Icono si el footer viene solo del dashboard. */
+    footerIconURL?: string | null;
+    /** No sustituir el footer del comando por `{prefix}_footer`. */
+    keepFooter?: boolean;
 };
 
 /** Anuncio público respetando as_embed / thumbnail del dashboard. */
@@ -49,8 +53,12 @@ export async function sendPublicStyled(
     const channel = await resolveModPublicChannel(guild, fallbackChannel);
     if (!channel) return null;
     try {
-        const style = await getMessageStyle(guild.id, opts.stylePrefix);
-        const imageUrl = await resolveStyleImageUrl(guild.id, opts.stylePrefix, opts.imageUrl);
+        const { style, imageUrl, footer } = await resolveStyle(guild.id, opts.stylePrefix, {
+            imageUrl: opts.imageUrl,
+            footer: opts.footer,
+            footerIconURL: opts.footerIconURL ?? guild.iconURL?.(),
+            keepFooter: opts.keepFooter,
+        });
         return await sendStyledAnnouncement(channel, {
             asEmbed: style.asEmbed,
             thumbnail: style.thumbnail,
@@ -60,7 +68,7 @@ export async function sendPublicStyled(
             description: opts.description,
             color: opts.color,
             fields: opts.fields,
-            footer: opts.footer,
+            footer,
             footerText: style.footerText,
             footerIcon: style.footerIcon,
             timestamp: true,
@@ -77,8 +85,12 @@ export async function sendStyledToTarget(
     guildId: string,
     opts: StyledPublicOpts
 ): Promise<any> {
-    const style = await getMessageStyle(guildId, opts.stylePrefix);
-    const imageUrl = await resolveStyleImageUrl(guildId, opts.stylePrefix, opts.imageUrl);
+    const { style, imageUrl, footer } = await resolveStyle(guildId, opts.stylePrefix, {
+        imageUrl: opts.imageUrl,
+        footer: opts.footer,
+        footerIconURL: opts.footerIconURL,
+        keepFooter: opts.keepFooter,
+    });
     return sendStyledAnnouncement(target, {
         asEmbed: style.asEmbed,
         thumbnail: style.thumbnail,
@@ -88,9 +100,9 @@ export async function sendStyledToTarget(
         description: opts.description,
         color: opts.color,
         fields: opts.fields,
-        footer: opts.footer,
+        footer,
         footerText: style.footerText,
         footerIcon: style.footerIcon,
-        timestamp: Boolean(opts.footer),
+        timestamp: Boolean(footer),
     });
 }

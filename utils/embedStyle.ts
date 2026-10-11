@@ -71,6 +71,68 @@ export async function resolveStyleImageUrl(
     return DEFAULT_STYLE_IMAGE;
 }
 
+export type StyleFooter = { text: string; iconURL?: string };
+
+async function getCustomFooterText(guildId: string, prefix: string): Promise<string | null> {
+    const configured = await db.getGuildConfig(guildId, `${prefix}_footer`);
+    if (typeof configured === 'string' && configured.trim()) return configured.trim().slice(0, 2048);
+    return null;
+}
+
+/** Footer custom del dashboard; vacío = fallback del bot. */
+export async function resolveStyleFooterText(
+    guildId: string,
+    prefix: string,
+    fallback: string
+): Promise<string> {
+    return (await getCustomFooterText(guildId, prefix)) ?? fallback;
+}
+
+/**
+ * Footer final: el texto del dashboard gana sobre el del comando, y existe
+ * aunque el comando no traiga footer propio.
+ */
+export async function withResolvedFooter(
+    guildId: string,
+    prefix: string,
+    footer?: StyleFooter | null,
+    defaultIconURL?: string | null
+): Promise<StyleFooter | undefined> {
+    const custom = await getCustomFooterText(guildId, prefix);
+    const iconURL = footer?.iconURL ?? defaultIconURL ?? undefined;
+    if (custom) return { text: custom, iconURL };
+    if (!footer) return undefined;
+    return { text: footer.text, iconURL };
+}
+
+export type ResolvedStyle = {
+    style: MessageStyle;
+    imageUrl: string | null;
+    footer: StyleFooter | undefined;
+};
+
+/** Estilo + imagen + footer de un prefijo en una sola llamada. */
+export async function resolveStyle(
+    guildId: string,
+    prefix: string,
+    opts: {
+        imageUrl?: string | null;
+        footer?: StyleFooter | null;
+        footerIconURL?: string | null;
+        /** El footer del comando no se sustituye por el del dashboard. */
+        keepFooter?: boolean;
+    } = {}
+): Promise<ResolvedStyle> {
+    const [style, imageUrl, footer] = await Promise.all([
+        getMessageStyle(guildId, prefix),
+        resolveStyleImageUrl(guildId, prefix, opts.imageUrl),
+        opts.keepFooter
+            ? Promise.resolve(opts.footer ?? undefined)
+            : withResolvedFooter(guildId, prefix, opts.footer, opts.footerIconURL),
+    ]);
+    return { style, imageUrl, footer };
+}
+
 export function withOptionalThumbnail(
     embed: EmbedBuilder,
     url: string | null | undefined,

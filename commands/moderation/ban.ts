@@ -84,6 +84,7 @@ export default {
                         description: dmText.description,
                         color: await resolveEmbedColor(guildId, 'ban_dm_color', EMBED_COLOR_DEFAULTS.ban_dm_color),
                         thumbnailUrl: guild.iconURL(),
+                        footerIconURL: guild.iconURL(),
                     });
                 } catch (e) {
                     console.error('Error sending ban DM:', e);

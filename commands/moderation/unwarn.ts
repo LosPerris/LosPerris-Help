@@ -12,7 +12,7 @@ import {
     resolveEmbedColor,
     EMBED_COLOR_DEFAULTS,
 } from '../../utils/customMessages';
-import { getMessageStyle, resolveStyleImageUrl, sendStyledAnnouncement } from '../../utils/embedStyle';
+import { resolveStyle, sendStyledAnnouncement } from '../../utils/embedStyle';
 
 /** Prefiere el canal de warns; si no, el de mod pública; si no, el canal actual. */
 async function resolvePublicUnwarnChannel(guild: any, fallbackChannel: any) {
@@ -99,7 +99,9 @@ export default {
                 const publicChannel = await resolvePublicUnwarnChannel(guild, interactionOrMessage.channel);
                 let sent: any = null;
                 try {
-                    const style = await getMessageStyle(guildId, 'unwarn');
+                    const { style, imageUrl, footer } = await resolveStyle(guildId, 'unwarn', {
+                        footerIconURL: guild.iconURL(),
+                    });
                     sent = await sendStyledAnnouncement(publicChannel, {
                         asEmbed: style.asEmbed,
                         thumbnail: style.thumbnail,
@@ -108,7 +110,10 @@ export default {
                         description: publicText.description,
                         color: unwarnColor,
                         fields: unwarnFields,
-                        imageUrl: await resolveStyleImageUrl(guildId, 'unwarn'),
+                        footer,
+                        footerText: style.footerText,
+                        footerIcon: style.footerIcon,
+                        imageUrl,
                         timestamp: true,
                     });
                 } catch (e) {
@@ -142,6 +147,7 @@ export default {
                         description: dmText.description,
                         color: await resolveEmbedColor(guildId, 'unwarn_dm_color', EMBED_COLOR_DEFAULTS.unwarn_dm_color),
                         thumbnailUrl: guild.iconURL(),
+                        footerIconURL: guild.iconURL(),
                     });
                 } catch (e) {
                     console.error('Error sending unwarn DM:', e);

@@ -12,7 +12,7 @@ import {
     resolveEmbedColor,
     EMBED_COLOR_DEFAULTS,
 } from '../../utils/customMessages';
-import { sendStyledAnnouncement, getMessageStyle, resolveStyleImageUrl } from '../../utils/embedStyle';
+import { sendStyledAnnouncement, resolveStyle } from '../../utils/embedStyle';
 import { sendStyledToTarget } from '../../utils/modPublic';
 
 function isImageAttachment(file: { contentType?: string | null; name?: string | null } | null) {
@@ -119,8 +119,10 @@ export default {
                 const publicChannel = await resolvePublicWarnChannel(guild, sourceChannel);
 
                 try {
-                    const style = await getMessageStyle(guildId, 'warn');
-                    const resolvedImage = await resolveStyleImageUrl(guildId, 'warn', imageUrl);
+                    const { style, imageUrl: resolvedImage, footer } = await resolveStyle(guildId, 'warn', {
+                        imageUrl,
+                        footer: warnFooter,
+                    });
                     await sendStyledAnnouncement(publicChannel, {
                         asEmbed: style.asEmbed,
                         thumbnail: style.thumbnail,
@@ -129,7 +131,7 @@ export default {
                         description: warnText.description,
                         color: warnColor,
                         fields: warnFields,
-                        footer: warnFooter,
+                        footer,
                         footerText: style.footerText,
                         footerIcon: style.footerIcon,
                         imageUrl: resolvedImage,
@@ -174,6 +176,7 @@ export default {
                             { name: await t(guildId, 'commands.warn.totalWarningsLabel'), value: count.toString(), inline: false },
                         ],
                         footer: { text: await t(guildId, 'commands.warn.dmFooter') },
+                        keepFooter: true,
                     });
                 } catch (error) {
                     console.error('Error enviando DM al usuario:', error);
@@ -190,6 +193,7 @@ export default {
                             description: autoBanDm.description,
                             color: await resolveEmbedColor(guildId, 'auto_ban_dm_color', EMBED_COLOR_DEFAULTS.auto_ban_dm_color),
                             thumbnailUrl: guild.iconURL(),
+                            footerIconURL: guild.iconURL(),
                         });
                     } catch (error) {
                         console.error('Error enviando DM de ban:', error);
@@ -200,18 +204,22 @@ export default {
 
                 const autoBanPublicDesc = await resolveAutoBanPublicText(guildId, { user: usuario.toString(), threshold });
                 const autoBanPublicColor = await resolveEmbedColor(guildId, 'auto_ban_public_color', EMBED_COLOR_DEFAULTS.auto_ban_public_color);
-                const autoBanStyle = await getMessageStyle(guildId, 'auto_ban_public');
+                const {
+                    style: autoBanStyle,
+                    imageUrl: autoBanImage,
+                    footer: autoBanFooter,
+                } = await resolveStyle(guildId, 'auto_ban_public', { footerIconURL: guild.iconURL() });
 
                 if (modSettings.warn_public) {
                     const publicChannel = await resolvePublicWarnChannel(guild, interactionOrMessage.channel);
                     try {
-                        const autoBanImage = await resolveStyleImageUrl(guildId, 'auto_ban_public');
                         await sendStyledAnnouncement(publicChannel, {
                             asEmbed: autoBanStyle.asEmbed,
                             thumbnail: autoBanStyle.thumbnail,
                             thumbnailUrl: usuario.displayAvatarURL(),
                             description: autoBanPublicDesc,
                             color: autoBanPublicColor,
+                            footer: autoBanFooter,
                             footerText: autoBanStyle.footerText,
                             footerIcon: autoBanStyle.footerIcon,
                             imageUrl: autoBanImage,
@@ -235,7 +243,10 @@ export default {
                         thumbnailUrl: usuario.displayAvatarURL(),
                         description: autoBanPublicDesc,
                         color: autoBanPublicColor,
-                        imageUrl: await resolveStyleImageUrl(guildId, 'auto_ban_public'),
+                        footer: autoBanFooter,
+                        footerText: autoBanStyle.footerText,
+                        footerIcon: autoBanStyle.footerIcon,
+                        imageUrl: autoBanImage,
                     });
                 }
             }

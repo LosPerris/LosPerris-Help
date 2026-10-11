@@ -703,13 +703,15 @@ export async function closeTicket(interaction: ButtonInteraction, ticketConfig: 
 }
 
 async function getTicketConfig(guildId: string, id: string) {
-    let configStr = await db.getGuildConfig(guildId, `ticket_chan_${id}`);
-    if (!configStr) configStr = await db.getGuildConfig(guildId, `ticket_panel_${id}`);
-    if (!configStr) configStr = await db.getGuildConfig(guildId, `ticket_config_${id}`);
+    let raw = await db.getGuildConfig(guildId, `ticket_chan_${id}`);
+    if (!raw) raw = await db.getGuildConfig(guildId, `ticket_panel_${id}`);
+    if (!raw) raw = await db.getGuildConfig(guildId, `ticket_config_${id}`);
 
-    if (!configStr) return null;
+    if (raw == null || raw === '') return null;
+    if (typeof raw === 'object') return raw;
+    if (typeof raw !== 'string') return null;
     try {
-        return JSON.parse(configStr);
+        return JSON.parse(raw);
     } catch (e) {
         console.error('Error parsing ticket config JSON:', e);
         return null;

@@ -78,6 +78,7 @@ export default {
                         description: dmText.description,
                         color: await resolveEmbedColor(guildId, 'kick_dm_color', EMBED_COLOR_DEFAULTS.kick_dm_color),
                         thumbnailUrl: guild.iconURL(),
+                        footerIconURL: guild.iconURL(),
                     });
                 } catch (e) {
                     console.error('Error sending kick DM:', e);

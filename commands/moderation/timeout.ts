@@ -84,6 +84,7 @@ async function handleTimeout(
                     description: dmText.description,
                     color: await resolveEmbedColor(guildId, 'timeout_dm_color', EMBED_COLOR_DEFAULTS.timeout_dm_color),
                     thumbnailUrl: guild.iconURL(),
+                    footerIconURL: guild.iconURL(),
                     fields: [
                         { name: await t(guildId, 'commands.timeout.duration'), value: duracionInput, inline: true },
                         { name: await t(guildId, 'commands.timeout.reasonLabel'), value: motivo, inline: true },

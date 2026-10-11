@@ -18,7 +18,12 @@ import config from '../../config/config';
 import db from '../../config/database';
 import { t } from '../i18n';
 import { resolveVerificationPanelText, resolveEmbedColor, EMBED_COLOR_DEFAULTS } from '../customMessages';
-import { getMessageStyle, withOptionalThumbnail } from '../embedStyle';
+import {
+    getMessageStyle,
+    resolveStyleFooterText,
+    resolveStyleImageUrl,
+    withOptionalThumbnail,
+} from '../embedStyle';
 
 interface CaptchaSession {
     captchaId: string;
@@ -80,9 +85,14 @@ export async function setupVerification(interaction: CommandInteraction, channel
     const style = await getMessageStyle(guildId, 'verification');
     const panelColor = await resolveEmbedColor(guildId, 'verification_color', EMBED_COLOR_DEFAULTS.verification_color);
     const iconUrl = interaction.guild.iconURL({ forceStatic: false });
-    const footerText = await t(guildId, 'verification.footerReq', {
-        provider: provider === 'cloudflare' ? 'Cloudflare' : 'Google',
-    });
+    const imageUrl = await resolveStyleImageUrl(guildId, 'verification');
+    const footerText = await resolveStyleFooterText(
+        guildId,
+        'verification',
+        await t(guildId, 'verification.footerReq', {
+            provider: provider === 'cloudflare' ? 'Cloudflare' : 'Google',
+        })
+    );
 
     const safeRemoveId = removeRoleId || 'none';
     const row = new ActionRowBuilder<MessageActionRowComponentBuilder>()
@@ -99,16 +109,22 @@ export async function setupVerification(interaction: CommandInteraction, channel
         const lines = [
             panelText.title ? `**${panelText.title}**` : '',
             panelText.description || '',
-            footerText ? `_${footerText}_` : '',
+            style.footerText && footerText ? `_${footerText}_` : '',
         ].filter(Boolean);
         msg = await channel.send({ content: lines.join('\n').slice(0, 2000), components: [row] });
     } else {
         const embed = new EmbedBuilder()
             .setTitle(panelText.title)
             .setDescription(panelText.description)
-            .setColor(panelColor as ColorResolvable)
-            .setFooter({ text: footerText });
+            .setColor(panelColor as ColorResolvable);
+        if (style.footerText || style.footerIcon) {
+            embed.setFooter({
+                text: style.footerText ? footerText : '\u200b',
+                iconURL: style.footerIcon ? iconUrl || undefined : undefined,
+            });
+        }
         withOptionalThumbnail(embed, iconUrl, style.thumbnail);
+        if (imageUrl) embed.setImage(imageUrl);
         msg = await channel.send({ embeds: [embed], components: [row] });
     }
 
