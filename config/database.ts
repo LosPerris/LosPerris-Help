@@ -9,8 +9,9 @@ if (!supabaseConfig.isValid()) {
 
 class DatabaseManager {
     public supabase: SupabaseClient;
-    // Short TTL: the dashboard writes the same row, so a long cache serves stale config.
-    private static readonly SETTINGS_TTL_MS = 3000;
+    // The dashboard writes the same row without notifying the bot: this TTL is how long its edits take to apply.
+    private static readonly SETTINGS_TTL_MS = 15_000;
+    private static readonly CACHE_SWEEP_MS = 10 * 60_000;
     private settingsCache: Map<string, { settings: Record<string, any> | null, expires: number }> = new Map();
     private settingsInflight: Map<string, Promise<Record<string, any> | null>> = new Map();
     private userCache: Map<string, { value: any, expires: number }> = new Map();
@@ -21,6 +22,18 @@ class DatabaseManager {
             realtime: false as any
         });
         console.log('✅ Supabase initialized');
+
+        setInterval(() => this.sweepCaches(), DatabaseManager.CACHE_SWEEP_MS).unref();
+    }
+
+    private sweepCaches() {
+        const now = Date.now();
+        for (const [key, entry] of this.settingsCache) {
+            if (entry.expires <= now) this.settingsCache.delete(key);
+        }
+        for (const [key, entry] of this.userCache) {
+            if (entry.expires <= now) this.userCache.delete(key);
+        }
     }
 
     private async ensureGuild(guildId: string) {
@@ -393,17 +406,18 @@ class DatabaseManager {
         return !error;
     }
 
-    async getActiveGiveaways(): Promise<any[]> {
+    async getDueGiveawayIds(now: number): Promise<string[]> {
         const { data, error } = await this.supabase
             .from('giveaways')
-            .select('*')
-            .eq('ended', false);
+            .select('message_id')
+            .eq('ended', false)
+            .lte('end_time', now);
 
         if (error) {
-            console.error('Error getting active giveaways:', error);
+            console.error('Error getting due giveaways:', error);
             return [];
         }
-        return data || [];
+        return (data || []).map((row) => row.message_id);
     }
 
     async getGiveaway(messageId: string): Promise<any> {
@@ -552,7 +566,7 @@ class DatabaseManager {
             .from('polls')
             .delete()
             .lt('created_at', cutoffTimestamp)
-            .select();
+            .select('message_id');
 
         if (error) {
             console.error('Error deleting old polls:', error);
@@ -599,7 +613,7 @@ class DatabaseManager {
     async getExpiredTempRoles(): Promise<any[]> {
         const { data, error } = await this.supabase
             .from('temp_roles')
-            .select('*')
+            .select('id, guild_id, user_id, role_id')
             .lte('expires_at', Date.now());
         if (error) { console.error('Error getting expired temp roles:', error); return []; }
         return data || [];
@@ -627,7 +641,7 @@ class DatabaseManager {
     async getExpiredReminders(): Promise<any[]> {
         const { data, error } = await this.supabase
             .from('reminders')
-            .select('*')
+            .select('id, user_id, guild_id, channel_id, message')
             .lte('remind_at', Date.now());
         if (error) { console.error('Error getting expired reminders:', error); return []; }
         return data || [];

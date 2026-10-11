@@ -9,13 +9,11 @@ export default {
         if (member.user.bot) return;
 
         const guildId = member.guild.id;
-        const embed = new EmbedBuilder()
+        await sendLog(member.guild, LOG_TYPES.role_remove, async () => new EmbedBuilder()
             .setTitle(await t(guildId, 'events.logs.roleRemoved.title'))
             .setDescription(await t(guildId, 'events.logs.roleRemoved.desc', { role: role.toString(), user: member.user.tag }))
             .setColor(Colors.ERROR)
             .setThumbnail(member.user.displayAvatarURL())
-            .setFooter({ text: await t(guildId, 'common.userIdLog', { id: member.id }) });
-
-        await sendLog(member.guild, embed, LOG_TYPES.role_remove);
+            .setFooter({ text: await t(guildId, 'common.userIdLog', { id: member.id }) }));
     }
 };

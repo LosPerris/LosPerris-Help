@@ -249,6 +249,8 @@ export const checkExpiredPolls = async (client: Client) => {
     }
 };
 
+const POLL_CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
+let lastPollCleanup = 0;
 let isProcessingPolls = false;
 export const initPollSystem = (client: Client) => {
     console.log('📊 Sistema de Encuestas Inicializado');
@@ -257,10 +259,12 @@ export const initPollSystem = (client: Client) => {
         if (isProcessingPolls) return;
         isProcessingPolls = true;
         try {
-            const deletedCount = await db.deleteOldPolls(config.OLD_DATA_RETENTION);
-
-            if (deletedCount > 0) {
-                console.log(`🧹 ${deletedCount} encuestas antiguas eliminadas.`);
+            if (Date.now() - lastPollCleanup >= POLL_CLEANUP_INTERVAL_MS) {
+                lastPollCleanup = Date.now();
+                const deletedCount = await db.deleteOldPolls(Date.now() - config.OLD_DATA_RETENTION);
+                if (deletedCount > 0) {
+                    console.log(`🧹 ${deletedCount} encuestas antiguas eliminadas.`);
+                }
             }
 
             await checkExpiredPolls(client);

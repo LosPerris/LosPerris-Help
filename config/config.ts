@@ -61,7 +61,7 @@ export const config = {
 
     // System Timings (in milliseconds)
     LOG_BATCH_DELAY: parseInt(process.env.LOG_BATCH_DELAY || '3000', 10),
-    GIVEAWAY_CHECK_INTERVAL: parseInt(process.env.GIVEAWAY_CHECK_INTERVAL || '10000', 10),
+    GIVEAWAY_CHECK_INTERVAL: parseInt(process.env.GIVEAWAY_CHECK_INTERVAL || '30000', 10),
     POLL_CHECK_INTERVAL: parseInt(process.env.POLL_CHECK_INTERVAL || '300000', 10),
     VERIFICATION_CLEANUP_INTERVAL: parseInt(process.env.VERIFICATION_CLEANUP_INTERVAL || '300000', 10),
     VOICE_COOLDOWN: parseInt(process.env.VOICE_COOLDOWN || '5000', 10),

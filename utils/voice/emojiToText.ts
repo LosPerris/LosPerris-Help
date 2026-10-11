@@ -83,13 +83,3 @@ export function containsOnlyEmojis(text: string): boolean {
 export function getEmojiDescription(emoji: string): string | undefined {
     return getDescription(loadEmojiDictionary(), emoji);
 }
-
-export function getEmojiCount(): number {
-    return Object.keys(loadEmojiDictionary()).length;
-}
-
-export function preloadEmojis(): void {
-    loadEmojiDictionary();
-    getEmojiRegex();
-    console.log(`[emojiToText] Listo (${getEmojiCount()} emojis en memoria)`);
-}

@@ -9,15 +9,22 @@ const client: any = new Client({
         GatewayIntentBits.GuildMembers,
         GatewayIntentBits.GuildMessages,
         GatewayIntentBits.MessageContent,
-        GatewayIntentBits.GuildModeration, // Previously GuildBans, renamed in discord.js v14
         GatewayIntentBits.GuildVoiceStates
     ],
-    partials: [Partials.Message, Partials.Channel, Partials.Reaction],
+    partials: [Partials.Message, Partials.Channel],
     // Options is required to drastically limit what the discord.js library caches
     makeCache: Options.cacheWithLimits({
         ...Options.DefaultMakeCacheSettings,
         MessageManager: 25, // Only keep last 25 messages per channel
         PresenceManager: 0, // Never cache presences
+        ReactionManager: 0,
+        ReactionUserManager: 0,
+        StageInstanceManager: 0,
+        GuildScheduledEventManager: 0,
+        GuildInviteManager: 0,
+        GuildStickerManager: 0,
+        AutoModerationRuleManager: 0,
+        ThreadMemberManager: 0,
         ThreadManager: 10,
         GuildMemberManager: {
             maxSize: 50, // Keep at most 50 members per guild in cache
@@ -64,9 +71,6 @@ import eventHandler from './handlers/eventHandler';
 import logs from 'discord-logs';
 logs(client);
 import { clearAllSpamData } from './events/antiSpam';
-import { preloadEmojis } from './utils/voice/emojiToText';
-
-preloadEmojis();
 
 commandHandler(client);
 eventHandler(client);

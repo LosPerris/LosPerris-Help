@@ -9,13 +9,11 @@ export default {
         if (member.user.bot) return;
 
         const guildId = member.guild.id;
-        const embed = new EmbedBuilder()
+        await sendLog(member.guild, LOG_TYPES.voice_join, async () => new EmbedBuilder()
             .setTitle(await t(guildId, 'events.logs.voiceJoin.title'))
             .setDescription(await t(guildId, 'events.logs.voiceJoin.desc', { user: member.user.tag, channel: channel.toString() }))
             .setColor(Colors.SUCCESS)
             .setThumbnail(member.user.displayAvatarURL())
-            .setFooter({ text: await t(guildId, 'common.userIdLog', { id: member.id }) });
-
-        await sendLog(member.guild, embed, LOG_TYPES.voice_join);
+            .setFooter({ text: await t(guildId, 'common.userIdLog', { id: member.id }) }));
     }
 };

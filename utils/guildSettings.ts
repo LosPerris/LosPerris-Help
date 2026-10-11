@@ -162,8 +162,18 @@ export async function getCommandPrefix(guildId?: string | null): Promise<string>
 }
 
 export async function getAntiSpamSettings(guildId: string): Promise<AntiSpamSettings> {
+    const enabled = await getGuildSetting(guildId, 'antispam_enabled') as boolean;
+    if (!enabled) {
+        return {
+            antispam_enabled: false,
+            antispam_msg_limit: SETTING_SCHEMA.antispam_msg_limit.default,
+            antispam_window_ms: SETTING_SCHEMA.antispam_window_ms.default,
+            antispam_warn_threshold: SETTING_SCHEMA.antispam_warn_threshold.default,
+            antispam_mute_duration_ms: SETTING_SCHEMA.antispam_mute_duration_ms.default,
+        };
+    }
     return {
-        antispam_enabled: await getGuildSetting(guildId, 'antispam_enabled') as boolean,
+        antispam_enabled: true,
         antispam_msg_limit: await getGuildSetting(guildId, 'antispam_msg_limit') as number,
         antispam_window_ms: await getGuildSetting(guildId, 'antispam_window_ms') as number,
         antispam_warn_threshold: await getGuildSetting(guildId, 'antispam_warn_threshold') as number,

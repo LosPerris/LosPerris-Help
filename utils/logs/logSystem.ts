@@ -48,25 +48,25 @@ export async function getAllLogSettings(guildId: string): Promise<Record<LogType
 
 /**
  * Función central para enviar un embed de log al canal configurado.
+ * El embed solo se construye si el log está habilitado y hay canal configurado.
  * @param guild El servidor de Discord
- * @param embed El EmbedBuilder con la información del evento
  * @param logType El tipo de log (para verificar si está habilitado)
+ * @param buildEmbed Construye el EmbedBuilder con la información del evento
  */
-export async function sendLog(guild: any, embed: EmbedBuilder, logType?: LogType) {
+export async function sendLog(guild: any, logType: LogType, buildEmbed: () => Promise<EmbedBuilder>) {
     if (!guild) return;
 
     try {
-        if (logType) {
-            const enabled = await isLogEnabled(guild.id, logType);
-            if (!enabled) return;
-        }
+        if (!(await isLogEnabled(guild.id, logType))) return;
 
         const logChannelId = await db.getGuildConfig(guild.id, 'logs_channel');
         if (!logChannelId) return;
 
-        const channel = await guild.channels.fetch(logChannelId).catch(() => null);
+        const channel = guild.channels.cache.get(logChannelId)
+            ?? await guild.channels.fetch(logChannelId).catch(() => null);
         if (!channel || !channel.isTextBased()) return;
 
+        const embed = await buildEmbed();
         if (!embed.data.timestamp) {
             embed.setTimestamp();
         }

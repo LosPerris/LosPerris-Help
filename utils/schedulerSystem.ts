@@ -3,7 +3,7 @@ import db from '../config/database';
 import config from '../config/config';
 import { t } from './i18n';
 
-const SCHEDULER_INTERVAL_MS = 30_000; // Se ejecuta cada 30 segundos
+const SCHEDULER_INTERVAL_MS = 60_000;
 
 async function processTempRoles(client: Client) {
     const expired = await db.getExpiredTempRoles();
@@ -62,7 +62,6 @@ let isProcessingScheduler = false;
 export const initScheduler = (client: Client) => {
     console.log('⏱️ Sistema de Programador (Scheduler) Inicializado');
 
-    // Se ejecuta cada minuto
     setInterval(async () => {
         if (isProcessingScheduler) return;
         isProcessingScheduler = true;
@@ -74,5 +73,5 @@ export const initScheduler = (client: Client) => {
         } finally {
             isProcessingScheduler = false;
         }
-    }, 60 * 1000);
+    }, SCHEDULER_INTERVAL_MS);
 };

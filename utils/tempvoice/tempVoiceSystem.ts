@@ -222,6 +222,11 @@ export const handleModal = async (interaction: ModalSubmitInteraction) => {
             await voiceChannel.setName(newName);
             timestamps.push(now);
             renameCooldowns.set(channelId, timestamps);
+            setTimeout(() => {
+                const remaining = (renameCooldowns.get(channelId) || []).filter(t => Date.now() - t < tenMinutes);
+                if (remaining.length) renameCooldowns.set(channelId, remaining);
+                else renameCooldowns.delete(channelId);
+            }, tenMinutes).unref();
             return interaction.reply({ content: await t(guildId, 'tempvoice.successRename', { name: newName }), flags: MessageFlags.Ephemeral });
         } catch (error) {
             console.error('Error renaming channel:', error);

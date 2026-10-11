@@ -3,8 +3,17 @@ import db from '../config/database';
 import { t } from '../utils/i18n';
 import { getAntiSpamSettings } from '../utils/guildSettings';
 
+const SPAM_WARN_TTL_MS = 10 * 60_000;
+
 const messageTracker = new Map<string, number[]>();
-const spamWarns = new Map<string, number>();
+const spamWarns = new Map<string, { count: number; expires: number }>();
+
+setInterval(() => {
+    const now = Date.now();
+    for (const [key, entry] of spamWarns) {
+        if (entry.expires <= now) spamWarns.delete(key);
+    }
+}, SPAM_WARN_TTL_MS).unref();
 
 function trackerKey(guildId: string, userId: string) {
     return `${guildId}:${userId}`;
@@ -29,9 +38,9 @@ export async function handleAntiSpam(client: Client, message: Message) {
     messageTracker.set(key, timestamps);
 
     if (timestamps.length > settings.antispam_msg_limit) {
-        let warns = spamWarns.get(key) || 0;
-        warns++;
-        spamWarns.set(key, warns);
+        const previous = spamWarns.get(key);
+        const warns = (previous && previous.expires > now ? previous.count : 0) + 1;
+        spamWarns.set(key, { count: warns, expires: now + SPAM_WARN_TTL_MS });
 
         const member = message.guild.members.cache.get(userId);
 

@@ -221,14 +221,8 @@ export function initGiveawaySystem(client: Client) {
     // Check Active Giveaways (Fast Loop)
     giveawayInterval = setInterval(async () => {
         try {
-            const activeGiveaways = await db.getActiveGiveaways();
-            if (!activeGiveaways) return;
-
-            const now = Date.now();
-            for (const gw of activeGiveaways) {
-                if (gw.end_time <= now) {
-                    await endGiveaway(client, gw.message_id);
-                }
+            for (const messageId of await db.getDueGiveawayIds(Date.now())) {
+                await endGiveaway(client, messageId);
             }
         } catch (error) {
             console.error('Error en giveaway check loop:', error);
@@ -239,7 +233,7 @@ export function initGiveawaySystem(client: Client) {
     cleanupInterval = setInterval(async () => {
         try {
             console.log('🧹 Ejecutando limpieza de sorteos...');
-            await db.deleteOldGiveaways(config.OLD_DATA_RETENTION);
+            await db.deleteOldGiveaways(Date.now() - config.OLD_DATA_RETENTION);
         } catch (error) {
             console.error('Error en cleanup de sorteos:', error);
         }
