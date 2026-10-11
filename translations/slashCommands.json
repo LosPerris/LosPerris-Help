@@ -94,45 +94,6 @@
       "en": "nuke"
     }
   },
-  "invite": {
-    "description": {
-      "es": "🔗 Crea una invitación privada (solo dueño del bot)",
-      "en": "🔗 Create a private invite (bot owner only)"
-    },
-    "options": {
-      "canal": {
-        "description": {
-          "es": "Canal por el que entra la invitación",
-          "en": "Channel the invite lands on"
-        },
-        "$label": "canal"
-      },
-      "usos": {
-        "description": {
-          "es": "Usos máximos (por defecto 1)",
-          "en": "Max uses (default 1)"
-        },
-        "label": {
-          "es": "usos",
-          "en": "uses"
-        }
-      },
-      "horas": {
-        "description": {
-          "es": "Caducidad en horas (0 = sin caducidad, por defecto 24)",
-          "en": "Expiry in hours (0 = never, default 24)"
-        },
-        "label": {
-          "es": "horas",
-          "en": "hours"
-        }
-      }
-    },
-    "label": {
-      "es": "invitar",
-      "en": "invite"
-    }
-  },
   "giveaway": {
     "description": {
       "es": "Crea y administra sorteos interactivos en el servidor",

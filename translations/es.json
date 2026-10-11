@@ -60,13 +60,6 @@
       "wsLatency": "🔌 Latencia del WebSocket",
       "dbLatency": "🗄️ Latencia Base de Datos"
     },
-    "invite": {
-      "errOwnerOnly": "Solo el dueño del bot puede crear estas invitaciones.",
-      "errChannel": "Elige un canal de texto, anuncios o voz.",
-      "errCreate": "No pude crear la invitación. ¿Tengo permiso Create Instant Invite en ese canal?",
-      "ageNever": "sin caducidad",
-      "success": "Invitación lista ({{uses}} uso(s), {{age}}):\n{{url}}"
-    },
     "greet": {
       "greetings": [
         "¡Hola! 👋",

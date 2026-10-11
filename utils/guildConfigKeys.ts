@@ -133,6 +133,13 @@ export const GUILD_CONFIG_KEYS = {
     verification_desc: 'string',
     verification_message_id: 'snowflake',
 
+    // Autorol
+    autorole_enabled: 'boolean',
+    autorole_role: 'snowflake',
+    autorole_min_account_days: 'integer',
+    autorole_delay_seconds: 'integer',
+    autorole_skip_bots: 'boolean',
+
     // Misc
     embed_templates: 'json',
 } as const;

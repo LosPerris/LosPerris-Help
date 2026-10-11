@@ -104,29 +104,42 @@ export async function setupVerification(interaction: CommandInteraction, channel
                 .setStyle(ButtonStyle.Primary)
         );
 
-    let msg;
-    if (!style.asEmbed) {
-        const lines = [
-            panelText.title ? `**${panelText.title}**` : '',
-            panelText.description || '',
-            style.footerText && footerText ? `_${footerText}_` : '',
-        ].filter(Boolean);
-        msg = await channel.send({ content: lines.join('\n').slice(0, 2000), components: [row] });
-    } else {
-        const embed = new EmbedBuilder()
-            .setTitle(panelText.title)
-            .setDescription(panelText.description)
-            .setColor(panelColor as ColorResolvable);
-        if (style.footerText || style.footerIcon) {
-            embed.setFooter({
-                text: style.footerText ? footerText : '\u200b',
-                iconURL: style.footerIcon ? iconUrl || undefined : undefined,
-            });
+    const payload = !style.asEmbed
+        ? {
+            content: [
+                panelText.title ? `**${panelText.title}**` : '',
+                panelText.description || '',
+                style.footerText && footerText ? `_${footerText}_` : '',
+            ].filter(Boolean).join('\n').slice(0, 2000),
+            components: [row],
+            embeds: [],
         }
-        withOptionalThumbnail(embed, iconUrl, style.thumbnail);
-        if (imageUrl) embed.setImage(imageUrl);
-        msg = await channel.send({ embeds: [embed], components: [row] });
-    }
+        : {
+            content: null,
+            components: [row],
+            embeds: [(() => {
+                const embed = new EmbedBuilder()
+                    .setTitle(panelText.title)
+                    .setDescription(panelText.description)
+                    .setColor(panelColor as ColorResolvable);
+                if (style.footerText || style.footerIcon) {
+                    embed.setFooter({
+                        text: style.footerText ? footerText : '\u200b',
+                        iconURL: style.footerIcon ? iconUrl || undefined : undefined,
+                    });
+                }
+                withOptionalThumbnail(embed, iconUrl, style.thumbnail);
+                if (imageUrl) embed.setImage(imageUrl);
+                return embed;
+            })()],
+        };
+
+    const savedId = await db.getGuildConfig(guildId, 'verification_message_id');
+    const existing = typeof savedId === 'string' && /^\d{17,20}$/.test(savedId)
+        ? await channel.messages.fetch(savedId).catch(() => null)
+        : null;
+    const edited = existing ? await existing.edit(payload).catch(() => null) : null;
+    const msg = edited || await channel.send({ ...payload, content: payload.content ?? undefined });
 
     await db.setGuildConfig(guildId, 'verification_channel', channel.id);
     await db.setGuildConfig(guildId, 'verification_role', role.id);
