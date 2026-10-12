@@ -31,6 +31,11 @@ export const EMBED_COLOR_DEFAULTS = {
     auto_ban_dm_color: Colors.ERROR,
     auto_ban_public_color: Colors.ERROR,
     verification_color: Colors.SUCCESS,
+    ticket_claimed_color: Colors.WARNING,
+    ticket_claimed_dm_color: Colors.WARNING,
+    ticket_paused_color: Colors.INFO,
+    ticket_resumed_color: Colors.SUCCESS,
+    ticket_closing_color: Colors.ERROR,
 } as const;
 
 async function resolvePair(
@@ -174,6 +179,26 @@ export async function resolveTicketWelcomeText(
         'tickets.welcomeDesc',
         vars
     );
+}
+
+const TICKET_NOTICE_DEFAULTS = {
+    ticket_claimed: ['tickets.claimedTitle', 'tickets.claimedDesc'],
+    ticket_claimed_dm: ['tickets.dmClaimedTitle', 'tickets.dmClaimedDesc'],
+    ticket_paused: ['tickets.pauseTitle', 'tickets.pauseDesc'],
+    ticket_resumed: ['tickets.resumeTitle', 'tickets.resumeDesc'],
+    ticket_closing: ['tickets.closeBubbleTitle', 'tickets.closeBubbleDesc'],
+} as const;
+
+export type TicketNoticeKey = keyof typeof TICKET_NOTICE_DEFAULTS;
+
+/** Textos de avisos dentro del ticket; `{prefix}_title` / `{prefix}_desc` desde el dashboard. */
+export async function resolveTicketNoticeText(
+    guildId: string,
+    prefix: TicketNoticeKey,
+    vars: Record<string, string | number>
+) {
+    const [titlePath, descPath] = TICKET_NOTICE_DEFAULTS[prefix];
+    return resolvePair(guildId, `${prefix}_title`, `${prefix}_desc`, titlePath, descPath, vars);
 }
 
 export async function resolveVerificationPanelText(guildId: string) {

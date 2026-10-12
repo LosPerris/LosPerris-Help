@@ -671,7 +671,7 @@
     "btnReject": "Rechazar",
     "inviteStaffReq": "📢 {{inviter}} quiere invitar a {{target}} al ticket.\n**Staff:** ¿Autorizan esta solicitud?",
     "claimedTitle": "🙋‍♂️ ¡Ticket Reclamado!",
-    "claimedDesc": "Este ticket será atendido personalmente por {{member}}.",
+    "claimedDesc": "Este ticket será atendido personalmente por {{staff}}.",
     "status": "🛡️ Estado",
     "statusInProcess": "En proceso de atención",
     "footerPending": "LosPerris - Esperando staff",

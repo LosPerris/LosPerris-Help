@@ -187,8 +187,7 @@ export async function claimTicket(interaction: ButtonInteraction, ticketConfig: 
 
     await db.setGuildConfig(guild.id, `ticket_claimed_${channel.id}`, guildMember.user.id);
 
-    const claimedEmbed = await UI.getTicketClaimedChannel(guildMember, guild);
-    await (channel as TextChannel).send({ embeds: [claimedEmbed] });
+    await (channel as TextChannel).send(await UI.getTicketClaimedChannel(guildMember, guild));
 
     try {
         const message = interaction.message as Message;
@@ -240,8 +239,8 @@ export async function claimTicket(interaction: ButtonInteraction, ticketConfig: 
         if (ticketData) {
             const ticketOwner = await guild.members.fetch(ticketData.user_id).catch(() => null);
             if (ticketOwner) {
-                const dmEmbed = await UI.getTicketClaimedDM(guild, guildMember);
-                await ticketOwner.send({ embeds: [dmEmbed] }).catch((e) => console.error('Error sending claim DM:', e));
+                const dm = await UI.getTicketClaimedDM(guild, guildMember);
+                await ticketOwner.send(dm).catch((e) => console.error('Error sending claim DM:', e));
             }
         }
     } catch (error) {
@@ -485,8 +484,14 @@ export async function togglePauseTicket(interaction: ButtonInteraction, ticketCo
 
         await interaction.update({ components: [newRow] });
 
-        const embed = currentlyCanSend ? await UI.getPauseNotification(guildMember) : await UI.getResumeNotification(guildMember);
-        await textChannel.send({ embeds: [embed] });
+        if (currentlyCanSend) {
+            await db.setGuildConfig(guild.id, `ticket_paused_${textChannel.id}`, guildMember.user.id);
+        } else {
+            await db.deleteGuildConfig(guild.id, `ticket_paused_${textChannel.id}`);
+        }
+
+        const notice = currentlyCanSend ? await UI.getPauseNotification(guildMember) : await UI.getResumeNotification(guildMember);
+        await textChannel.send(notice);
 
     } catch (e) {
         console.error("Error pausing ticket:", e);
@@ -578,8 +583,7 @@ export async function closeTicket(interaction: ButtonInteraction, ticketConfig: 
 
             await btn.update({ embeds: [UI.createSuccessEmbed(await t(guild.id, 'tickets.closingTranscript'))], components: [] });
 
-            const bubble = await UI.getCloseNotificationBubble(guild.id, selectedReason);
-            await textChannel.send({ embeds: [bubble] });
+            await textChannel.send(await UI.getCloseNotificationBubble(guild, selectedReason));
 
             const category = textChannel.parent;
             if (category) {
@@ -695,6 +699,7 @@ export async function closeTicket(interaction: ButtonInteraction, ticketConfig: 
                 await db.deleteGuildConfig(guild.id, `ticket_config_${textChannel.id}`);
                 await db.deleteGuildConfig(guild.id, `ticket_claimed_${textChannel.id}`);
                 await db.deleteGuildConfig(guild.id, `ticket_subject_${textChannel.id}`);
+                await db.deleteGuildConfig(guild.id, `ticket_paused_${textChannel.id}`);
 
                 if (category) {
                     const freshCategory = await guild.channels.fetch(category.id).catch(() => null) as CategoryChannel | null;

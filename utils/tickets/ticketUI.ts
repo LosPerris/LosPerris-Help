@@ -3,8 +3,60 @@ import config from '../../config/config';
 import { Colors } from '../colors';
 import { t } from '../i18n';
 import type { TicketArchive } from './ticketInfo';
-import { resolveTicketWelcomeText } from '../customMessages';
-import { resolveStyle, withOptionalThumbnail } from '../embedStyle';
+import {
+    EMBED_COLOR_DEFAULTS,
+    resolveEmbedColor,
+    resolveTicketNoticeText,
+    resolveTicketWelcomeText,
+    type TicketNoticeKey,
+} from '../customMessages';
+import { resolveAuthorOpts, resolveStyle, withOptionalThumbnail } from '../embedStyle';
+
+export type TicketNoticePayload = { content?: string; embeds: EmbedBuilder[] };
+
+/** Aviso dentro del ticket (o DM) con el estilo, color, imagen y footer del dashboard. */
+async function buildTicketNotice(
+    guild: Guild,
+    prefix: TicketNoticeKey,
+    vars: Record<string, string | number>,
+    opts: {
+        thumbnailUrl?: string | null;
+        fields?: { name: string; value: string; inline?: boolean }[];
+        footer?: { text: string; iconURL?: string };
+        timestamp?: boolean;
+    } = {}
+): Promise<TicketNoticePayload> {
+    const colorKey = `${prefix}_color` as keyof typeof EMBED_COLOR_DEFAULTS;
+    const [text, color, { style, imageUrl, footer }] = await Promise.all([
+        resolveTicketNoticeText(guild.id, prefix, vars),
+        resolveEmbedColor(guild.id, colorKey, EMBED_COLOR_DEFAULTS[colorKey]),
+        resolveStyle(guild.id, prefix, { footer: opts.footer, footerIconURL: opts.footer?.iconURL }),
+    ]);
+    const extras = await resolveAuthorOpts(guild.id, prefix, style, guild.name, guild.iconURL({ forceStatic: false }));
+
+    if (!style.asEmbed) {
+        const lines = [text.title.trim() ? `**${text.title.trim()}**` : '', text.description.trim()];
+        for (const f of opts.fields || []) lines.push(`**${f.name}:** ${f.value}`);
+        return { content: lines.filter(Boolean).join('\n').slice(0, 2000) || '\u200b', embeds: [] };
+    }
+
+    const embed = new EmbedBuilder().setDescription(text.description.slice(0, 4096) || '\u200b').setColor(color);
+    if (text.title.trim()) embed.setTitle(text.title.trim().slice(0, 256));
+    if (opts.fields?.length) embed.addFields(opts.fields);
+    if (footer && (style.footerText || style.footerIcon)) {
+        embed.setFooter({
+            text: style.footerText ? footer.text.slice(0, 2048) : '\u200b',
+            iconURL: style.footerIcon ? footer.iconURL : undefined,
+        });
+    }
+    if (extras.timestamp) embed.setTimestamp();
+    if (extras.author && extras.authorName) {
+        embed.setAuthor({ name: extras.authorName, iconURL: extras.authorIconURL || undefined });
+    }
+    withOptionalThumbnail(embed, opts.thumbnailUrl, style.thumbnail);
+    if (imageUrl) embed.setImage(imageUrl);
+    return { embeds: [embed] };
+}
 
 export interface TicketRatingContext {
     channelId: string;
@@ -36,26 +88,44 @@ export const ticketUI = {
     createInfoEmbed,
 
     getTicketWelcome: async (user: User, guild: Guild, ticketConfig: any, asunto: string, descripcion: string) => {
-        const [text, { style, imageUrl }] = await Promise.all([
+        const pendingFooter = await t(guild.id, 'tickets.footerPending');
+        const [text, { style, imageUrl, footer }] = await Promise.all([
             resolveTicketWelcomeText(guild.id, {
                 user: user.toString(),
                 asunto,
                 descripcion,
                 guild: guild.name,
             }),
-            // The footer is the ticket status that claiming rewrites, so it isn't customizable.
-            resolveStyle(guild.id, 'ticket_welcome', { keepFooter: true }),
+            resolveStyle(guild.id, 'ticket_welcome', {
+                footer: { text: pendingFooter, iconURL: guild.iconURL() || undefined },
+                footerIconURL: guild.iconURL() || undefined,
+            }),
         ]);
+        const extras = await resolveAuthorOpts(
+            guild.id,
+            'ticket_welcome',
+            style,
+            guild.name,
+            guild.iconURL({ forceStatic: false })
+        );
 
         const embeds: EmbedBuilder[] = [];
         let content: string | undefined;
         if (style.asEmbed) {
             const embed = new EmbedBuilder()
                 .setDescription(text.description.slice(0, 4096) || '\u200b')
-                .setColor(ticketConfig.color_embed || Colors.TICKET)
-                .setTimestamp()
-                .setFooter({ text: await t(guild.id, 'tickets.footerPending'), iconURL: guild.iconURL() || undefined });
+                .setColor(ticketConfig.color_embed || Colors.TICKET);
             if (text.title.trim()) embed.setTitle(text.title.trim().slice(0, 256));
+            if (footer && (style.footerText || style.footerIcon)) {
+                embed.setFooter({
+                    text: style.footerText ? footer.text.slice(0, 2048) : '\u200b',
+                    iconURL: style.footerIcon ? footer.iconURL : undefined,
+                });
+            }
+            if (extras.timestamp) embed.setTimestamp();
+            if (extras.author && extras.authorName) {
+                embed.setAuthor({ name: extras.authorName, iconURL: extras.authorIconURL || undefined });
+            }
             withOptionalThumbnail(embed, guild.iconURL({ forceStatic: false }), style.thumbnail);
             if (imageUrl) embed.setImage(imageUrl);
             embeds.push(embed);
@@ -106,41 +176,38 @@ export const ticketUI = {
     },
 
     getTicketClaimedChannel: async (member: GuildMember, guild: Guild) => {
-        return new EmbedBuilder()
-            .setTitle(await t(guild.id, 'tickets.claimedTitle'))
-            .setDescription(await t(guild.id, 'tickets.claimedDesc', { member: member.toString() }))
-            .addFields({ name: await t(guild.id, 'tickets.status'), value: await t(guild.id, 'tickets.statusInProcess'), inline: true })
-            .setColor(Colors.WARNING)
-            .setThumbnail(member.user.displayAvatarURL({ forceStatic: false }))
-            .setTimestamp()
-            .setFooter({ text: await t(guild.id, 'tickets.footerClaimed', { user: member.user.username }), iconURL: member.user.displayAvatarURL() });
+        const staff = member.toString();
+        return buildTicketNotice(guild, 'ticket_claimed', { member: staff, staff, guild: guild.name }, {
+            thumbnailUrl: member.user.displayAvatarURL({ forceStatic: false }),
+            fields: [{ name: await t(guild.id, 'tickets.status'), value: await t(guild.id, 'tickets.statusInProcess'), inline: true }],
+            footer: { text: await t(guild.id, 'tickets.footerClaimed', { user: member.user.username }), iconURL: member.user.displayAvatarURL() },
+            timestamp: true,
+        });
     },
 
     getTicketClaimedDM: async (guild: Guild, member: GuildMember) => {
-        return new EmbedBuilder()
-            .setTitle(await t(guild.id, 'tickets.dmClaimedTitle'))
-            .setDescription(await t(guild.id, 'tickets.dmClaimedDesc', { guild: guild.name }))
-            .addFields(
+        return buildTicketNotice(guild, 'ticket_claimed_dm', { guild: guild.name, staff: member.toString() }, {
+            thumbnailUrl: member.user.displayAvatarURL({ forceStatic: false }),
+            fields: [
                 { name: await t(guild.id, 'tickets.staffInCharge'), value: `${member.user.tag}\n(${member})`, inline: false },
                 { name: await t(guild.id, 'tickets.instructions'), value: await t(guild.id, 'tickets.instructionsDesc'), inline: false }
-            )
-            .setColor(Colors.WARNING)
-            .setThumbnail(member.user.displayAvatarURL({ forceStatic: false }))
-            .setTimestamp();
+            ],
+            timestamp: true,
+        });
     },
 
     getPauseNotification: async (staffMember: GuildMember) => {
-        return new EmbedBuilder()
-            .setTitle(await t(staffMember.guild.id, 'tickets.pauseTitle'))
-            .setDescription(await t(staffMember.guild.id, 'tickets.pauseDesc', { staff: staffMember.toString() }))
-            .setColor(Colors.INFO);
+        const guild = staffMember.guild;
+        return buildTicketNotice(guild, 'ticket_paused', { staff: staffMember.toString(), guild: guild.name }, {
+            thumbnailUrl: guild.iconURL({ forceStatic: false }),
+        });
     },
 
     getResumeNotification: async (staffMember: GuildMember) => {
-        return new EmbedBuilder()
-            .setTitle(await t(staffMember.guild.id, 'tickets.resumeTitle'))
-            .setDescription(await t(staffMember.guild.id, 'tickets.resumeDesc', { staff: staffMember.toString() }))
-            .setColor(Colors.SUCCESS);
+        const guild = staffMember.guild;
+        return buildTicketNotice(guild, 'ticket_resumed', { staff: staffMember.toString(), guild: guild.name }, {
+            thumbnailUrl: guild.iconURL({ forceStatic: false }),
+        });
     },
 
     getVoiceApprovalRequest: async (member: GuildMember) => {
@@ -195,12 +262,11 @@ export const ticketUI = {
         return { embeds: [embed], components: [row] };
     },
 
-    getCloseNotificationBubble: async (guildId: string, selectedReason: string) => {
-        return new EmbedBuilder()
-            .setTitle(await t(guildId, 'tickets.closeBubbleTitle'))
-            .setDescription(await t(guildId, 'tickets.closeBubbleDesc', { reason: selectedReason }))
-            .setColor(Colors.ERROR)
-            .setTimestamp();
+    getCloseNotificationBubble: async (guild: Guild, selectedReason: string) => {
+        return buildTicketNotice(guild, 'ticket_closing', { reason: selectedReason, guild: guild.name }, {
+            thumbnailUrl: guild.iconURL({ forceStatic: false }),
+            timestamp: true,
+        });
     },
 
     getLogEmbed: async (channel: TextChannel, ticketOwner: GuildMember | null, member: GuildMember, selectedReason: string, openTime: number, closeTime: number, guild: Guild, claimedBy: GuildMember | null = null) => {

@@ -15,6 +15,8 @@ export type MessageStyle = {
     footerText: boolean;
     footerIcon: boolean;
     image: boolean;
+    author: boolean;
+    timestamp: boolean;
 };
 
 /** Fallback when Imagen is on but the server has no URL configured. */
@@ -31,12 +33,14 @@ function isHttpUrl(raw: string): boolean {
 
 /** Preferencias de formato por tipo (warn, ban, auto_ban_public, …). */
 export async function getMessageStyle(guildId: string, prefix: string): Promise<MessageStyle> {
-    const [asEmbedRaw, thumbRaw, footerTextRaw, footerIconRaw, imageRaw] = await Promise.all([
+    const [asEmbedRaw, thumbRaw, footerTextRaw, footerIconRaw, imageRaw, authorRaw, timestampRaw] = await Promise.all([
         db.getGuildConfig(guildId, `${prefix}_as_embed`),
         db.getGuildConfig(guildId, `${prefix}_thumbnail`),
         db.getGuildConfig(guildId, `${prefix}_footer_text`),
         db.getGuildConfig(guildId, `${prefix}_footer_icon`),
         db.getGuildConfig(guildId, `${prefix}_image`),
+        db.getGuildConfig(guildId, `${prefix}_author`),
+        db.getGuildConfig(guildId, `${prefix}_timestamp`),
     ]);
     return {
         asEmbed: coerceBool(asEmbedRaw, true),
@@ -44,6 +48,8 @@ export async function getMessageStyle(guildId: string, prefix: string): Promise<
         footerText: coerceBool(footerTextRaw, true),
         footerIcon: coerceBool(footerIconRaw, true),
         image: coerceBool(imageRaw, false),
+        author: coerceBool(authorRaw, false),
+        timestamp: coerceBool(timestampRaw, prefix.startsWith('ticket_')),
     };
 }
 
@@ -157,7 +163,28 @@ type SendOpts = {
     /** Si el mensaje trae footer: mostrar el icono. Por defecto sí. */
     footerIcon?: boolean;
     timestamp?: boolean;
+    author?: boolean;
+    authorName?: string;
+    authorIconURL?: string | null;
 };
+
+export async function resolveAuthorOpts(
+    guildId: string,
+    prefix: string,
+    style: MessageStyle,
+    fallbackName: string,
+    iconURL?: string | null
+) {
+    if (!style.author) return { author: false as const, timestamp: style.timestamp };
+    const raw = await db.getGuildConfig(guildId, `${prefix}_author_name`);
+    const name = typeof raw === 'string' && raw.trim() ? raw.trim().slice(0, 256) : fallbackName;
+    return {
+        author: true as const,
+        authorName: name,
+        authorIconURL: iconURL || undefined,
+        timestamp: style.timestamp,
+    };
+}
 
 /** Envía embed o texto plano según preferencias del servidor. */
 export async function sendStyledAnnouncement(channel: any, opts: SendOpts): Promise<any> {
@@ -192,6 +219,9 @@ export async function sendStyledAnnouncement(channel: any, opts: SendOpts): Prom
         }
     }
     if (opts.timestamp) embed.setTimestamp();
+    if (opts.author && opts.authorName?.trim()) {
+        embed.setAuthor({ name: opts.authorName.trim().slice(0, 256), iconURL: opts.authorIconURL || undefined });
+    }
     withOptionalThumbnail(embed, opts.thumbnailUrl, opts.thumbnail);
     if (opts.imageUrl) embed.setImage(opts.imageUrl);
 

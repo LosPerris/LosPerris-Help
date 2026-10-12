@@ -1,6 +1,6 @@
 import { TextChannel } from 'discord.js';
 import db from '../config/database';
-import { resolveStyle, sendStyledAnnouncement, StyleFooter } from './embedStyle';
+import { resolveAuthorOpts, resolveStyle, sendStyledAnnouncement, StyleFooter } from './embedStyle';
 
 /** Canal para anuncios públicos de ban/kick/timeout/unban/unwarn. */
 export async function resolveModPublicChannel(guild: any, fallbackChannel: any): Promise<any> {
@@ -42,6 +42,8 @@ type StyledPublicOpts = {
     footerIconURL?: string | null;
     /** No sustituir el footer del comando por `{prefix}_footer`. */
     keepFooter?: boolean;
+    /** Nombre del autor si el dashboard no pone uno. */
+    authorFallbackName?: string;
 };
 
 /** Anuncio público respetando as_embed / thumbnail del dashboard. */
@@ -59,6 +61,13 @@ export async function sendPublicStyled(
             footerIconURL: opts.footerIconURL ?? guild.iconURL?.(),
             keepFooter: opts.keepFooter,
         });
+        const extras = await resolveAuthorOpts(
+            guild.id,
+            opts.stylePrefix,
+            style,
+            guild.name,
+            guild.iconURL?.()
+        );
         return await sendStyledAnnouncement(channel, {
             asEmbed: style.asEmbed,
             thumbnail: style.thumbnail,
@@ -71,7 +80,7 @@ export async function sendPublicStyled(
             footer,
             footerText: style.footerText,
             footerIcon: style.footerIcon,
-            timestamp: true,
+            ...extras,
         });
     } catch (e) {
         console.error('Error enviando anuncio estilizado:', e);
@@ -91,6 +100,13 @@ export async function sendStyledToTarget(
         footerIconURL: opts.footerIconURL,
         keepFooter: opts.keepFooter,
     });
+    const extras = await resolveAuthorOpts(
+        guildId,
+        opts.stylePrefix,
+        style,
+        opts.authorFallbackName || 'LosPerris Help',
+        opts.footerIconURL
+    );
     return sendStyledAnnouncement(target, {
         asEmbed: style.asEmbed,
         thumbnail: style.thumbnail,
@@ -103,6 +119,6 @@ export async function sendStyledToTarget(
         footer,
         footerText: style.footerText,
         footerIcon: style.footerIcon,
-        timestamp: Boolean(footer),
+        ...extras,
     });
 }

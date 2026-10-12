@@ -12,7 +12,7 @@ import {
     resolveEmbedColor,
     EMBED_COLOR_DEFAULTS,
 } from '../../utils/customMessages';
-import { resolveStyle, sendStyledAnnouncement } from '../../utils/embedStyle';
+import { resolveAuthorOpts, resolveStyle, sendStyledAnnouncement } from '../../utils/embedStyle';
 
 /** Prefiere el canal de warns; si no, el de mod pública; si no, el canal actual. */
 async function resolvePublicUnwarnChannel(guild: any, fallbackChannel: any) {
@@ -102,6 +102,7 @@ export default {
                     const { style, imageUrl, footer } = await resolveStyle(guildId, 'unwarn', {
                         footerIconURL: guild.iconURL(),
                     });
+                    const extras = await resolveAuthorOpts(guildId, 'unwarn', style, guild.name, guild.iconURL());
                     sent = await sendStyledAnnouncement(publicChannel, {
                         asEmbed: style.asEmbed,
                         thumbnail: style.thumbnail,
@@ -114,7 +115,7 @@ export default {
                         footerText: style.footerText,
                         footerIcon: style.footerIcon,
                         imageUrl,
-                        timestamp: true,
+                        ...extras,
                     });
                 } catch (e) {
                     console.error('Error enviando unwarn público:', e);
