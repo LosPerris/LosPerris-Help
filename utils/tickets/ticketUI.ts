@@ -3,6 +3,8 @@ import config from '../../config/config';
 import { Colors } from '../colors';
 import { t } from '../i18n';
 import type { TicketArchive } from './ticketInfo';
+import { resolveTicketWelcomeText } from '../customMessages';
+import { resolveStyle, withOptionalThumbnail } from '../embedStyle';
 
 export interface TicketRatingContext {
     channelId: string;
@@ -34,13 +36,33 @@ export const ticketUI = {
     createInfoEmbed,
 
     getTicketWelcome: async (user: User, guild: Guild, ticketConfig: any, asunto: string, descripcion: string) => {
-        const embed = new EmbedBuilder()
-            .setTitle(await t(guild.id, 'tickets.welcomeTitle', { asunto }))
-            .setDescription(await t(guild.id, 'tickets.welcomeDesc', { user: user.toString(), descripcion }))
-            .setColor(ticketConfig.color_embed || Colors.TICKET)
-            .setThumbnail(guild.iconURL({ forceStatic: false }))
-            .setTimestamp()
-            .setFooter({ text: await t(guild.id, 'tickets.footerPending'), iconURL: guild.iconURL() || undefined });
+        const [text, { style, imageUrl }] = await Promise.all([
+            resolveTicketWelcomeText(guild.id, {
+                user: user.toString(),
+                asunto,
+                descripcion,
+                guild: guild.name,
+            }),
+            // The footer is the ticket status that claiming rewrites, so it isn't customizable.
+            resolveStyle(guild.id, 'ticket_welcome', { keepFooter: true }),
+        ]);
+
+        const embeds: EmbedBuilder[] = [];
+        let content: string | undefined;
+        if (style.asEmbed) {
+            const embed = new EmbedBuilder()
+                .setDescription(text.description.slice(0, 4096) || '\u200b')
+                .setColor(ticketConfig.color_embed || Colors.TICKET)
+                .setTimestamp()
+                .setFooter({ text: await t(guild.id, 'tickets.footerPending'), iconURL: guild.iconURL() || undefined });
+            if (text.title.trim()) embed.setTitle(text.title.trim().slice(0, 256));
+            withOptionalThumbnail(embed, guild.iconURL({ forceStatic: false }), style.thumbnail);
+            if (imageUrl) embed.setImage(imageUrl);
+            embeds.push(embed);
+        } else {
+            const lines = [text.title.trim() ? `**${text.title.trim()}**` : '', text.description.trim()].filter(Boolean);
+            content = lines.join('\n');
+        }
 
         const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
             new ButtonBuilder().setCustomId('ticket_claim').setLabel(await t(guild.id, 'tickets.btnClaim')).setEmoji('🙋‍♂️').setStyle(ButtonStyle.Success),
@@ -49,7 +71,7 @@ export const ticketUI = {
             new ButtonBuilder().setCustomId('ticket_close').setLabel(await t(guild.id, 'tickets.btnClose')).setEmoji('🔒').setStyle(ButtonStyle.Danger)
         );
 
-        return { embeds: [embed], components: [row] };
+        return { content, embeds, components: [row] };
     },
 
     getTicketCreatedReply: async (channel: TextChannel, ticketConfig: any, user: User) => {

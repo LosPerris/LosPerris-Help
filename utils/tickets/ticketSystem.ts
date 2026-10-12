@@ -136,7 +136,12 @@ export async function createTicket(interaction: any, ticketConfig: any, asunto: 
     }
 
     const welcomeMsg = await UI.getTicketWelcome(user, guild, ticketConfig, asunto, descripcion);
-    await channel.send({ content: `${user} || <@&${ticketConfig.rol_staff1}>`, embeds: welcomeMsg.embeds, components: welcomeMsg.components });
+    const pings = `${user} || <@&${ticketConfig.rol_staff1}>`;
+    await channel.send({
+        content: (welcomeMsg.content ? `${pings}\n\n${welcomeMsg.content}` : pings).slice(0, 2000),
+        embeds: welcomeMsg.embeds,
+        components: welcomeMsg.components
+    });
 
     await db.setGuildConfig(guild.id, `ticket_chan_${channel.id}`, JSON.stringify(ticketConfig));
     await db.setGuildConfig(guild.id, `ticket_subject_${channel.id}`, asunto);

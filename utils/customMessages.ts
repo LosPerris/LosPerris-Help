@@ -162,6 +162,20 @@ export async function resolveAutoBanPublicText(guildId: string, vars: { user: st
     return t(guildId, 'commands.warn.autoBanPublic', vars);
 }
 
+export async function resolveTicketWelcomeText(
+    guildId: string,
+    vars: { user: string; asunto: string; descripcion: string; guild: string }
+) {
+    return resolvePair(
+        guildId,
+        'ticket_welcome_title',
+        'ticket_welcome_desc',
+        'tickets.welcomeTitle',
+        'tickets.welcomeDesc',
+        vars
+    );
+}
+
 export async function resolveVerificationPanelText(guildId: string) {
     const customTitle = await db.getGuildConfig(guildId, 'verification_title');
     const customDesc = await db.getGuildConfig(guildId, 'verification_desc');
