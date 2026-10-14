@@ -6,6 +6,7 @@ import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
 import { getModerationSettings } from '../../utils/guildSettings';
 import { sendPublicStyled } from '../../utils/modPublic';
+import { moderationContext } from '../../utils/messageContext';
 import { resolveUnbanPublicText, resolveEmbedColor, EMBED_COLOR_DEFAULTS } from '../../utils/customMessages';
 
 export default {
@@ -52,7 +53,16 @@ export default {
             await interaction.guild.members.unban(userId, razon);
             await db.addModAction('unban', interaction.guildId, userId, interaction.user.id, razon);
 
-            const publicText = await resolveUnbanPublicText(guildId, { userId, reason: razon });
+            const unbannedUser = await interaction.client.users.fetch(userId).catch(() => null);
+            const unbanCtx = moderationContext({
+                guild: interaction.guild,
+                target: unbannedUser,
+                targetId: userId,
+                moderator: interaction.user,
+                extra: { reason: razon },
+            });
+            const unbanVars = unbanCtx.vars;
+            const publicText = await resolveUnbanPublicText(guildId, unbanVars);
             const unbanColor = await resolveEmbedColor(guildId, 'unban_color', EMBED_COLOR_DEFAULTS.unban_color);
             const unbanFields = [
                 { name: await t(guildId, 'common.logUser'), value: `\`${userId}\``, inline: true },
@@ -72,6 +82,7 @@ export default {
                     color: unbanColor,
                     thumbnailUrl: interaction.guild.iconURL(),
                     fields: unbanFields,
+                    context: unbanCtx,
                 });
                 const channelMention = sent?.channel?.toString?.() || interaction.channel?.toString?.() || '';
                 await interaction.editReply({

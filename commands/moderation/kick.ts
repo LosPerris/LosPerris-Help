@@ -7,6 +7,7 @@ import { t } from '../../utils/i18n';
 import { slashDesc, slashOpt } from '../../utils/slashI18n';
 import { getModerationSettings } from '../../utils/guildSettings';
 import { sendPublicStyled, sendStyledToTarget } from '../../utils/modPublic';
+import { moderationContext } from '../../utils/messageContext';
 import {
     resolveKickDmText,
     resolveKickPublicText,
@@ -69,9 +70,12 @@ export default {
             const modSettings = await getModerationSettings(guild.id);
             const isSlash = interactionOrMessage.isChatInputCommand?.();
 
+            const kickCtx = moderationContext({ guild, target: usuario, moderator: author, extra: { reason: motivo } });
+            const kickVars = kickCtx.vars;
+
             if (modSettings.kick_dm) {
                 try {
-                    const dmText = await resolveKickDmText(guildId, { guild: guild.name, reason: motivo });
+                    const dmText = await resolveKickDmText(guildId, kickVars);
                     await sendStyledToTarget(usuario, guildId, {
                         stylePrefix: 'kick_dm',
                         title: dmText.title,
@@ -79,6 +83,7 @@ export default {
                         color: await resolveEmbedColor(guildId, 'kick_dm_color', EMBED_COLOR_DEFAULTS.kick_dm_color),
                         thumbnailUrl: guild.iconURL(),
                         footerIconURL: guild.iconURL(),
+                        context: kickCtx,
                     });
                 } catch (e) {
                     console.error('Error sending kick DM:', e);
@@ -88,15 +93,15 @@ export default {
             await usuario.kick(motivo);
             await db.addModAction('kick', guild.id, usuario.id, author.id, motivo);
 
-            const publicText = await resolveKickPublicText(guildId, { user: usuario.toString(), reason: motivo });
+            const publicText = await resolveKickPublicText(guildId, kickVars);
             const kickColor = await resolveEmbedColor(guildId, 'kick_color', EMBED_COLOR_DEFAULTS.kick_color);
             const kickFields = [
-                { name: await t(guildId, 'common.logUser'), value: `${usuario.user.tag}\n\`${usuario.id}\``, inline: true },
+                { name: await t(guildId, 'common.logUser'), value: `${usuario.user.tag}\n${usuario.toString()}\n\`${usuario.id}\``, inline: true },
                 { name: await t(guildId, 'common.logModerator'), value: `${author.tag}\n<@${author.id}>`, inline: true },
                 { name: await t(guildId, 'common.logReason'), value: motivo, inline: false },
             ];
             const kickFooter = {
-                text: await t(guildId, 'commands.kick.moderatorFooter', { mod: author.tag }),
+                text: await t(guildId, 'commands.kick.moderatorFooter', { mod: '{{moderator_tag}}' }),
                 iconURL: author.displayAvatarURL(),
             };
 
@@ -113,6 +118,7 @@ export default {
                     thumbnailUrl: usuario.displayAvatarURL(),
                     fields: kickFields,
                     footer: kickFooter,
+                    context: kickCtx,
                 });
                 if (isSlash) {
                     const channelMention = sent?.channel?.toString?.() || interactionOrMessage.channel?.toString?.() || '';

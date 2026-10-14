@@ -135,12 +135,14 @@ export async function createTicket(interaction: any, ticketConfig: any, asunto: 
         });
     }
 
-    const welcomeMsg = await UI.getTicketWelcome(user, guild, ticketConfig, asunto, descripcion);
+    const welcomeMsg = await UI.getTicketWelcome(user, guild, ticketConfig, asunto, descripcion, channel);
     const pings = `${user} || <@&${ticketConfig.rol_staff1}>`;
     await channel.send({
         content: (welcomeMsg.content ? `${pings}\n\n${welcomeMsg.content}` : pings).slice(0, 2000),
         embeds: welcomeMsg.embeds,
-        components: welcomeMsg.components
+        components: welcomeMsg.components,
+        // Solo avisa al autor y al rol de staff; el asunto/descripción del usuario no puede mencionar a nadie más.
+        allowedMentions: { users: [user.id], roles: [ticketConfig.rol_staff1].filter(Boolean) },
     });
 
     await db.setGuildConfig(guild.id, `ticket_chan_${channel.id}`, JSON.stringify(ticketConfig));
@@ -187,7 +189,9 @@ export async function claimTicket(interaction: ButtonInteraction, ticketConfig: 
 
     await db.setGuildConfig(guild.id, `ticket_claimed_${channel.id}`, guildMember.user.id);
 
-    await (channel as TextChannel).send(await UI.getTicketClaimedChannel(guildMember, guild));
+    const claimTicketData = await db.getTicketByChannel(channel.id).catch(() => null);
+    const claimCtx = { ownerId: claimTicketData?.user_id ?? null, ticketConfig, channel: channel as TextChannel };
+    await (channel as TextChannel).send(await UI.getTicketClaimedChannel(guildMember, guild, claimCtx));
 
     try {
         const message = interaction.message as Message;
@@ -235,11 +239,12 @@ export async function claimTicket(interaction: ButtonInteraction, ticketConfig: 
     });
 
     try {
-        const ticketData = await db.getTicketByChannel(channel.id);
+        // Ya leído arriba para el aviso del canal: no se repite la consulta.
+        const ticketData = claimTicketData;
         if (ticketData) {
             const ticketOwner = await guild.members.fetch(ticketData.user_id).catch(() => null);
             if (ticketOwner) {
-                const dm = await UI.getTicketClaimedDM(guild, guildMember);
+                const dm = await UI.getTicketClaimedDM(guild, guildMember, { owner: ticketOwner, ticketConfig, channel: channel as TextChannel });
                 await ticketOwner.send(dm).catch((e) => console.error('Error sending claim DM:', e));
             }
         }
@@ -490,7 +495,10 @@ export async function togglePauseTicket(interaction: ButtonInteraction, ticketCo
             await db.deleteGuildConfig(guild.id, `ticket_paused_${textChannel.id}`);
         }
 
-        const notice = currentlyCanSend ? await UI.getPauseNotification(guildMember) : await UI.getResumeNotification(guildMember);
+        const noticeCtx = { ownerId, ticketConfig, channel: textChannel };
+        const notice = currentlyCanSend
+            ? await UI.getPauseNotification(guildMember, noticeCtx)
+            : await UI.getResumeNotification(guildMember, noticeCtx);
         await textChannel.send(notice);
 
     } catch (e) {
@@ -583,7 +591,12 @@ export async function closeTicket(interaction: ButtonInteraction, ticketConfig: 
 
             await btn.update({ embeds: [UI.createSuccessEmbed(await t(guild.id, 'tickets.closingTranscript'))], components: [] });
 
-            await textChannel.send(await UI.getCloseNotificationBubble(guild, selectedReason));
+            const bubbleTicket = await db.getTicketByChannel(textChannel.id).catch(() => null);
+            await textChannel.send(await UI.getCloseNotificationBubble(guild, selectedReason, guildMember, {
+                ownerId: bubbleTicket?.user_id ?? null,
+                ticketConfig,
+                channel: textChannel,
+            }));
 
             const category = textChannel.parent;
             if (category) {
@@ -620,7 +633,7 @@ export async function closeTicket(interaction: ButtonInteraction, ticketConfig: 
                 }
             }
 
-            const ticketData = await db.getTicketByChannel(textChannel.id);
+            const ticketData = bubbleTicket; // misma fila que el aviso de cierre: sin segunda consulta
             const ticketOwner = ticketData ? await guild.members.fetch(ticketData.user_id).catch(() => null) : null;
             const openTime = textChannel.createdTimestamp;
             const closeTime = Date.now();

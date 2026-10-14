@@ -17,13 +17,10 @@ import axios from 'axios';
 import config from '../../config/config';
 import db from '../../config/database';
 import { t } from '../i18n';
-import { resolveVerificationPanelText, resolveEmbedColor, EMBED_COLOR_DEFAULTS } from '../customMessages';
-import {
-    getMessageStyle,
-    resolveStyleFooterText,
-    resolveStyleImageUrl,
-    withOptionalThumbnail,
-} from '../embedStyle';
+import { applyTemplate, resolveVerificationPanelText, resolveEmbedColor, EMBED_COLOR_DEFAULTS } from '../customMessages';
+import { getMessageStyle, resolveStyleFooterText } from '../embedStyle';
+import { buildStyledMessage } from '../modPublic';
+import { verificationContext } from '../messageContext';
 
 interface CaptchaSession {
     captchaId: string;
@@ -81,17 +78,23 @@ export async function setupVerification(interaction: CommandInteraction, channel
     if (!interaction.guild) return;
     const guildId = interaction.guildId || 'es';
 
-    const panelText = await resolveVerificationPanelText(guildId);
+    // El panel se publica una vez: solo hay variables del servidor ({{guild}}, {{icon_server}}).
+    const verifyCtx = verificationContext(interaction.guild);
+    const rawPanelText = await resolveVerificationPanelText(guildId);
+    const panelText = {
+        title: applyTemplate(rawPanelText.title, verifyCtx.vars),
+        description: applyTemplate(rawPanelText.description, verifyCtx.vars),
+    };
     const style = await getMessageStyle(guildId, 'verification');
     const panelColor = await resolveEmbedColor(guildId, 'verification_color', EMBED_COLOR_DEFAULTS.verification_color);
     const iconUrl = interaction.guild.iconURL({ forceStatic: false });
-    const imageUrl = await resolveStyleImageUrl(guildId, 'verification');
     const footerText = await resolveStyleFooterText(
         guildId,
         'verification',
         await t(guildId, 'verification.footerReq', {
             provider: provider === 'cloudflare' ? 'Cloudflare' : 'Google',
-        })
+        }),
+        verifyCtx.vars
     );
 
     const safeRemoveId = removeRoleId || 'none';
@@ -117,21 +120,19 @@ export async function setupVerification(interaction: CommandInteraction, channel
         : {
             content: null,
             components: [row],
-            embeds: [(() => {
-                const embed = new EmbedBuilder()
-                    .setTitle(panelText.title)
-                    .setDescription(panelText.description)
-                    .setColor(panelColor as ColorResolvable);
-                if (style.footerText || style.footerIcon) {
-                    embed.setFooter({
-                        text: style.footerText ? footerText : '\u200b',
-                        iconURL: style.footerIcon ? iconUrl || undefined : undefined,
-                    });
-                }
-                withOptionalThumbnail(embed, iconUrl, style.thumbnail);
-                if (imageUrl) embed.setImage(imageUrl);
-                return embed;
-            })()],
+            embeds: (await buildStyledMessage(guildId, {
+                stylePrefix: 'verification',
+                title: panelText.title,
+                description: panelText.description,
+                color: panelColor,
+                footer: { text: footerText, iconURL: iconUrl || undefined },
+                footerIconURL: iconUrl,
+                keepFooter: true,
+                thumbnailUrl: iconUrl,
+                guildIconURL: iconUrl,
+                authorFallbackName: interaction.guild.name,
+                context: verifyCtx,
+            }))?.embeds ?? [],
         };
 
     const savedId = await db.getGuildConfig(guildId, 'verification_message_id');

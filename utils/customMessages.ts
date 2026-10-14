@@ -50,13 +50,15 @@ async function resolvePair(
     const customTitle = await db.getGuildConfig(guildId, titleKey);
     const customDesc = await db.getGuildConfig(guildId, descKey);
 
+    // String guardado (aunque sea "") = texto del usuario; "" = sin título/descripción.
+    // Solo null (nunca configurado) usa el texto por defecto del bot.
     const title =
-        typeof customTitle === 'string' && customTitle.trim()
+        typeof customTitle === 'string'
             ? applyTemplate(customTitle.trim(), vars)
             : await t(guildId, defaultTitlePath, vars);
 
     let descTemplate: string;
-    if (typeof customDesc === 'string' && customDesc.trim()) {
+    if (typeof customDesc === 'string') {
         descTemplate = customDesc.trim();
     } else {
         const placeholders = descPlaceholderVars || Object.fromEntries(Object.keys(vars).map((k) => [k, `{{${k}}}`]));
@@ -69,32 +71,30 @@ async function resolvePair(
     };
 }
 
-export async function resolveWarnEmbedText(guildId: string, userMention: string) {
-    return resolvePair(guildId, 'warn_title', 'warn_desc', 'commands.warn.issuedTitle', 'commands.warn.issuedDesc', {
-        user: userMention,
-    });
+export async function resolveWarnEmbedText(
+    guildId: string,
+    vars: Record<string, string | number>
+) {
+    return resolvePair(guildId, 'warn_title', 'warn_desc', 'commands.warn.issuedTitle', 'commands.warn.issuedDesc', vars);
 }
 
-export async function resolveBanPublicText(guildId: string, vars: { user: string; reason: string }) {
+export async function resolveBanPublicText(guildId: string, vars: Record<string, string | number>) {
     return resolvePair(guildId, 'ban_title', 'ban_desc', 'commands.ban.successTitle', 'commands.ban.successDesc', vars);
 }
 
-export async function resolveBanDmText(guildId: string, vars: { guild: string; reason: string }) {
+export async function resolveBanDmText(guildId: string, vars: Record<string, string | number>) {
     return resolvePair(guildId, 'ban_dm_title', 'ban_dm_desc', 'commands.ban.dmTitle', 'commands.ban.dmDesc', vars);
 }
 
-export async function resolveKickPublicText(guildId: string, vars: { user: string; reason: string }) {
+export async function resolveKickPublicText(guildId: string, vars: Record<string, string | number>) {
     return resolvePair(guildId, 'kick_title', 'kick_desc', 'commands.kick.successTitle', 'commands.kick.successDesc', vars);
 }
 
-export async function resolveKickDmText(guildId: string, vars: { guild: string; reason: string }) {
+export async function resolveKickDmText(guildId: string, vars: Record<string, string | number>) {
     return resolvePair(guildId, 'kick_dm_title', 'kick_dm_desc', 'commands.kick.dmTitle', 'commands.kick.dmDesc', vars);
 }
 
-export async function resolveTimeoutPublicText(
-    guildId: string,
-    vars: { user: string; reason: string; duration: string }
-) {
+export async function resolveTimeoutPublicText(guildId: string, vars: Record<string, string | number>) {
     return resolvePair(
         guildId,
         'timeout_title',
@@ -105,10 +105,7 @@ export async function resolveTimeoutPublicText(
     );
 }
 
-export async function resolveTimeoutDmText(
-    guildId: string,
-    vars: { guild: string; reason: string; duration: string }
-) {
+export async function resolveTimeoutDmText(guildId: string, vars: Record<string, string | number>) {
     return resolvePair(
         guildId,
         'timeout_dm_title',
@@ -119,7 +116,7 @@ export async function resolveTimeoutDmText(
     );
 }
 
-export async function resolveUnwarnPublicText(guildId: string, vars: { user: string; count: number | string }) {
+export async function resolveUnwarnPublicText(guildId: string, vars: Record<string, string | number>) {
     return resolvePair(
         guildId,
         'unwarn_title',
@@ -130,7 +127,7 @@ export async function resolveUnwarnPublicText(guildId: string, vars: { user: str
     );
 }
 
-export async function resolveUnwarnDmText(guildId: string, vars: { guild: string; count: number | string }) {
+export async function resolveUnwarnDmText(guildId: string, vars: Record<string, string | number>) {
     return resolvePair(
         guildId,
         'unwarn_dm_title',
@@ -141,14 +138,14 @@ export async function resolveUnwarnDmText(guildId: string, vars: { guild: string
     );
 }
 
-export async function resolveUnbanPublicText(guildId: string, vars: { userId: string; reason: string }) {
+export async function resolveUnbanPublicText(guildId: string, vars: Record<string, string | number>) {
     return resolvePair(guildId, 'unban_title', 'unban_desc', 'commands.unban.successTitle', 'commands.unban.successDesc', {
         ...vars,
-        user: vars.userId,
+        user: String(vars.user ?? vars.userId ?? ''),
     });
 }
 
-export async function resolveAutoBanDmText(guildId: string, vars: { guild: string; threshold: number | string }) {
+export async function resolveAutoBanDmText(guildId: string, vars: Record<string, string | number>) {
     return resolvePair(
         guildId,
         'auto_ban_dm_title',
@@ -159,9 +156,9 @@ export async function resolveAutoBanDmText(guildId: string, vars: { guild: strin
     );
 }
 
-export async function resolveAutoBanPublicText(guildId: string, vars: { user: string; threshold: number | string }) {
+export async function resolveAutoBanPublicText(guildId: string, vars: Record<string, string | number>) {
     const custom = await db.getGuildConfig(guildId, 'auto_ban_public');
-    if (typeof custom === 'string' && custom.trim()) {
+    if (typeof custom === 'string') {
         return applyTemplate(custom.trim(), vars);
     }
     return t(guildId, 'commands.warn.autoBanPublic', vars);
@@ -169,7 +166,7 @@ export async function resolveAutoBanPublicText(guildId: string, vars: { user: st
 
 export async function resolveTicketWelcomeText(
     guildId: string,
-    vars: { user: string; asunto: string; descripcion: string; guild: string }
+    vars: Record<string, string | number>
 ) {
     return resolvePair(
         guildId,
@@ -205,12 +202,8 @@ export async function resolveVerificationPanelText(guildId: string) {
     const customTitle = await db.getGuildConfig(guildId, 'verification_title');
     const customDesc = await db.getGuildConfig(guildId, 'verification_desc');
     const title =
-        typeof customTitle === 'string' && customTitle.trim()
-            ? customTitle.trim()
-            : await t(guildId, 'verification.titleReq');
+        typeof customTitle === 'string' ? customTitle.trim() : await t(guildId, 'verification.titleReq');
     const description =
-        typeof customDesc === 'string' && customDesc.trim()
-            ? customDesc.trim()
-            : await t(guildId, 'verification.descReq');
+        typeof customDesc === 'string' ? customDesc.trim() : await t(guildId, 'verification.descReq');
     return { title, description };
 }

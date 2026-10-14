@@ -1,6 +1,7 @@
 import { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle } from 'discord.js';
 import config from '../../config/config';
 import { Colors } from '../colors';
+import { BUILTIN_ICON_URLS } from '../embedStyle';
 import { t } from '../i18n';
 
 export interface GiveawayData {
@@ -24,7 +25,7 @@ export const giveawayUI = {
             .setDescription(await t(guildId, 'giveaways.newDesc', { prize: data.prize, end: endTimestamp, host: data.host_id, winners: data.winners_count, req: roleReqText }))
             .addFields({ name: await t(guildId, 'giveaways.participants'), value: `\`${participantCount}\``, inline: true })
             .setColor(Colors.GOLD)
-            .setThumbnail('https://cdn-icons-png.flaticon.com/512/4213/4213958.png')
+            .setThumbnail(BUILTIN_ICON_URLS.icon_gift)
             .setFooter({ text: await t(guildId, 'giveaways.footer') })
             .setTimestamp(data.end_time);
     },

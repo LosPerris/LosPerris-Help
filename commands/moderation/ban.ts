@@ -6,6 +6,7 @@ import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
 import { getModerationSettings } from '../../utils/guildSettings';
 import { sendPublicStyled, sendStyledToTarget } from '../../utils/modPublic';
+import { moderationContext } from '../../utils/messageContext';
 import {
     resolveBanDmText,
     resolveBanPublicText,
@@ -75,9 +76,12 @@ export default {
             const modSettings = await getModerationSettings(guild.id);
             const isSlash = interactionOrMessage.isChatInputCommand?.();
 
+            const banCtx = moderationContext({ guild, target: usuario, moderator: author, extra: { reason: razon } });
+            const banVars = banCtx.vars;
+
             if (modSettings.ban_dm) {
                 try {
-                    const dmText = await resolveBanDmText(guildId, { guild: guild.name, reason: razon });
+                    const dmText = await resolveBanDmText(guildId, banVars);
                     await sendStyledToTarget(usuario, guildId, {
                         stylePrefix: 'ban_dm',
                         title: dmText.title,
@@ -85,6 +89,7 @@ export default {
                         color: await resolveEmbedColor(guildId, 'ban_dm_color', EMBED_COLOR_DEFAULTS.ban_dm_color),
                         thumbnailUrl: guild.iconURL(),
                         footerIconURL: guild.iconURL(),
+                        context: banCtx,
                     });
                 } catch (e) {
                     console.error('Error sending ban DM:', e);
@@ -94,15 +99,15 @@ export default {
             await guild.members.ban(usuario, { reason: razon });
             await db.addModAction('ban', guild.id, usuario.id, author.id, razon);
 
-            const publicText = await resolveBanPublicText(guildId, { user: usuario.toString(), reason: razon });
+            const publicText = await resolveBanPublicText(guildId, banVars);
             const banColor = await resolveEmbedColor(guildId, 'ban_color', EMBED_COLOR_DEFAULTS.ban_color);
             const banFields = [
-                { name: await t(guildId, 'common.logUser'), value: `${usuario.tag}\n\`${usuario.id}\``, inline: true },
+                { name: await t(guildId, 'common.logUser'), value: `${usuario.tag}\n${usuario.toString?.() || `<@${usuario.id}>`}\n\`${usuario.id}\``, inline: true },
                 { name: await t(guildId, 'common.logModerator'), value: `${author.tag}\n<@${author.id}>`, inline: true },
                 { name: await t(guildId, 'common.logReason'), value: razon, inline: false },
             ];
             const banFooter = {
-                text: await t(guildId, 'commands.kick.moderatorFooter', { mod: author.tag }),
+                text: await t(guildId, 'commands.kick.moderatorFooter', { mod: '{{moderator_tag}}' }),
                 iconURL: author.displayAvatarURL(),
             };
 
@@ -119,6 +124,7 @@ export default {
                     thumbnailUrl: usuario.displayAvatarURL(),
                     fields: banFields,
                     footer: banFooter,
+                    context: banCtx,
                 });
                 if (isSlash) {
                     const channelMention = sent?.channel?.toString?.() || interactionOrMessage.channel?.toString?.() || '';

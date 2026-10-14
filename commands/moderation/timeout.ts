@@ -6,6 +6,7 @@ import { t } from '../../utils/i18n';
 import { slashDesc, slashOpt } from '../../utils/slashI18n';
 import { getModerationSettings, getCommandPrefix } from '../../utils/guildSettings';
 import { sendPublicStyled, sendStyledToTarget } from '../../utils/modPublic';
+import { moderationContext } from '../../utils/messageContext';
 import {
     resolveTimeoutDmText,
     resolveTimeoutPublicText,
@@ -54,30 +55,29 @@ async function handleTimeout(
         const modSettings = await getModerationSettings(guild.id);
         await usuario.timeout(msDuration, motivo);
 
-        const publicText = await resolveTimeoutPublicText(guildId, {
-            user: usuario.toString(),
-            duration: duracionInput,
-            reason: motivo
+        const timeoutCtx = moderationContext({
+            guild,
+            target: usuario,
+            moderator: user,
+            extra: { duration: duracionInput, reason: motivo },
         });
+        const timeoutVars = timeoutCtx.vars;
+        const publicText = await resolveTimeoutPublicText(guildId, timeoutVars);
         const timeoutColor = await resolveEmbedColor(guildId, 'timeout_color', EMBED_COLOR_DEFAULTS.timeout_color);
         const timeoutFields = [
-            { name: await t(guildId, 'common.logUser'), value: `${usuario.user.tag}\n\`${usuario.id}\``, inline: true },
+            { name: await t(guildId, 'common.logUser'), value: `${usuario.user.tag}\n${usuario.toString()}\n\`${usuario.id}\``, inline: true },
             { name: await t(guildId, 'common.logModerator'), value: `${user.tag}\n<@${user.id}>`, inline: true },
             { name: await t(guildId, 'commands.timeout.duration'), value: `\`${duracionInput}\``, inline: true },
             { name: await t(guildId, 'common.logReason'), value: motivo, inline: false },
         ];
         const timeoutFooter = {
-            text: await t(guildId, 'commands.timeout.actionFooter', { mod: user.tag }),
+            text: await t(guildId, 'commands.timeout.actionFooter', { mod: '{{moderator_tag}}' }),
             iconURL: user.displayAvatarURL(),
         };
 
         if (modSettings.timeout_dm) {
             try {
-                const dmText = await resolveTimeoutDmText(guildId, {
-                    guild: guild.name,
-                    reason: motivo,
-                    duration: duracionInput
-                });
+                const dmText = await resolveTimeoutDmText(guildId, timeoutVars);
                 await sendStyledToTarget(usuario, guildId, {
                     stylePrefix: 'timeout_dm',
                     title: dmText.title,
@@ -85,6 +85,7 @@ async function handleTimeout(
                     color: await resolveEmbedColor(guildId, 'timeout_dm_color', EMBED_COLOR_DEFAULTS.timeout_dm_color),
                     thumbnailUrl: guild.iconURL(),
                     footerIconURL: guild.iconURL(),
+                    context: timeoutCtx,
                     fields: [
                         { name: await t(guildId, 'commands.timeout.duration'), value: duracionInput, inline: true },
                         { name: await t(guildId, 'commands.timeout.reasonLabel'), value: motivo, inline: true },
@@ -112,6 +113,7 @@ async function handleTimeout(
                 thumbnailUrl: usuario.displayAvatarURL(),
                 fields: timeoutFields,
                 footer: timeoutFooter,
+                context: timeoutCtx,
             });
             const channelMention = sent?.channel?.toString?.() || channel?.toString?.() || '';
             await replyFn(

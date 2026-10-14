@@ -12,8 +12,8 @@ import {
     resolveEmbedColor,
     EMBED_COLOR_DEFAULTS,
 } from '../../utils/customMessages';
-import { sendStyledAnnouncement, resolveStyle, resolveAuthorOpts } from '../../utils/embedStyle';
-import { sendStyledToTarget } from '../../utils/modPublic';
+import { sendStyledToChannel, sendStyledToTarget } from '../../utils/modPublic';
+import { moderationContext } from '../../utils/messageContext';
 
 function isImageAttachment(file: { contentType?: string | null; name?: string | null } | null) {
     if (!file) return false;
@@ -92,17 +92,24 @@ export default {
             const threshold = modSettings.warn_auto_ban_threshold;
             const isSlash = interactionOrMessage.isChatInputCommand?.();
 
-            const warnText = await resolveWarnEmbedText(guildId, usuario.toString());
+            const warnCtx = moderationContext({
+                guild,
+                target: usuario,
+                moderator: author,
+                extra: { reason: motivo, count, threshold },
+            });
+            const warnVars = warnCtx.vars;
+            const warnText = await resolveWarnEmbedText(guildId, warnVars);
             const warnColor = await resolveEmbedColor(guildId, 'warn_color', EMBED_COLOR_DEFAULTS.warn_color);
             const warnFields = [
-                { name: await t(guildId, 'common.logUser'), value: `${usuario.user?.tag || usuario.tag}\n\`${usuario.id}\`\n${usuario.toString()}`, inline: true },
+                { name: await t(guildId, 'common.logUser'), value: `${usuario.user?.tag || usuario.tag}\n${usuario.toString()}\n\`${usuario.id}\``, inline: true },
                 { name: await t(guildId, 'common.logModerator'), value: `${author.tag}\n<@${author.id}>`, inline: true },
                 INLINE_SPACER,
                 { name: await t(guildId, 'common.logReason'), value: motivo, inline: true },
                 { name: await t(guildId, 'commands.warn.totalWarningsLabel'), value: `\`${count}/${threshold}\``, inline: true },
             ];
             const warnFooter = {
-                text: await t(guildId, 'commands.kick.moderatorFooter', { mod: author.tag }),
+                text: await t(guildId, 'commands.kick.moderatorFooter', { mod: '{{moderator_tag}}' }),
                 iconURL: author.displayAvatarURL(),
             };
 
@@ -119,24 +126,18 @@ export default {
                 const publicChannel = await resolvePublicWarnChannel(guild, sourceChannel);
 
                 try {
-                    const { style, imageUrl: resolvedImage, footer } = await resolveStyle(guildId, 'warn', {
-                        imageUrl,
-                        footer: warnFooter,
-                    });
-                    const extras = await resolveAuthorOpts(guildId, 'warn', style, guild.name, guild.iconURL());
-                    await sendStyledAnnouncement(publicChannel, {
-                        asEmbed: style.asEmbed,
-                        thumbnail: style.thumbnail,
+                    await sendStyledToChannel(publicChannel, guildId, {
+                        stylePrefix: 'warn',
                         thumbnailUrl: usuario.displayAvatarURL(),
+                        imageUrl,
                         title: warnText.title,
                         description: warnText.description,
                         color: warnColor,
                         fields: warnFields,
-                        footer,
-                        footerText: style.footerText,
-                        footerIcon: style.footerIcon,
-                        imageUrl: resolvedImage,
-                        ...extras,
+                        footer: warnFooter,
+                        guildIconURL: guild.iconURL(),
+                        authorFallbackName: guild.name,
+                        context: warnCtx,
                     });
                 } catch (e) {
                     console.error('Error enviando warn público:', e);
@@ -178,6 +179,7 @@ export default {
                         ],
                         footer: { text: await t(guildId, 'commands.warn.dmFooter') },
                         keepFooter: true,
+                        context: warnCtx,
                     });
                 } catch (error) {
                     console.error('Error enviando DM al usuario:', error);
@@ -185,8 +187,15 @@ export default {
             }
 
             if (modSettings.warn_auto_ban && count >= threshold) {
+                const autoBanCtx = moderationContext({
+                    guild,
+                    target: usuario,
+                    moderator: author,
+                    extra: { reason: motivo, threshold, count },
+                });
+                const autoBanVars = autoBanCtx.vars;
                 if (modSettings.ban_dm) {
-                    const autoBanDm = await resolveAutoBanDmText(guildId, { guild: guild.name, threshold });
+                    const autoBanDm = await resolveAutoBanDmText(guildId, autoBanVars);
                     try {
                         await sendStyledToTarget(usuario, guildId, {
                             stylePrefix: 'auto_ban_dm',
@@ -195,6 +204,7 @@ export default {
                             color: await resolveEmbedColor(guildId, 'auto_ban_dm_color', EMBED_COLOR_DEFAULTS.auto_ban_dm_color),
                             thumbnailUrl: guild.iconURL(),
                             footerIconURL: guild.iconURL(),
+                            context: autoBanCtx,
                         });
                     } catch (error) {
                         console.error('Error enviando DM de ban:', error);
@@ -203,36 +213,23 @@ export default {
 
                 await guild.members.ban(usuario, { reason: await t(guildId, 'commands.warn.autoBanReason', { threshold }) });
 
-                const autoBanPublicDesc = await resolveAutoBanPublicText(guildId, { user: usuario.toString(), threshold });
+                const autoBanPublicDesc = await resolveAutoBanPublicText(guildId, autoBanVars);
                 const autoBanPublicColor = await resolveEmbedColor(guildId, 'auto_ban_public_color', EMBED_COLOR_DEFAULTS.auto_ban_public_color);
-                const {
-                    style: autoBanStyle,
-                    imageUrl: autoBanImage,
-                    footer: autoBanFooter,
-                } = await resolveStyle(guildId, 'auto_ban_public', { footerIconURL: guild.iconURL() });
-                const autoBanExtras = await resolveAuthorOpts(
-                    guildId,
-                    'auto_ban_public',
-                    autoBanStyle,
-                    guild.name,
-                    guild.iconURL()
-                );
+                const autoBanOpts = {
+                    stylePrefix: 'auto_ban_public',
+                    thumbnailUrl: usuario.displayAvatarURL(),
+                    description: autoBanPublicDesc,
+                    color: autoBanPublicColor,
+                    footerIconURL: guild.iconURL(),
+                    guildIconURL: guild.iconURL(),
+                    authorFallbackName: guild.name,
+                    context: autoBanCtx,
+                };
 
                 if (modSettings.warn_public) {
                     const publicChannel = await resolvePublicWarnChannel(guild, interactionOrMessage.channel);
                     try {
-                        await sendStyledAnnouncement(publicChannel, {
-                            asEmbed: autoBanStyle.asEmbed,
-                            thumbnail: autoBanStyle.thumbnail,
-                            thumbnailUrl: usuario.displayAvatarURL(),
-                            description: autoBanPublicDesc,
-                            color: autoBanPublicColor,
-                            footer: autoBanFooter,
-                            footerText: autoBanStyle.footerText,
-                            footerIcon: autoBanStyle.footerIcon,
-                            imageUrl: autoBanImage,
-                            ...autoBanExtras,
-                        });
+                        await sendStyledToChannel(publicChannel, guildId, autoBanOpts);
                     } catch (e) {
                         console.error('Error enviando auto-ban público:', e);
                     }
@@ -245,18 +242,7 @@ export default {
                 if (isSlash) {
                     await interactionOrMessage.followUp({ embeds: [confirmBanEmbed], flags: MessageFlags.Ephemeral });
                 } else {
-                    await sendStyledAnnouncement(interactionOrMessage.channel, {
-                        asEmbed: autoBanStyle.asEmbed,
-                        thumbnail: autoBanStyle.thumbnail,
-                        thumbnailUrl: usuario.displayAvatarURL(),
-                        description: autoBanPublicDesc,
-                        color: autoBanPublicColor,
-                        footer: autoBanFooter,
-                        footerText: autoBanStyle.footerText,
-                        footerIcon: autoBanStyle.footerIcon,
-                        imageUrl: autoBanImage,
-                        ...autoBanExtras,
-                    });
+                    await sendStyledToChannel(interactionOrMessage.channel, guildId, autoBanOpts);
                 }
             }
 

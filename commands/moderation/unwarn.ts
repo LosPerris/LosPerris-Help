@@ -5,14 +5,14 @@ import { Permissions } from '../../utils/permissions';
 import { Colors } from '../../utils/colors';
 import { t } from '../../utils/i18n';
 import { getModerationSettings } from '../../utils/guildSettings';
-import { resolveModPublicChannel, sendStyledToTarget } from '../../utils/modPublic';
+import { resolveModPublicChannel, sendStyledToChannel, sendStyledToTarget } from '../../utils/modPublic';
+import { moderationContext } from '../../utils/messageContext';
 import {
     resolveUnwarnDmText,
     resolveUnwarnPublicText,
     resolveEmbedColor,
     EMBED_COLOR_DEFAULTS,
 } from '../../utils/customMessages';
-import { resolveAuthorOpts, resolveStyle, sendStyledAnnouncement } from '../../utils/embedStyle';
 
 /** Prefiere el canal de warns; si no, el de mod pública; si no, el canal actual. */
 async function resolvePublicUnwarnChannel(guild: any, fallbackChannel: any) {
@@ -81,10 +81,17 @@ export default {
             const remaining = warnings.length - toRemove;
             const threshold = modSettings.warn_auto_ban_threshold;
 
-            const publicText = await resolveUnwarnPublicText(guildId, { count: toRemove, user: usuario.toString() });
+            const unwarnCtx = moderationContext({
+                guild,
+                target: usuario,
+                moderator: author,
+                extra: { count: toRemove, remaining, threshold },
+            });
+            const unwarnVars = unwarnCtx.vars;
+            const publicText = await resolveUnwarnPublicText(guildId, unwarnVars);
             const unwarnColor = await resolveEmbedColor(guildId, 'unwarn_color', EMBED_COLOR_DEFAULTS.unwarn_color);
             const unwarnFields = [
-                { name: await t(guildId, 'common.logUser'), value: `${usuario.user.tag}\n\`${usuario.id}\`\n${usuario.toString()}`, inline: true },
+                { name: await t(guildId, 'common.logUser'), value: `${usuario.user.tag}\n${usuario.toString()}\n\`${usuario.id}\``, inline: true },
                 { name: await t(guildId, 'common.logModerator'), value: `${author.tag}\n<@${author.id}>`, inline: true },
                 { name: '\u200b', value: '\u200b', inline: true },
                 { name: await t(guildId, 'commands.unwarn.removedLabel'), value: `\`${toRemove}\``, inline: true },
@@ -99,23 +106,17 @@ export default {
                 const publicChannel = await resolvePublicUnwarnChannel(guild, interactionOrMessage.channel);
                 let sent: any = null;
                 try {
-                    const { style, imageUrl, footer } = await resolveStyle(guildId, 'unwarn', {
-                        footerIconURL: guild.iconURL(),
-                    });
-                    const extras = await resolveAuthorOpts(guildId, 'unwarn', style, guild.name, guild.iconURL());
-                    sent = await sendStyledAnnouncement(publicChannel, {
-                        asEmbed: style.asEmbed,
-                        thumbnail: style.thumbnail,
+                    sent = await sendStyledToChannel(publicChannel, guildId, {
+                        stylePrefix: 'unwarn',
                         thumbnailUrl: usuario.displayAvatarURL(),
                         title: publicText.title,
                         description: publicText.description,
                         color: unwarnColor,
                         fields: unwarnFields,
-                        footer,
-                        footerText: style.footerText,
-                        footerIcon: style.footerIcon,
-                        imageUrl,
-                        ...extras,
+                        footerIconURL: guild.iconURL(),
+                        guildIconURL: guild.iconURL(),
+                        authorFallbackName: guild.name,
+                        context: unwarnCtx,
                     });
                 } catch (e) {
                     console.error('Error enviando unwarn público:', e);
@@ -141,7 +142,7 @@ export default {
 
             if (modSettings.unwarn_dm) {
                 try {
-                    const dmText = await resolveUnwarnDmText(guildId, { count: toRemove, guild: guild.name });
+                    const dmText = await resolveUnwarnDmText(guildId, unwarnVars);
                     await sendStyledToTarget(usuario, guildId, {
                         stylePrefix: 'unwarn_dm',
                         title: dmText.title,
@@ -149,9 +150,10 @@ export default {
                         color: await resolveEmbedColor(guildId, 'unwarn_dm_color', EMBED_COLOR_DEFAULTS.unwarn_dm_color),
                         thumbnailUrl: guild.iconURL(),
                         footerIconURL: guild.iconURL(),
+                        context: unwarnCtx,
                     });
-                } catch (e) {
-                    console.error('Error sending unwarn DM:', e);
+                } catch (error) {
+                    console.error('Error enviando DM al usuario:', error);
                 }
             }
 

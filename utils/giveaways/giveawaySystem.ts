@@ -3,6 +3,7 @@ import UI from './giveawayUI';
 import config from '../../config/config';
 import { MessageFlags, EmbedBuilder, Client, CommandInteraction, ButtonInteraction, TextChannel, Message } from 'discord.js';
 import { Colors } from '../colors';
+import { BUILTIN_ICON_URLS } from '../embedStyle';
 import { t } from '../i18n';
 
 // Helper to wait
@@ -178,7 +179,7 @@ export async function endGiveaway(client: Client, messageId: string, reroll = fa
         .setTitle(await t(guildId, 'giveaways.winTitle'))
         .setDescription(await t(guildId, 'giveaways.winDesc', { winners: winnerMentions, prize: giveaway.prize }))
         .setColor(Colors.WARNING)
-        .setThumbnail('https://cdn-icons-png.flaticon.com/512/744/744922.png') // Trophy Icon
+        .setThumbnail(BUILTIN_ICON_URLS.icon_trophy) // Trophy Icon
         .setFooter({ text: await t(guildId, 'giveaways.winFooter') })
         .setTimestamp();
 
