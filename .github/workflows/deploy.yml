@@ -17,4 +17,6 @@ jobs:
           key: ${{ secrets.VM_SSH_KEY }}
           script: |
             cd ~/bot
+            git fetch origin main
+            git reset --hard origin/main
             ./deploy.sh
