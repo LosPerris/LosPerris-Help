@@ -19,4 +19,4 @@ jobs:
             cd ~/bot
             git fetch origin main
             git reset --hard origin/main
-            ./deploy.sh
+            bash deploy.sh
