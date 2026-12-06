@@ -29,7 +29,7 @@ export const config = {
     OWNER_ID: (process.env.OWNER_ID || '').trim(),
     BOT_NAME: process.env.BOT_NAME || 'LosPerris Help',
     /** Web dashboard base URL (no trailing slash). */
-    DASHBOARD_URL: (process.env.DASHBOARD_URL || 'http://localhost:3000').replace(/\/$/, ''),
+    DASHBOARD_URL: (process.env.DASHBOARD_URL || 'https://helpbot.losperris.dev').replace(/\/$/, ''),
 
     // Colores (alias para compatibilidad)
     COLOR_GENERAL: Colors.GENERAL,

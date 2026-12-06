@@ -615,7 +615,6 @@ export async function closeTicket(interaction: ButtonInteraction, ticketConfig: 
 
             const flags = transcriptFlags(ticketConfig);
             let transcriptUrl: string | null = null;
-            let transcriptFiles: any[] = [];
             let transcriptComps: any[] = [];
 
             if (flags.enabled) {
@@ -625,7 +624,6 @@ export async function closeTicket(interaction: ButtonInteraction, ticketConfig: 
                         subject: ticketSubject,
                     });
                     transcriptUrl = generated.url;
-                    if (generated.txtAttachment) transcriptFiles.push(generated.txtAttachment);
                     if (transcriptUrl) {
                         transcriptComps = await UI.getTranscriptComponents(guild.id, transcriptUrl);
                     }
@@ -643,7 +641,6 @@ export async function closeTicket(interaction: ButtonInteraction, ticketConfig: 
                         .send({
                             embeds: [logEmbed],
                             components: transcriptComps,
-                            files: transcriptFiles,
                         })
                         .catch((e) => console.error('Error sending log to channel:', e));
                 }
@@ -685,7 +682,6 @@ export async function closeTicket(interaction: ButtonInteraction, ticketConfig: 
                 };
                 if (flags.dmOwner && flags.enabled) {
                     dmPayload.components = transcriptComps;
-                    dmPayload.files = transcriptFiles;
                 }
                 const dmMessage = await ticketOwner.send(dmPayload).catch((e) => console.error('Error sending close DM:', e));
 
