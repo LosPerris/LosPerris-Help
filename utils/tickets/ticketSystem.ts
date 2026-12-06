@@ -23,9 +23,9 @@ import {
 } from 'discord.js';
 import db from '../../config/database';
 import config from '../../config/config';
-import axios from 'axios';
 import UI, { TicketRatingContext } from './ticketUI';
 import { saveTicketArchive, updateTicketArchiveRating } from './ticketInfo';
+import { generateTicketTranscript, transcriptFlags } from './transcriptSystem';
 import { t } from '../i18n';
 
 async function getTicketSubject(textChannel: TextChannel, client: Client): Promise<string> {
@@ -603,36 +603,6 @@ export async function closeTicket(interaction: ButtonInteraction, ticketConfig: 
                 await deleteCategoryVoiceChannels(category);
             }
 
-            let transcriptUrl: string | null = null;
-            let localTranscript: string = '';
-
-            if (ticketConfig.canal_logs && config.API_COOKIE) {
-                try {
-                    const response = await axios.post(`https://api.cookie-api.com/api/transcript?channel_id=${textChannel.id}`, {
-                        bot_token: config.TOKEN
-                    }, { headers: { 'Authorization': config.API_COOKIE } });
-                    if (response.data && response.data.url) transcriptUrl = response.data.url;
-                } catch (err: any) { console.error('Transcript API Error:', err.message); }
-            }
-
-            if (!transcriptUrl) {
-                try {
-                    const messages = await textChannel.messages.fetch({ limit: 100 });
-                    const reversed = Array.from(messages.values()).reverse();
-                    localTranscript = `=== TRANSCRIPCIÓN DEL TICKET: ${textChannel.name} ===\n\n`;
-                    for (const m of reversed) {
-                        if (!m.author) continue;
-                        const time = new Date(m.createdTimestamp).toISOString();
-                        localTranscript += `[${time}] ${m.author.tag}: ${m.content}\n`;
-                        if (m.attachments.size > 0) {
-                            localTranscript += `[Adjuntos: ${m.attachments.map(a => a.url).join(', ')}]\n`;
-                        }
-                    }
-                } catch (err) {
-                    console.error('Error fetching local transcript:', err);
-                }
-            }
-
             const ticketData = bubbleTicket; // misma fila que el aviso de cierre: sin segunda consulta
             const ticketOwner = ticketData ? await guild.members.fetch(ticketData.user_id).catch(() => null) : null;
             const openTime = textChannel.createdTimestamp;
@@ -643,23 +613,48 @@ export async function closeTicket(interaction: ButtonInteraction, ticketConfig: 
             const claimedBy = claimedById ? await guild.members.fetch(claimedById).catch(() => null) : null;
             const ticketSubject = await getTicketSubject(textChannel, interaction.client);
 
+            const flags = transcriptFlags(ticketConfig);
+            let transcriptUrl: string | null = null;
+            let transcriptFiles: any[] = [];
+            let transcriptComps: any[] = [];
+
+            if (flags.enabled) {
+                try {
+                    const generated = await generateTicketTranscript(textChannel, {
+                        guildName: guild.name,
+                        subject: ticketSubject,
+                    });
+                    transcriptUrl = generated.url;
+                    if (generated.txtAttachment) transcriptFiles.push(generated.txtAttachment);
+                    if (transcriptUrl) {
+                        transcriptComps = await UI.getTranscriptComponents(guild.id, transcriptUrl);
+                    }
+                } catch (err: any) {
+                    console.error('Transcript generate error:', err?.message || err);
+                }
+            }
+
             const logEmbed = await UI.getLogEmbed(textChannel, ticketOwner, closerMember, selectedReason, openTime, closeTime, guild, claimedBy);
-            let comps: any[] = [];
-            if (transcriptUrl) {
-                comps = await UI.getTranscriptComponents(guild.id, transcriptUrl);
-            }
 
-            let files: any[] = [];
-            if (localTranscript) {
-                files.push({
-                    attachment: Buffer.from(localTranscript, 'utf-8'),
-                    name: `transcript_${textChannel.name}.txt`
-                });
-            }
-
-            if (ticketConfig.canal_logs) {
+            if (ticketConfig.canal_logs && flags.toLogs) {
                 const logChannel = guild.channels.cache.get(ticketConfig.canal_logs) as TextChannel;
-                if (logChannel) await logChannel.send({ embeds: [logEmbed], components: comps, files }).catch((e) => console.error('Error sending log to channel:', e));
+                if (logChannel) {
+                    await logChannel
+                        .send({
+                            embeds: [logEmbed],
+                            components: transcriptComps,
+                            files: transcriptFiles,
+                        })
+                        .catch((e) => console.error('Error sending log to channel:', e));
+                }
+            } else if (ticketConfig.canal_logs && !flags.toLogs) {
+                // Logs de cierre sin transcript
+                const logChannel = guild.channels.cache.get(ticketConfig.canal_logs) as TextChannel;
+                if (logChannel) {
+                    await logChannel
+                        .send({ embeds: [logEmbed] })
+                        .catch((e) => console.error('Error sending log to channel:', e));
+                }
             }
 
             if (ticketData && ticketOwner) {
@@ -675,17 +670,24 @@ export async function closeTicket(interaction: ButtonInteraction, ticketConfig: 
                     openTime,
                     closeTime,
                     rating: null,
-                    status: 'closed'
+                    status: 'closed',
+                    transcriptUrl,
                 });
             }
 
             if (ticketOwner) {
-                const dmMessage = await ticketOwner.send({
-                    content: await t(guild.id, 'tickets.dmClosed', { user: ticketOwner.user.username, guild: guild.name }),
+                const dmPayload: any = {
+                    content: await t(guild.id, 'tickets.dmClosed', {
+                        user: ticketOwner.user.username,
+                        guild: guild.name,
+                    }),
                     embeds: [logEmbed],
-                    components: comps,
-                    files: files
-                }).catch((e) => console.error('Error sending close DM:', e));
+                };
+                if (flags.dmOwner && flags.enabled) {
+                    dmPayload.components = transcriptComps;
+                    dmPayload.files = transcriptFiles;
+                }
+                const dmMessage = await ticketOwner.send(dmPayload).catch((e) => console.error('Error sending close DM:', e));
 
                 if (dmMessage && ticketConfig.pedir_valoracion) {
                     const ratingCtx: TicketRatingContext = {

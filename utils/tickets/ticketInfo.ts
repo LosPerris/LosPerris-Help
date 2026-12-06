@@ -15,6 +15,7 @@ export interface TicketArchive {
     closeTime: number | null;
     rating: number | null;
     status: 'open' | 'closed';
+    transcriptUrl?: string | null;
 }
 
 export async function isGuildTicketStaff(member: GuildMember, guildId: string): Promise<boolean> {

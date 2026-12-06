@@ -322,23 +322,26 @@ class DatabaseManager {
             await this.ensureUser(archiveData.ownerId);
         }
 
-        const { error } = await this.supabase
-            .from('ticket_archives')
-            .upsert({
-                channel_id: archiveData.channelId,
-                guild_id: guildId,
-                channel_name: archiveData.channelName,
-                subject: archiveData.subject,
-                owner_id: archiveData.ownerId,
-                claimed_by_id: archiveData.claimedById,
-                closed_by_id: archiveData.closedById,
-                closed_by_is_owner: archiveData.closedByIsOwner,
-                close_reason: archiveData.closeReason,
-                open_time: archiveData.openTime,
-                close_time: archiveData.closeTime,
-                rating: archiveData.rating,
-                status: archiveData.status
-            });
+        const row: Record<string, unknown> = {
+            channel_id: archiveData.channelId,
+            guild_id: guildId,
+            channel_name: archiveData.channelName,
+            subject: archiveData.subject,
+            owner_id: archiveData.ownerId,
+            claimed_by_id: archiveData.claimedById,
+            closed_by_id: archiveData.closedById,
+            closed_by_is_owner: archiveData.closedByIsOwner,
+            close_reason: archiveData.closeReason,
+            open_time: archiveData.openTime,
+            close_time: archiveData.closeTime,
+            rating: archiveData.rating,
+            status: archiveData.status,
+        };
+        if (archiveData.transcriptUrl !== undefined) {
+            row.transcript_url = archiveData.transcriptUrl;
+        }
+
+        const { error } = await this.supabase.from('ticket_archives').upsert(row);
 
         if (error) console.error('Error saving ticket archive:', error);
     }
@@ -365,7 +368,8 @@ class DatabaseManager {
             openTime: data.open_time,
             closeTime: data.close_time,
             rating: data.rating,
-            status: data.status
+            status: data.status,
+            transcriptUrl: data.transcript_url || null,
         };
     }
 
@@ -377,6 +381,70 @@ class DatabaseManager {
             .eq('channel_id', channelId);
 
         if (error) console.error('Error updating ticket archive rating:', error);
+    }
+
+    static readonly MAX_TRANSCRIPTS_PER_GUILD = 10;
+
+    async saveTranscriptRecord(data: {
+        guildId: string;
+        channelId: string;
+        channelName: string;
+        fullPath: string;
+        url: string;
+        messageCount: number;
+        participantCount: number;
+        title: string;
+    }) {
+        await this.ensureGuild(data.guildId);
+        // Un transcript por canal de ticket (reemplaza si se regenera)
+        await this.supabase.from('transcripts').delete().eq('guild_id', data.guildId).eq('channel_id', data.channelId);
+
+        const { error } = await this.supabase.from('transcripts').insert({
+            guild_id: data.guildId,
+            channel_id: data.channelId,
+            channel_name: data.channelName,
+            full_path: data.fullPath,
+            url: data.url,
+            message_count: data.messageCount,
+            participant_count: data.participantCount,
+            title: data.title,
+        });
+        if (error) console.error('Error saving transcript record:', error);
+
+        await this.pruneGuildTranscripts(data.guildId, DatabaseManager.MAX_TRANSCRIPTS_PER_GUILD);
+    }
+
+    /** Conserva solo los N transcripts más recientes del servidor. */
+    async pruneGuildTranscripts(guildId: string, keep = DatabaseManager.MAX_TRANSCRIPTS_PER_GUILD) {
+        const { data, error } = await this.supabase
+            .from('transcripts')
+            .select('id, channel_id, full_path')
+            .eq('guild_id', guildId)
+            .order('created_at', { ascending: false });
+
+        if (error || !data || data.length <= keep) return;
+
+        const toRemove = data.slice(keep);
+        const ids = toRemove.map((r) => r.id);
+        const paths = toRemove.map((r) => r.full_path).filter(Boolean) as string[];
+        const channelIds = toRemove.map((r) => r.channel_id).filter(Boolean) as string[];
+
+        if (paths.length) {
+            const { error: rmErr } = await this.supabase.storage.from('ticket-transcripts').remove(paths);
+            if (rmErr) console.error('Error pruning transcript files:', rmErr.message);
+        }
+
+        const { error: delErr } = await this.supabase.from('transcripts').delete().in('id', ids);
+        if (delErr) console.error('Error pruning transcript rows:', delErr.message);
+
+        if (channelIds.length) {
+            const { error: archErr } = await this.supabase
+                .from('ticket_archives')
+                .update({ transcript_url: null })
+                .eq('guild_id', guildId)
+                .in('channel_id', channelIds);
+            if (archErr) console.error('Error clearing archive transcript urls:', archErr.message);
+        }
     }
 
     // Mod action methods (Async)

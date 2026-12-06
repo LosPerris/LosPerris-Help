@@ -297,9 +297,13 @@ export const ticketUI = {
     },
 
     getTranscriptComponents: async (guildId: string, url: string) => {
+        // Un solo link: el HTML propio en Supabase Storage (ya no hay /download de Cookie API)
         const row = new ActionRowBuilder<ButtonBuilder>().addComponents(
-            new ButtonBuilder().setLabel(await t(guildId, 'tickets.btnTranscript')).setEmoji('📄').setStyle(ButtonStyle.Link).setURL(url),
-            new ButtonBuilder().setLabel(await t(guildId, 'tickets.btnDownload')).setEmoji('⬇️').setStyle(ButtonStyle.Link).setURL(`${url}/download`)
+            new ButtonBuilder()
+                .setLabel(await t(guildId, 'tickets.btnTranscript'))
+                .setEmoji('📄')
+                .setStyle(ButtonStyle.Link)
+                .setURL(url)
         );
         return [row];
     },
