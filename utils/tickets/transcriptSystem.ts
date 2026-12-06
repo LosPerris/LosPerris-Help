@@ -96,10 +96,10 @@ function storageObjectUrl(path: string): string {
 
 /**
  * URL pública del botón "Ver transcript".
- * https://helpbot.losperris.dev/t/{guildId}/{channelId}
+ * https://helpbot.losperris.dev/transcripts/{guildId}/{channelId}
  */
 export function publicTranscriptUrl(guildId: string, channelId: string): string {
-    return `${config.DASHBOARD_URL}/t/${guildId}/${channelId}`;
+    return `${config.DASHBOARD_URL}/transcripts/${guildId}/${channelId}`;
 }
 
 /** Sube HTML a Storage e inserta fila en public.transcripts. */
