@@ -1,7 +1,16 @@
 # LosPerris Help
 
-Bot de Discord escrito en TypeScript con discord.js.
+Bot de Discord en TypeScript (discord.js) pensado para servidores que necesitan moderación y soporte sin montar diez bots distintos.
 
-Sirve para moderación (warn, ban, kick, timeout), tickets con transcripts HTML, verificación, antispam, confesiones, TTS, salas de voz temporales, sorteos y encuestas. La config se guarda en Supabase y se edita desde el dashboard web.
+## Qué hace
 
-El código está público para consulta. **All Rights Reserved** — no está permitido copiarlo, redistribuirlo ni basar otro proyecto en él sin permiso.
+- **Moderación:** warn, ban, kick, timeout, unban y logs claros
+- **Tickets:** paneles, claim, cierre y transcripts HTML
+- **Seguridad:** antispam y verificación de miembros
+- **Comunidad:** confesiones, sorteos, encuestas, TTS y salas de voz temporales
+
+La configuración se guarda en base de datos. El panel web (`losperris-help-dashboard`) es donde se editan textos, embeds y módulos; el bot los aplica en runtime.
+
+## Licencia
+
+All Rights Reserved. Ver `LICENSE`.
