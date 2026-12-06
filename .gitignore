@@ -1,14 +1,16 @@
-# Build output
+# Build
 dist/
 
 # Dependencies
 node_modules/
 
-# Environment variables (Sensitive!)
+# Environment / secrets
 .env
-.env.test
-.env.production
-.env.local
+.env.*
+!.env.example
+*.pem
+*.p12
+*.key
 
 # Logs
 npm-debug.log*
@@ -17,17 +19,17 @@ yarn-error.log*
 /logs/
 *.log
 
-# Runtime data
+# Runtime
 pids
 *.pid
 *.seed
 *.pid.lock
 
-# Operating System files
+# OS
 .DS_Store
 Thumbs.db
 
-# Bot specific data
+# Bot data
 data/*.db
 data/*.db-shm
 data/*.db-wal
@@ -38,12 +40,9 @@ data/*.sqlite3
 .vscode/
 .idea/
 
-# Tooling local (no subir al VPS)
+# Local tooling / docs
 .agents/
 .commandcode/
 scratch/
-
-# Documentación y flujos locales
 docs/
 Flujo/
-

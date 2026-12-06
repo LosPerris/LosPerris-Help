@@ -25,10 +25,11 @@ export const config = {
     // Bot Configuration
     TOKEN: process.env.DISCORD_TOKEN as string,
     PREFIX: process.env.PREFIX || '%',
-    OWNER_ID: process.env.OWNER_ID || '704153706500980746',
+    /** Vacío si no hay OWNER_ID (forks seguros: nadie es owner por defecto). */
+    OWNER_ID: (process.env.OWNER_ID || '').trim(),
     BOT_NAME: process.env.BOT_NAME || 'LosPerris Help',
-    /** Web dashboard base URL (no trailing slash). Used by /config and /language redirects. */
-    DASHBOARD_URL: (process.env.DASHBOARD_URL || 'https://helpbot.losperris.dev').replace(/\/$/, ''),
+    /** Web dashboard base URL (no trailing slash). */
+    DASHBOARD_URL: (process.env.DASHBOARD_URL || 'http://localhost:3000').replace(/\/$/, ''),
 
     // Colores (alias para compatibilidad)
     COLOR_GENERAL: Colors.GENERAL,
@@ -44,7 +45,7 @@ export const config = {
 
     // Bot Activity
     ACTIVITY: {
-        name: 'ayudar al ponss 🦆',
+        name: process.env.ACTIVITY_NAME || 'LosPerris Help',
         type: 0 // Playing
     },
 

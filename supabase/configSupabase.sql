@@ -149,8 +149,7 @@ alter table public.ticket_archives add column if not exists transcript_url text;
 -- ==========================================
 -- 3. SEGURIDAD (Row Level Security)
 -- ==========================================
--- Por defecto se desactiva RLS para que el bot pueda acceder a todas las tablas
--- incluso si estás usando la clave 'anon' pública en lugar de la 'service_role'.
+-- RLS desactivado: el bot usa service_role. No expongas esa clave al cliente.
 
 alter table public.guilds disable row level security;
 alter table public.users disable row level security;
@@ -168,10 +167,7 @@ alter table public.ticket_archives disable row level security;
 -- ==========================================
 -- 4. PERMISOS (Grants)
 -- ==========================================
--- Si usas la clave 'anon', necesitas que tenga permisos sobre las tablas.
--- Esto soluciona los errores de 'permission denied'.
+-- Usa la clave service_role en el bot. NO des ALL a `anon` en un proyecto público.
 
-GRANT ALL ON ALL TABLES IN SCHEMA public TO anon, authenticated, service_role;
-GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated, service_role;
-
--- ¡LISTO! Ejecuta esto y tu base de datos estará configurada con el nuevo diseño sin bloqueos de permisos.
+GRANT ALL ON ALL TABLES IN SCHEMA public TO service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO service_role;
