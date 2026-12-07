@@ -25,9 +25,12 @@ export async function isGuildTicketStaff(member: GuildMember, guildId: string): 
         const panels = await db.getGuildConfigsByPrefix(guildId, 'ticket_panel_');
         const roleIds = new Set<string>();
         for (const panel of panels) {
-            const data = JSON.parse(panel.config_value);
-            if (data.rol_staff1) roleIds.add(data.rol_staff1);
-            if (data.rol_staff2) roleIds.add(data.rol_staff2);
+            const raw = panel.config_value;
+            const data =
+                typeof raw === 'string' ? (JSON.parse(raw) as Record<string, unknown>) : (raw as Record<string, unknown>);
+            if (!data || typeof data !== 'object') continue;
+            if (typeof data.rol_staff1 === 'string') roleIds.add(data.rol_staff1);
+            if (typeof data.rol_staff2 === 'string') roleIds.add(data.rol_staff2);
         }
         if (roleIds.size === 0) return false;
         return member.roles.cache.hasAny(...roleIds);

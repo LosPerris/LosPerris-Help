@@ -30,6 +30,7 @@ export default {
             return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
 
+        // Misma forma que el dashboard (listPanels / normalizePanelConfig).
         const config = {
             rol_staff1: rol_staff1.id,
             rol_staff2: rol_staff2 ? rol_staff2.id : null,
@@ -37,7 +38,10 @@ export default {
             color_embed: color_embed,
             canal_panel_id: interaction.channel.id,
             canal_panel_nombre: interaction.channel.name,
-            pedir_valoracion: pedir_valoracion
+            pedir_valoracion: pedir_valoracion,
+            transcript_enabled: true,
+            transcript_to_logs: true,
+            transcript_dm_owner: true,
         };
 
         const embed = new EmbedBuilder()
@@ -64,7 +68,17 @@ export default {
         }
 
         try {
-            await db.setGuildConfig(interaction.guild.id, `ticket_panel_${msg.id}`, JSON.stringify(config));
+            const saved = await db.setGuildConfig(
+                interaction.guild.id,
+                `ticket_panel_${msg.id}`,
+                JSON.stringify(config)
+            );
+            if (!saved) throw new Error('setGuildConfig returned false');
+            // Verifica lectura: así el dashboard / listPanels lo verán.
+            const verify = await db.getGuildConfig(interaction.guild.id, `ticket_panel_${msg.id}`);
+            if (verify == null || verify === '') {
+                throw new Error('Panel written but not readable back from settings');
+            }
             const successEmbed = new EmbedBuilder().setDescription(await t(guildId, 'commands.ticket_panel.success')).setColor(Colors.SUCCESS);
             await interaction.editReply({ embeds: [successEmbed], content: null });
         } catch (error: any) {

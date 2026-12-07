@@ -185,10 +185,14 @@ class DatabaseManager {
 
     async setGuildConfig(guildId: string, key: string, value: any) {
         await this.ensureGuild(guildId);
-        return this.writeGuildSettings(guildId, (current) => {
+        const ok = await this.writeGuildSettings(guildId, (current) => {
             current[key] = value;
             return current;
         });
+        if (!ok) {
+            throw new Error(`No se pudo guardar ${key} para el servidor ${guildId}`);
+        }
+        return true;
     }
 
     private async getSettingsRow(guildId: string): Promise<Record<string, any> | null> {

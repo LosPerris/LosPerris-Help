@@ -41,7 +41,11 @@ export default {
         for (let index = 0; index < configs.length; index++) {
             const config = configs[index];
             try {
-                const data = JSON.parse(config.config_value);
+                const data =
+                    typeof config.config_value === 'string'
+                        ? JSON.parse(config.config_value)
+                        : config.config_value;
+                if (!data || typeof data !== 'object') continue;
                 const isLegacy = config.config_key.startsWith('ticket_config_');
                 const msgId = config.config_key.replace('ticket_panel_', '').replace('ticket_config_', '');
                 
