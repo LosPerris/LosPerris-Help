@@ -184,6 +184,7 @@ export async function claimTicket(interaction: any, ticketConfig: any) {
         const recent = await textChannel.messages.fetch({ limit: 30 }).catch(() => null);
         sourceMessage = recent?.find((m) =>
             m.components.some((row) =>
+                row.type === ComponentType.ActionRow &&
                 row.components.some((c) => 'customId' in c && c.customId === 'ticket_claim')
             )
         ) ?? null;
@@ -256,7 +257,7 @@ export async function claimTicket(interaction: any, ticketConfig: any) {
             const ticketOwner = await guild.members.fetch(ticketData.user_id).catch(() => null);
             if (ticketOwner) {
                 const dm = await UI.getTicketClaimedDM(guild, guildMember, { owner: ticketOwner, ticketConfig, channel: channel as TextChannel });
-                await ticketOwner.send(dm).catch((e) => console.error('Error sending claim DM:', e));
+                await ticketOwner.send(dm).catch((e: unknown) => console.error('Error sending claim DM:', e));
             }
         }
     } catch (error) {
@@ -556,7 +557,7 @@ export async function closeTicket(interaction: any, ticketConfig: any) {
     const collector = reasonMsg.resource?.message?.createMessageComponentCollector({
         componentType: ComponentType.Button,
         time: 60000,
-        filter: i => i.user.id === interaction.user.id && i.customId.startsWith('close_reason_')
+        filter: (i: { user: { id: string }; customId: string }) => i.user.id === interaction.user.id && i.customId.startsWith('close_reason_')
     });
 
     if (!collector) return;
@@ -583,7 +584,7 @@ export async function closeTicket(interaction: any, ticketConfig: any) {
         const confirmCollector = reasonMsg.resource?.message?.createMessageComponentCollector({
             componentType: ComponentType.Button,
             time: 30000,
-            filter: btn => btn.user.id === interaction.user.id && btn.customId.startsWith('confirm_')
+            filter: (btn: { user: { id: string }; customId: string }) => btn.user.id === interaction.user.id && btn.customId.startsWith('confirm_')
         });
 
         if (!confirmCollector) return;
@@ -694,7 +695,7 @@ export async function closeTicket(interaction: any, ticketConfig: any) {
                 if (flags.dmOwner && flags.enabled) {
                     dmPayload.components = transcriptComps;
                 }
-                const dmMessage = await ticketOwner.send(dmPayload).catch((e) => console.error('Error sending close DM:', e));
+                const dmMessage = await ticketOwner.send(dmPayload).catch((e: unknown) => console.error('Error sending close DM:', e));
 
                 if (dmMessage && ticketConfig.pedir_valoracion) {
                     const ratingCtx: TicketRatingContext = {
@@ -708,7 +709,7 @@ export async function closeTicket(interaction: any, ticketConfig: any) {
                     await ticketOwner.send({
                         embeds: ratingUI.embeds,
                         components: ratingUI.components as any
-                    }).catch((e) => console.error('Error sending rating menu:', e));
+                    }).catch((e: unknown) => console.error('Error sending rating menu:', e));
                 }
             }
 
