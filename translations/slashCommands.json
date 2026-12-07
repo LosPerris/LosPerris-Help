@@ -1067,6 +1067,36 @@
           "es": "info",
           "en": "info"
         }
+      },
+      "close": {
+        "description": {
+          "es": "Cierra el ticket de este canal",
+          "en": "Close the ticket in this channel"
+        },
+        "label": { "es": "cerrar", "en": "close" }
+      },
+      "claim": {
+        "description": {
+          "es": "Reclama el ticket de este canal",
+          "en": "Claim the ticket in this channel"
+        },
+        "label": { "es": "reclamar", "en": "claim" }
+      },
+      "add": {
+        "description": {
+          "es": "Añade a alguien al ticket de este canal",
+          "en": "Add someone to the ticket in this channel"
+        },
+        "options": {
+          "usuario": {
+            "description": {
+              "es": "Miembro que entra al ticket",
+              "en": "Member to add to the ticket"
+            },
+            "$label": "usuario"
+          }
+        },
+        "label": { "es": "añadir", "en": "add" }
       }
     },
     "label": {

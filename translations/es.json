@@ -757,6 +757,8 @@
     "errConfig": "❌ Error de configuración.",
     "userNotFound": "Usuario no encontrado.",
     "errNoPermInvite": "No tienes permisos para invitar usuarios.",
+    "errNotTicketChannel": "Este comando solo funciona dentro del canal del ticket.",
+    "errNeedManage": "Necesitas el permiso de gestionar canales.",
     "errNoPermClose": "Solo el dueño del ticket o el staff pueden cerrarlo.",
     "inviteSent": "Solicitud enviada para invitar a {{user}}.",
     "userAdded": "Has añadido a {{user}} al ticket.",

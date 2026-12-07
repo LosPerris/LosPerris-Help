@@ -156,7 +156,7 @@ export async function createTicket(interaction: any, ticketConfig: any, asunto: 
 /**
  * Handles claiming a ticket
  */
-export async function claimTicket(interaction: ButtonInteraction, ticketConfig: any) {
+export async function claimTicket(interaction: any, ticketConfig: any) {
     const { member, channel, guild } = interaction;
     if (!member || !channel || !guild) return;
 
@@ -178,7 +178,18 @@ export async function claimTicket(interaction: ButtonInteraction, ticketConfig: 
         });
     }
 
-    const welcomeRow = interaction.message.components[0] as ActionRow<any>;
+    const textChannel = channel as TextChannel;
+    let sourceMessage: Message | null = (interaction as ButtonInteraction).message ?? null;
+    if (!sourceMessage) {
+        const recent = await textChannel.messages.fetch({ limit: 30 }).catch(() => null);
+        sourceMessage = recent?.find((m) =>
+            m.components.some((row) =>
+                row.components.some((c) => 'customId' in c && c.customId === 'ticket_claim')
+            )
+        ) ?? null;
+    }
+
+    const welcomeRow = sourceMessage?.components[0] as ActionRow<any> | undefined;
     const claimBtn = welcomeRow?.components[0] as any;
     if (claimBtn?.disabled) {
         return interaction.reply({
@@ -193,8 +204,8 @@ export async function claimTicket(interaction: ButtonInteraction, ticketConfig: 
     const claimCtx = { ownerId: claimTicketData?.user_id ?? null, ticketConfig, channel: channel as TextChannel };
     await (channel as TextChannel).send(await UI.getTicketClaimedChannel(guildMember, guild, claimCtx));
 
-    try {
-        const message = interaction.message as Message;
+    if (sourceMessage) try {
+        const message = sourceMessage;
         const oldRow = message.components[0] as ActionRow<any>;
         const row = new ActionRowBuilder<MessageActionRowComponentBuilder>();
         
@@ -509,7 +520,7 @@ export async function togglePauseTicket(interaction: ButtonInteraction, ticketCo
     }
 }
 
-export async function closeTicket(interaction: ButtonInteraction, ticketConfig: any) {
+export async function closeTicket(interaction: any, ticketConfig: any) {
     const { member, channel, guild } = interaction;
     if (!member || !channel || !guild) return;
 
@@ -723,7 +734,7 @@ export async function closeTicket(interaction: ButtonInteraction, ticketConfig: 
     });
 }
 
-async function getTicketConfig(guildId: string, id: string) {
+export async function getTicketConfig(guildId: string, id: string) {
     let raw = await db.getGuildConfig(guildId, `ticket_chan_${id}`);
     if (!raw) raw = await db.getGuildConfig(guildId, `ticket_panel_${id}`);
     if (!raw) raw = await db.getGuildConfig(guildId, `ticket_config_${id}`);
