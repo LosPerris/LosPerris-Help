@@ -140,6 +140,30 @@ export const GUILD_CONFIG_KEYS = {
     autorole_delay_seconds: 'integer',
     autorole_skip_bots: 'boolean',
 
+    // Tickets (mensajes del panel)
+    ticket_welcome_title: 'string',
+    ticket_welcome_desc: 'string',
+    ticket_claimed_title: 'string',
+    ticket_claimed_desc: 'string',
+    ticket_claimed_dm_title: 'string',
+    ticket_claimed_dm_desc: 'string',
+    ticket_paused_title: 'string',
+    ticket_paused_desc: 'string',
+    ticket_resumed_title: 'string',
+    ticket_resumed_desc: 'string',
+    ticket_closing_title: 'string',
+    ticket_closing_desc: 'string',
+    ticket_claimed_color: 'color',
+    ticket_claimed_dm_color: 'color',
+    ticket_paused_color: 'color',
+    ticket_resumed_color: 'color',
+    ticket_closing_color: 'color',
+
+    // Transcripts (los que el bot aplica hoy)
+    transcript_footer: 'string',
+    transcript_save_images: 'boolean',
+
     // Misc
+    command_prefix: 'string',
     embed_templates: 'json',
 } as const;

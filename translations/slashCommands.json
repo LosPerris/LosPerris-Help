@@ -1032,6 +1032,13 @@
               "en": "Send a 5-star rating menu via DM when closing?"
             },
             "$label": "pedir_valoracion"
+          },
+          "transcript": {
+            "description": {
+              "es": "¿Generar transcript HTML al cerrar tickets de este panel?",
+              "en": "Generate an HTML transcript when tickets from this panel close?"
+            },
+            "label": { "es": "transcript", "en": "transcript" }
           }
         },
         "label": {
@@ -1051,14 +1058,14 @@
       },
       "info": {
         "description": {
-          "es": "🔍 Consulta toda la información de un ticket por su Ticket ID",
-          "en": "🔍 Look up all ticket information by Ticket ID"
+          "es": "Consulta la información de un ticket por el ID del canal",
+          "en": "Look up ticket information by channel ID"
         },
         "options": {
           "ticket_id": {
             "description": {
-              "es": "Ticket ID (el número del pie del log, ej: 1277447981343813640)",
-              "en": "Ticket ID (the number in the log footer, e.g. 1277447981343813640)"
+              "es": "ID del canal del ticket (puedes escribir para buscar)",
+              "en": "Ticket channel ID (type to search)"
             },
             "$label": "ticket_id"
           }
@@ -1097,6 +1104,29 @@
           }
         },
         "label": { "es": "añadir", "en": "add" }
+      },
+      "remove": {
+        "description": {
+          "es": "Quita a alguien del ticket de este canal",
+          "en": "Remove someone from the ticket in this channel"
+        },
+        "options": {
+          "usuario": {
+            "description": {
+              "es": "Miembro a quitar del ticket",
+              "en": "Member to remove from the ticket"
+            },
+            "$label": "usuario"
+          }
+        },
+        "label": { "es": "quitar", "en": "remove" }
+      },
+      "forceclose": {
+        "description": {
+          "es": "Cierra este ticket sin transcript ni valoración",
+          "en": "Force-close this ticket without transcript or rating"
+        },
+        "label": { "es": "forzar-cierre", "en": "forceclose" }
       }
     },
     "label": {

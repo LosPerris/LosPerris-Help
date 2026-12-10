@@ -85,6 +85,7 @@ export default {
 
             if (customId.startsWith('cfg:')) {
                 await handleConfigInteraction(interaction);
+                return;
             }
             else if (customId.startsWith('giveaway_')) {
                 await giveawaySystem.handleInteraction(client, interaction);

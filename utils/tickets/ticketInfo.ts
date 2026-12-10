@@ -22,7 +22,10 @@ export async function isGuildTicketStaff(member: GuildMember, guildId: string): 
     if (member.permissions.has(PermissionFlagsBits.Administrator)) return true;
 
     try {
-        const panels = await db.getGuildConfigsByPrefix(guildId, 'ticket_panel_');
+        const panels = [
+            ...(await db.getGuildConfigsByPrefix(guildId, 'ticket_panel_')),
+            ...(await db.getGuildConfigsByPrefix(guildId, 'ticket_config_')),
+        ];
         const roleIds = new Set<string>();
         for (const panel of panels) {
             const raw = panel.config_value;

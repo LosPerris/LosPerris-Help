@@ -23,6 +23,7 @@ export default {
         const canal_logs = interaction.options.getChannel('canal_logs');
         const color_embed = interaction.options.getString('color_embed') || '#2ecc71';
         const pedir_valoracion = interaction.options.getBoolean('pedir_valoracion') ?? false;
+        const transcript = interaction.options.getBoolean('transcript') ?? true;
 
         const hexRegex = /^#([0-9A-F]{3}){1,2}$/i;
         if (!hexRegex.test(color_embed)) {
@@ -30,7 +31,6 @@ export default {
             return interaction.editReply({ embeds: [errorEmbed], content: null });
         }
 
-        // Misma forma que el dashboard (listPanels / normalizePanelConfig).
         const config = {
             rol_staff1: rol_staff1.id,
             rol_staff2: rol_staff2 ? rol_staff2.id : null,
@@ -39,9 +39,9 @@ export default {
             canal_panel_id: interaction.channel.id,
             canal_panel_nombre: interaction.channel.name,
             pedir_valoracion: pedir_valoracion,
-            transcript_enabled: true,
-            transcript_to_logs: true,
-            transcript_dm_owner: true,
+            transcript_enabled: transcript,
+            transcript_to_logs: transcript,
+            transcript_dm_owner: transcript,
         };
 
         const embed = new EmbedBuilder()

@@ -301,13 +301,27 @@ class DatabaseManager {
             .select('*')
             .eq('user_id', userId)
             .eq('guild_id', guildId)
-            .is('closed_at', null)
             .order('created_at', { ascending: false })
             .limit(1)
             .maybeSingle();
 
         if (error) return null;
         return data;
+    }
+
+    async getOpenTicketsByGuild(guildId: string, limit = 25): Promise<any[]> {
+        const { data, error } = await this.supabase
+            .from('tickets')
+            .select('channel_id, user_id, created_at')
+            .eq('guild_id', guildId)
+            .order('created_at', { ascending: false })
+            .limit(limit);
+
+        if (error) {
+            console.error('Error listing open tickets:', error);
+            return [];
+        }
+        return data || [];
     }
 
     async closeTicket(ticketId: string) {

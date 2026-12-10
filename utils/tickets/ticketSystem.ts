@@ -201,49 +201,55 @@ export async function claimTicket(interaction: any, ticketConfig: any) {
 
     await db.setGuildConfig(guild.id, `ticket_claimed_${channel.id}`, guildMember.user.id);
 
-    const claimTicketData = await db.getTicketByChannel(channel.id).catch(() => null);
-    const claimCtx = { ownerId: claimTicketData?.user_id ?? null, ticketConfig, channel: channel as TextChannel };
-    await (channel as TextChannel).send(await UI.getTicketClaimedChannel(guildMember, guild, claimCtx));
+    if (sourceMessage) {
+        try {
+            const message = sourceMessage;
+            const oldRow = message.components[0] as ActionRow<any>;
+            const row = new ActionRowBuilder<MessageActionRowComponentBuilder>();
 
-    if (sourceMessage) try {
-        const message = sourceMessage;
-        const oldRow = message.components[0] as ActionRow<any>;
-        const row = new ActionRowBuilder<MessageActionRowComponentBuilder>();
-        
-        const btnAttendedLabel = await t(guild.id, 'tickets.btnAttended');
-        const btnPauseLabel = await t(guild.id, 'tickets.btnPause');
+            const btnAttendedLabel = await t(guild.id, 'tickets.btnAttended');
+            const btnPauseLabel = await t(guild.id, 'tickets.btnPause');
 
-        oldRow.components.forEach((comp, idx) => {
-            const btn = ButtonBuilder.from(comp) as any;
-            if (idx === 0) {
-                btn.setLabel(btnAttendedLabel).setStyle(ButtonStyle.Secondary).setDisabled(true);
-            }
-            row.addComponents(btn);
-        });
-            
-        row.addComponents(
-             new ButtonBuilder()
-                .setCustomId('ticket_pause')
-                .setLabel(btnPauseLabel)
-                .setEmoji('⏸️')
-                .setStyle(ButtonStyle.Secondary)
-        );
+            oldRow.components.forEach((comp, idx) => {
+                const btn = ButtonBuilder.from(comp) as any;
+                if (idx === 0) {
+                    btn.setLabel(btnAttendedLabel).setStyle(ButtonStyle.Secondary).setDisabled(true);
+                }
+                row.addComponents(btn);
+            });
 
-        const updatedEmbed = message.embeds[0]
-            ? EmbedBuilder.from(message.embeds[0]).setFooter({
-                text: await t(guild.id, 'tickets.footerClaimed', { user: guildMember.user.username }),
-                iconURL: guildMember.user.displayAvatarURL()
-            })
-            : undefined;
+            row.addComponents(
+                new ButtonBuilder()
+                    .setCustomId('ticket_pause')
+                    .setLabel(btnPauseLabel)
+                    .setEmoji('⏸️')
+                    .setStyle(ButtonStyle.Secondary)
+            );
 
-        await message.edit({
-            embeds: updatedEmbed ? [updatedEmbed] : message.embeds,
-            components: [row]
-        });
-    } catch (e) {
-        console.error("Error editing ticket components on claim:", e);
-        await db.deleteGuildConfig(guild.id, `ticket_claimed_${channel.id}`);
+            const updatedEmbed = message.embeds[0]
+                ? EmbedBuilder.from(message.embeds[0]).setFooter({
+                    text: await t(guild.id, 'tickets.footerClaimed', { user: guildMember.user.username }),
+                    iconURL: guildMember.user.displayAvatarURL()
+                })
+                : undefined;
+
+            await message.edit({
+                embeds: updatedEmbed ? [updatedEmbed] : message.embeds,
+                components: [row]
+            });
+        } catch (e) {
+            console.error('Error editing ticket components on claim:', e);
+            await db.deleteGuildConfig(guild.id, `ticket_claimed_${channel.id}`);
+            return interaction.reply({
+                embeds: [UI.createErrorEmbed(await t(guild.id, 'tickets.errClaimFailed'))],
+                flags: MessageFlags.Ephemeral
+            });
+        }
     }
+
+    const claimTicketData = await db.getTicketByChannel(channel.id).catch(() => null);
+    const claimCtx = { ownerId: claimTicketData?.user_id ?? null, ticketConfig, channel: textChannel };
+    await textChannel.send(await UI.getTicketClaimedChannel(guildMember, guild, claimCtx));
 
     await interaction.reply({
         embeds: [UI.createSuccessEmbed(await t(guild.id, 'tickets.claimSuccess'))],
@@ -251,12 +257,14 @@ export async function claimTicket(interaction: any, ticketConfig: any) {
     });
 
     try {
-        // Ya leído arriba para el aviso del canal: no se repite la consulta.
-        const ticketData = claimTicketData;
-        if (ticketData) {
-            const ticketOwner = await guild.members.fetch(ticketData.user_id).catch(() => null);
+        if (claimTicketData) {
+            const ticketOwner = await guild.members.fetch(claimTicketData.user_id).catch(() => null);
             if (ticketOwner) {
-                const dm = await UI.getTicketClaimedDM(guild, guildMember, { owner: ticketOwner, ticketConfig, channel: channel as TextChannel });
+                const dm = await UI.getTicketClaimedDM(guild, guildMember, {
+                    owner: ticketOwner,
+                    ticketConfig,
+                    channel: textChannel,
+                });
                 await ticketOwner.send(dm).catch((e: unknown) => console.error('Error sending claim DM:', e));
             }
         }
